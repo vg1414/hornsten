@@ -1,0 +1,41 @@
+{
+  "rules": {
+    "rum": {
+      "$kod": {
+        ".read": "auth != null",
+        "vard": {
+          ".write": "auth != null && !data.exists() && newData.val() === auth.uid",
+          ".validate": "$kod.matches(/^[A-HJ-NP-Z]{5}$/)"
+        },
+        "skapad": {
+          ".write": "auth != null && !data.exists() && newData.parent().child('vard').val() === auth.uid",
+          ".validate": "newData.isNumber()"
+        },
+        "spelare": {
+          "$uid": {
+            ".write": "auth != null && ((auth.uid === $uid && newData.parent().parent().child('vard').exists()) || (!newData.exists() && data.parent().parent().child('vard').val() === auth.uid))",
+            "namn": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 14" },
+            "tid": { ".validate": "newData.isNumber()" },
+            "$annat": { ".validate": false }
+          }
+        },
+        "online": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "newData.isBoolean() && newData.parent().parent().child('spelare').child($uid).exists()"
+          }
+        },
+        "bottar": { ".write": "auth != null && data.parent().child('vard').val() === auth.uid" },
+        "spel": { ".write": "auth != null && data.parent().child('vard').val() === auth.uid" },
+        "drag": {
+          "$omgang": {
+            "$nr": {
+              ".write": "auth != null && !data.exists() && newData.exists() && root.child('rum').child($kod).child('spelare').child(auth.uid).exists() && root.child('rum').child($kod).child('spel/omgang').val() + '' === $omgang",
+              ".validate": "$nr.matches(/^[0-9]{1,2}$/) && newData.isString() && newData.val().matches(/^[0-9]{1,2},[0-7],[0-9]{1,2},[0-9]{1,2}$/)"
+            }
+          }
+        }
+      }
+    }
+  }
+}
