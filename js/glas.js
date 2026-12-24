@@ -106,14 +106,10 @@ export function ritaMotiv(ctx, b, h, tid = 1) {
   });
 }
 
-// Ikonen: fyra bitar i en snurra. Varje färg möter sig själv hörn mot hörn i mitten.
+// Ikonen: ett H av tre bitar. Undvik former med snurrsymmetri, de kan likna ett hakkors.
 export function ritaMarke(ctx, s) {
-  const r = s / 4, bit = [[0, 0], [1, 0], [1, 1]];
-  for (let i = 0; i < 4; i++) { ritaBit(ctx, bit.map(([x, y]) => { for (let k = 0; k < i; k++) [x, y] = [3 - y, x]; return [x, y]; }), r, i % 2); }
-  const g = ctx.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, r * 0.95);
-  g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.16, 'rgba(255,250,235,.75)'); g.addColorStop(1, 'rgba(255,240,210,0)');
-  ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = g; ctx.fillRect(0, 0, s, s); ctx.globalCompositeOperation = 'source-over';
-  ctx.fillStyle = 'rgba(255,255,255,.95)'; ctx.beginPath(); // stjärnglimt
-  for (let i = 0; i < 8; i++) { const v = i * Math.PI / 4, l = i % 2 ? r * 0.07 : r * 0.62; ctx.lineTo(s / 2 + Math.cos(v) * l, s / 2 + Math.sin(v) * l); }
-  ctx.fill();
+  const r = s / 3;
+  ritaBit(ctx, [[0, 0], [0, 1], [0, 2]], r, 0);
+  ritaBit(ctx, [[2, 0], [2, 1], [2, 2]], r, 1);
+  ritaBit(ctx, [[1, 1]], r, 2);
 }
