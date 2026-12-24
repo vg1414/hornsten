@@ -9,6 +9,7 @@ export default function () {
   addEventListener('storage', meddela); // lagringen kan komma fram efter meddelandet
   return {
     uid,
+    signal() {}, async sparaPush() {},
     las: async (kod) => las(kod),
     async skriv(kod, andring) {
       const rum = las(kod) || {};

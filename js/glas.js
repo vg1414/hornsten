@@ -100,7 +100,20 @@ export function ritaMotiv(ctx, b, h, tid = 1) {
   const r = Math.min(b / 8.4, h / 7.4);
   ctx.translate((b - 8 * r) / 2, (h - 7 * r) / 2);
   MOTIV.forEach(([f, c], i) => {
-    const t = Math.min(1, Math.max(0, tid * 2.1 - i * 0.155)), e = 1 - (1 - t) ** 3;
-    ctx.save(); ctx.globalAlpha = e; ctx.translate(0, (1 - e) * -r * 1.4); ritaBit(ctx, c, r, f); ctx.restore();
+    const t = Math.min(1, Math.max(0, tid * 2.1 - i * 0.155)), e = 1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2; // liten studs
+    if (t === 0) return;
+    ctx.save(); ctx.globalAlpha = Math.min(1, t * 3); ctx.translate(0, (1 - e) * -r * 3); ritaBit(ctx, c, r, f, { ljus: 0.5 * (1 - t) }); ctx.restore();
   });
+}
+
+// Ikonen: fyra bitar i en snurra. Varje färg möter sig själv hörn mot hörn i mitten.
+export function ritaMarke(ctx, s) {
+  const r = s / 4, bit = [[0, 0], [1, 0], [1, 1]];
+  for (let i = 0; i < 4; i++) { ritaBit(ctx, bit.map(([x, y]) => { for (let k = 0; k < i; k++) [x, y] = [3 - y, x]; return [x, y]; }), r, i % 2); }
+  const g = ctx.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, r * 0.95);
+  g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.16, 'rgba(255,250,235,.75)'); g.addColorStop(1, 'rgba(255,240,210,0)');
+  ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = g; ctx.fillRect(0, 0, s, s); ctx.globalCompositeOperation = 'source-over';
+  ctx.fillStyle = 'rgba(255,255,255,.95)'; ctx.beginPath(); // stjärnglimt
+  for (let i = 0; i < 8; i++) { const v = i * Math.PI / 4, l = i % 2 ? r * 0.07 : r * 0.62; ctx.lineTo(s / 2 + Math.cos(v) * l, s / 2 + Math.sin(v) * l); }
+  ctx.fill();
 }

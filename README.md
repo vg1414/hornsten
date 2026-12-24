@@ -2,6 +2,8 @@
 
 Ett brädspel för 2–4 spelare i mobilen. Man bygger ut sin färg hörn mot hörn och försöker få plats med så många bitar som möjligt.
 
+**Spela:** https://vg1414.github.io/hornsten/
+
 ## Funktioner
 - **Var sin mobil:** skapa ett rum, dela länken eller koden. Tappar någon nätet kommer den tillbaka till samma parti.
 - **Samma mobil:** skicka runt mobilen. Partiet sparas och fungerar utan internet.
@@ -20,6 +22,8 @@ Vanlig HTML, CSS och JavaScript utan byggsteg.
 - `js/regler.js` regelmotorn, `js/dator.js` datorspelaren, `js/glas.js` ritar bitarna, `js/nat.js` rummen, `js/app.js` skärmen.
 - Firebase Realtime Database sparar bara deltagare och listan med drag. Varje mobil räknar själv fram brädet.
 - `database.rules.json` klistras in i Firebase, `js/firebase-config.js` fylls i med projektets värden.
+- `tjanst/` skickar notiser och lägger datorspelarnas drag när alla mobiler är stängda. Inte igång än.
+- `test/ikoner.cjs` ritar ikonerna.
 
 ## Test
 - `npm test`: reglerna mot ett oberoende facit.

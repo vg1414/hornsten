@@ -1,6 +1,8 @@
 import * as R from './regler.js';
 import { valjDrag } from './dator.js';
 import { FARG, ritaBit, ritaMotiv, duk } from './glas.js';
+import { splitter, segerregn, stilla } from './effekter.js';
+import * as Notis from './notis.js';
 import { anslut, skapaRum, gaMed } from './nat.js';
 
 const $ = (id) => document.getElementById(id);
@@ -13,8 +15,10 @@ const prick = (f) => { const p = el('i', 'prick'); p.style.setProperty('--c', `v
 function visa(vy) {
   document.querySelectorAll('.vy').forEach((v) => { v.hidden = v.id !== vy; });
   stangArk();
-  if (vy === 'start') { $('fortsatt').hidden = !minne.las('parti'); ritaHjalte(); }
+  if (vy === 'start') { const r = minne.las('rum'); $('tillbakaRum').hidden = !r; $('tillbakaRum').textContent = `Tillbaka till rum ${r}`; $('fortsatt').hidden = !minne.las('parti'); ritaHjalte(); }
   if (vy === 'lokal') ritaPlatser();
+  if (vy === 'nat' || vy === 'lobby') Notis.ritaVal($(vy).querySelector('.notisval'));
+  if (vy !== 'spel') document.title = 'Hörnsten';
   if (vy === 'spel') { matt(); ritaAllt(); }
 }
 let notisTid;
@@ -101,7 +105,7 @@ async function lagg(drag) {
   if (p.kod) {
     vald = null;
     const n = await anslut();
-    try { await n.skriv(p.kod, { [`drag/${p.omgang}/${p.drag.length}`]: text }); }
+    try { await n.skriv(p.kod, { [`drag/${p.omgang}/${p.drag.length}`]: text }); n.signal(kod); }
     catch { if (!p.drag.includes(text)) notis('Draget kom inte fram. Försök igen.'); }
     return;
   }
@@ -147,7 +151,9 @@ function ritaLager() {
   const f = minFarg(), aktiv = dra?.mal || vald;
   if (minTur() || aktiv) { // små ljuspunkter där nästa bit får börja
     for (const [x, y] of R.horn(p.spel, f)) {
-      lctx.fillStyle = `rgba(${FARG[f].bas},.9)`; lctx.beginPath(); lctx.arc((x + 0.5) * ruta, (y + 0.5) * ruta, ruta * 0.13, 0, 7); lctx.fill();
+      const v = stilla ? 0.5 : 0.5 + 0.5 * Math.sin(performance.now() / 380 - (x + y) * 0.5), px = (x + 0.5) * ruta, py = (y + 0.5) * ruta;
+      lctx.fillStyle = `rgba(${FARG[f].bas},${0.1 + 0.14 * v})`; lctx.beginPath(); lctx.arc(px, py, ruta * (0.24 + 0.16 * v), 0, 7); lctx.fill();
+      lctx.fillStyle = `rgba(${FARG[f].bas},.95)`; lctx.beginPath(); lctx.arc(px, py, ruta * (0.1 + 0.05 * v), 0, 7); lctx.fill();
     }
   }
   if (aktiv) {
@@ -163,18 +169,29 @@ function animera(d, farg) { // biten landar med en liten studs och en ljusglimt
   const nr = p.drag.length - 1, start = performance.now(), c = R.cellerFor(d);
   const mx = (c.reduce((s, q) => s + q[0], 0) / c.length + 0.5) * ruta, my = (c.reduce((s, q) => s + q[1], 0) / c.length + 0.5) * ruta;
   ritaBotten(nr);
+  // Punkterna där biten möter egen färg hörn mot hörn blixtrar till.
+  const egna = new Set(p.drag.slice(0, -1).flatMap((t, i) => (p.farger[i] === farg ? R.cellerFor(R.textTillDrag(t)).map(String) : [])));
+  const moten = c.flatMap(([x, y]) => [[1, 1], [1, -1], [-1, 1], [-1, -1]].filter(([dx, dy]) => egna.has(`${x + dx},${y + dy}`)).map(([dx, dy]) => [(x + (dx + 1) / 2) * ruta, (y + (dy + 1) / 2) * ruta]));
+  const br = $('lager').getBoundingClientRect(); splitter(br.left + 4 + mx, br.top + 4 + my, farg);
   anim = {};
   const steg = (nu) => {
-    const t = Math.min(1, (nu - start) / 420), e = 1 + 0.32 * (1 - t) ** 3 * Math.cos(t * 7);
+    const t = Math.min(1, Math.max(0, (nu - start) / 560)), e = 1 + 0.32 * (1 - t) ** 3 * Math.cos(t * 7);
     if (t === 1) { anim = null; ritaBotten(); ritaLager(); return; }
     ritaLager();
     lctx.save(); lctx.globalAlpha = Math.min(1, t * 5); lctx.translate(mx, my); lctx.scale(e, e); lctx.translate(-mx, -my);
-    ritaBit(lctx, c, ruta, farg, { ljus: 0.5 * (1 - t) }); lctx.restore();
+    ritaBit(lctx, c, ruta, farg, { ljus: 0.6 * (1 - t) }); lctx.restore();
+    if (!stilla) {
+      lctx.strokeStyle = `rgba(${FARG[farg].bas},${0.75 * (1 - t)})`; lctx.lineWidth = ruta * 0.22 * (1 - t); // tryckvåg
+      lctx.beginPath(); lctx.arc(mx, my, ruta * (1 + 4.5 * (1 - (1 - t) ** 3)), 0, 7); lctx.stroke();
+      const l = ruta * 1.5 * Math.sin(Math.PI * Math.min(1, t * 1.25)); lctx.fillStyle = '#fff';
+      for (const [sx, sy] of moten) { lctx.beginPath(); for (let i = 0; i < 8; i++) { const v = i * Math.PI / 4 + t, q = i % 2 ? l * 0.09 : l; lctx.lineTo(sx + Math.cos(v) * q, sy + Math.sin(v) * q); } lctx.fill(); }
+    }
     anim.id = requestAnimationFrame(steg);
   };
   anim.id = requestAnimationFrame(steg);
 }
 
+let forraRutor = [];
 function ritaLappar() {
   $('lappar').replaceChildren(...[0, 1, 2, 3].map((f) => {
     const d = deltagare(f), k = el('div', 'lapp'), delad = p.spel.antalDeltagare === 3 && f === 3;
@@ -182,9 +199,10 @@ function ritaLappar() {
     k.classList.toggle('tur', !p.spel.klar && p.spel.tur === f);
     k.classList.toggle('fast', p.spel.fast[f]);
     k.classList.toggle('borta', !!(p.kod && d.uid && !rum.online?.[d.uid]));
-    k.append(el('span', 'n', delad ? `Delad: ${d.namn}` : d.namn), el('b', '', R.fargpoang(p.spel, f).rutor), el('small', '', p.spel.fast[f] ? ' klar' : ' kvar'));
+    k.append(el('span', 'n', delad ? `Delad: ${d.namn}` : d.namn), el('b', forraRutor[f] > R.fargpoang(p.spel, f).rutor ? 'hopp' : '', R.fargpoang(p.spel, f).rutor), el('small', '', p.spel.fast[f] ? ' klar' : ' kvar'));
     return k;
   }));
+  forraRutor = [0, 1, 2, 3].map((f) => R.fargpoang(p.spel, f).rutor);
 }
 function ritaHylla() {
   const f = minFarg(), nyckel = `${p.omgang}/${p.drag.length}/${f}`;
@@ -231,9 +249,30 @@ function ritaStyr() {
 function ritaAllt() {
   if (!p || $('spel').hidden) return;
   ritaLappar(); ritaHylla(); ritaStyr();
+  $('spel').style.setProperty('--sken', `var(--f${p.spel.tur})`);
+  document.title = p.kod && minTur() ? 'Din tur · Hörnsten' : 'Hörnsten';
+  // Banderollen visas när turen går över till en person.
+  const vem = p.spel.klar || deltagare().dator || (p.kod && !minTur()) ? '' : `${p.omgang}/${p.drag.length}`;
+  if (vem && vem !== banderNyckel) {
+    const b = $('banderoll'), flera = !p.kod && p.deltagare.filter((d) => !d.dator).length > 1;
+    b.textContent = flera ? deltagare().namn : 'Din tur'; b.style.setProperty('--c', `var(--f${p.spel.tur})`);
+    b.classList.remove('syns'); void b.offsetWidth; b.classList.add('syns');
+  }
+  banderNyckel = vem; pulsera();
   if (!anim) { ritaBotten(); ritaLager(); }
   skotDator();
-  if (p.spel.klar && !visatSlut) { visatSlut = true; const q = p; setTimeout(() => { if (p === q) { visaSlut(); klang([523, 659, 784, 1047]); } }, 900); }
+  if (p.spel.klar && !visatSlut) { visatSlut = true; const q = p; setTimeout(() => { if (p === q) { visaSlut(); segerregn(R.resultat(p.spel).filter((r) => r.plats === 1).flatMap((r) => r.delar.map((d) => d.farg))); klang([523, 659, 784, 1047]); } }, 900); }
+}
+let banderNyckel = '', pulsar = false, pulsTid = 0;
+function pulsera() { // prickarna andas medan det är din tur (30 bilder/s räcker)
+  if (pulsar || stilla) return;
+  pulsar = true;
+  const steg = (nu) => {
+    if (!p || $('spel').hidden || !minTur()) { pulsar = false; return; }
+    if (!anim && nu - pulsTid > 32) { pulsTid = nu; ritaLager(); }
+    requestAnimationFrame(steg);
+  };
+  requestAnimationFrame(steg);
 }
 const ritaVal = () => { ritaLager(); ritaStyr(); ritaHylla(); };
 
@@ -337,7 +376,9 @@ function visaSlut() {
     for (const q of r.delar) {
       const x = el('div'); x.append(prick(q.farg), el('span', '', q.rutor ? `${q.rutor} rutor kvar` : `Alla lagda +15${q.liten ? ' · minsta sist +5' : ''}`)); d.append(x);
     }
-    rad.append(el('span', 'p', r.plats), el('span', 'n', p.deltagare[r.deltagare].namn), el('span', 's', tal(r.summa)), d);
+    const s = el('span', 's', tal(r.summa)), t0 = performance.now();
+    rad.append(el('span', 'p', r.plats), el('span', 'n', p.deltagare[r.deltagare].namn), s, d);
+    if (!stilla) requestAnimationFrame(function rakna(nu) { const t = Math.min(1, Math.max(0, nu - t0) / 900); s.textContent = tal(Math.round(r.summa * (1 - (1 - t) ** 3))); if (t < 1) requestAnimationFrame(rakna); });
     ut.append(rad);
   }
   const k = el('button', 'knapp ljus bred', 'Spela igen');
@@ -346,7 +387,7 @@ function visaSlut() {
   if (p.kod && rum.vard !== uid) { k.disabled = true; k.textContent = 'Väntar på att värden startar igen'; }
   k.onclick = async () => {
     if (!p.kod) return borja(nasta, [], { omgang: p.omgang + 1 });
-    (await anslut()).skriv(p.kod, { spel: { omgang: p.omgang + 1, deltagare: nasta } }).catch(() => notis('Kunde inte starta. Försök igen.'));
+    const n = await anslut(); n.skriv(p.kod, { spel: { omgang: p.omgang + 1, deltagare: nasta } }).then(() => n.signal(kod)).catch(() => notis('Kunde inte starta. Försök igen.'));
   };
   ut.append(k); oppnaArk(ut);
 }
@@ -355,11 +396,12 @@ function fyllMeny() {
   const l = $('ljud'); l.textContent = ljudPa ? 'Stäng av ljudet' : 'Sätt på ljudet';
   l.onclick = () => { ljudPa = !ljudPa; minne.spara('ljud', ljudPa); fyllMeny(); klang([659]); };
   $('visaResultat').hidden = !p.spel.klar; $('visaResultat').onclick = visaSlut;
+  if (p.kod) Notis.ritaVal($('arkInnehall').querySelector('.notisval'));
   $('ersatt').replaceChildren();
   if (p.kod && rum.vard === uid && !p.spel.klar) p.deltagare.forEach((d, i) => { // någon tappade nätet för gott
     if (d.dator || rum.online?.[d.uid]) return;
     const k = el('button', 'knapp', `Låt datorn spela för ${d.namn}`);
-    k.onclick = async () => { stangArk(); (await anslut()).skriv(p.kod, { [`spel/deltagare/${i}`]: { namn: d.namn, dator: 'medel' } }); };
+    k.onclick = async () => { stangArk(); (await anslut()).skriv(p.kod, { [`spel/deltagare/${i}`]: { namn: d.namn, dator: 'medel' } }).then((v) => anslut()).then((n) => n.signal(kod)); };
     $('ersatt').append(k);
   });
   $('lamna').onclick = () => { if (p.kod) lamnaRum(); clearTimeout(datorTid); p = null; visa('start'); };
@@ -403,6 +445,7 @@ async function tillRum(hamtaKod) {
   catch (e) { $('natInfo').textContent = /PERMISSION|network|fetch/i.test(e.message) ? 'Ingen kontakt med servern. Försök igen.' : e.message; }
   $('skapaRum').disabled = $('gaMed').disabled = false;
 }
+$('tillbakaRum').onclick = () => { $('kod').value = minne.las('rum'); visa('nat'); $('gaMed').click(); };
 $('skapaRum').onclick = () => tillRum(skapaRum);
 $('gaMed').onclick = () => tillRum(async (namn) => {
   const k = $('kod').value.trim().toUpperCase();
@@ -410,12 +453,12 @@ $('gaMed').onclick = () => tillRum(async (namn) => {
   await gaMed(k, namn); return k;
 });
 async function oppnaRum(k) {
-  const n = await anslut(); uid = n.uid; kod = k; history.replaceState(null, '', '#' + k);
+  const n = await anslut(); uid = n.uid; kod = k; history.replaceState(null, '', '#' + k); minne.spara('rum', k); Notis.fornya();
   const av = n.lyssna(k, nyttLage), bort = n.narvaro(k);
   slutaLyssna = () => { av(); bort(); };
   visa('lobby');
 }
-function lamnaRum() { slutaLyssna?.(); slutaLyssna = null; kod = rum = null; history.replaceState(null, '', location.pathname + location.search); }
+function lamnaRum() { minne.bort('rum'); slutaLyssna?.(); slutaLyssna = null; kod = rum = null; history.replaceState(null, '', location.pathname + location.search); }
 $('lamnaLobby').onclick = async () => {
   const k = kod, n = await anslut(); lamnaRum(); visa('start');
   n.skriv(k, { [`spelare/${n.uid}`]: null }).catch(() => {});
@@ -458,7 +501,7 @@ function ritaLobby() {
   $('startaNat').hidden = !vard; $('startaNat').disabled = n < 2 || n > 4;
   $('startaNat').onclick = async () => {
     const lista = datorNamn([...folk.map(([id, s]) => ({ namn: s.namn, uid: id })), ...bottar.map((dator) => ({ dator }))]);
-    (await anslut()).skriv(kod, { spel: { omgang: 1, deltagare: lista } }).catch(() => notis('Kunde inte starta. Försök igen.'));
+    (await anslut()).skriv(kod, { spel: { omgang: 1, deltagare: lista } }).then(() => anslut()).then((n) => n.signal(kod)).catch(() => notis('Kunde inte starta. Försök igen.'));
   };
 }
 $('delaKod').onclick = async () => {
@@ -468,13 +511,27 @@ $('delaKod').onclick = async () => {
 };
 
 // ---------- Bilder på startsidan och i reglerna ----------
-function ritaHjalte(fran = 0) {
-  const c = $('hjalte'), t0 = performance.now(), stilla = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let hjalteNr = 0;
+function ritaHjalte(fran = 0) { // bitarna faller på plats, sedan sveper ljus genom glaset då och då
+  const c = $('hjalte'), t0 = performance.now(), nr = ++hjalteNr, bild = document.createElement('canvas');
+  let klar = false, b, h, x;
   const steg = (nu) => {
-    if (!c.clientWidth) return;
-    const t = stilla ? 1 : Math.min(1, fran + Math.max(0, nu - t0) / 1300);
-    ritaMotiv(duk(c, c.clientWidth, c.clientHeight), c.clientWidth, c.clientHeight, t);
-    if (t < 1) requestAnimationFrame(steg);
+    if (nr !== hjalteNr || !c.clientWidth) return;
+    const ms = nu - t0;
+    if (!klar) {
+      const t = stilla ? 1 : Math.min(1, fran + Math.max(0, ms) / 1500);
+      b = c.clientWidth; h = c.clientHeight; x = duk(c, b, h); x.save(); ritaMotiv(x, b, h, t); x.restore();
+      if (t === 1) { klar = true; bild.width = c.width; bild.height = c.height; bild.getContext('2d').drawImage(c, 0, 0); if (stilla) return; }
+    } else {
+      const s = ((ms - 1500) % 4200) / 1300;
+      if (s < 1.1) {
+        x.globalCompositeOperation = 'copy'; x.drawImage(bild, 0, 0, b, h); x.globalCompositeOperation = 'source-atop';
+        const m = -h + s * (b + 2 * h), g = x.createLinearGradient(m - 70, 0, m + 70, 70);
+        g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, 'rgba(255,255,255,.62)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+        x.fillStyle = g; x.fillRect(0, 0, b, h); x.globalCompositeOperation = 'source-over';
+      }
+    }
+    requestAnimationFrame(steg);
   };
   requestAnimationFrame(steg);
 }
@@ -494,4 +551,11 @@ if (/^#[A-Z]{5}$/i.test(location.hash)) { // inbjudningslänk, eller tillbaka ti
   const k = location.hash.slice(1).toUpperCase(); $('kod').value = k; visa('nat');
   if ($('namn').value) $('gaMed').click(); else $('natInfo').textContent = 'Skriv ditt namn och tryck på Gå med.';
 } else visa('start');
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
+if ('serviceWorker' in navigator && isSecureContext) {
+  navigator.serviceWorker.register('sw.js');
+  navigator.serviceWorker.addEventListener('message', (e) => { // tryck på en notis när appen redan är öppen
+    if (e.data?.kod && e.data.kod !== kod) { location.hash = e.data.kod; location.reload(); }
+  });
+  const stada = () => { if (document.visibilityState === 'visible') Notis.stada(); };
+  document.addEventListener('visibilitychange', stada); stada();
+}

@@ -11,7 +11,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="ikon-192.png">
-<link rel="apple-touch-icon" href="ikon-192.png">
+<link rel="apple-touch-icon" href="ikon-180.png">
+<meta property="og:title" content="Hörnsten">
+<meta property="og:description" content="Bygg hörn mot hörn. Brädspel för 2–4 spelare.">
+<meta property="og:image" content="https://vg1414.github.io/hornsten/delning.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -20,10 +23,11 @@
   <h1>Hörnsten</h1>
   <p class="ingress">Bygg hörn mot hörn. Ta plats innan de andra gör det.</p>
   <div class="knappar">
+    <button id="tillbakaRum" class="knapp" hidden></button>
     <button id="fortsatt" class="knapp" hidden>Fortsätt partiet</button>
     <button id="tillNat" class="knapp ljus">Var sin mobil</button>
     <button id="tillLokal" class="knapp">Samma mobil</button>
-    <button class="lank" data-ark="regler">Så spelar man</button>
+    <button class="knapp" data-ark="regler">Regler</button>
   </div>
   <footer>Made by: David Hefner</footer>
 </main>
@@ -43,6 +47,7 @@
   <div class="eller">eller gå med</div>
   <div class="rad"><input id="kod" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Rumskod" aria-label="Rumskod"><button id="gaMed" class="knapp">Gå med</button></div>
   <p id="natInfo" class="info" role="status"></p>
+  <div class="notisval"></div>
   <footer>Made by: David Hefner</footer>
 </main>
 
@@ -51,13 +56,14 @@
   <button id="delaKod" class="kodruta"><span id="visaKod"></span><small>Tryck för att bjuda in</small></button>
   <div id="lobbyLista" class="lista"></div>
   <p id="lobbyInfo" class="info"></p>
+  <div class="notisval"></div>
   <button id="startaNat" class="knapp ljus">Starta</button>
   <footer>Made by: David Hefner</footer>
 </main>
 
 <main id="spel" class="vy" hidden>
-  <div class="topp"><div id="lappar"></div><button class="ikon" data-ark="meny" aria-label="Meny"><svg><use href="#i-meny"/></svg></button></div>
-  <div class="bradyta"><div id="brade"><canvas id="botten"></canvas><canvas id="lager" aria-label="Spelbrädet"></canvas></div></div>
+  <div class="topp"><div id="lappar"></div><button class="ikon" data-ark="regler" aria-label="Regler"><svg><use href="#i-fraga"/></svg></button><button class="ikon" data-ark="meny" aria-label="Meny"><svg><use href="#i-meny"/></svg></button></div>
+  <div class="bradyta"><div id="brade"><canvas id="botten"></canvas><canvas id="lager" aria-label="Spelbrädet"></canvas><div id="banderoll" aria-hidden="true"></div></div></div>
   <div class="styr">
     <p id="status" role="status"></p>
     <div class="verktyg">
@@ -72,6 +78,7 @@
 </main>
 
 <canvas id="flyt" hidden></canvas>
+<canvas id="effekter" hidden aria-hidden="true"></canvas>
 <div id="skugga" hidden></div>
 <section id="ark" role="dialog" aria-modal="true" hidden><i class="grepp"></i><div id="arkInnehall"></div></section>
 <div id="notis" role="status"></div>
@@ -92,9 +99,10 @@
 <template id="t-meny">
   <h3 id="menyRubrik">Meny</h3>
   <div class="knappar">
-    <button class="knapp" data-ark="regler">Så spelar man</button>
+    <button class="knapp" data-ark="regler">Regler</button>
     <button class="knapp" id="ljud"></button>
     <button class="knapp" id="visaResultat" hidden>Visa resultatet</button>
+    <div class="notisval" hidden></div>
     <div id="ersatt"></div>
     <button class="knapp" id="lamna">Lämna partiet</button>
   </div>
@@ -103,6 +111,7 @@
 <svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
   <symbol id="i-bak" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
   <symbol id="i-meny" viewBox="0 0 24 24"><path d="M5 8h14M5 16h14"/></symbol>
+  <symbol id="i-fraga" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M9.700 9.800a2.400 2.400 0 1 1 3.400 2.200c-.8.4-1.100.8-1.100 1.600M12 16.300v.1"/></symbol>
   <symbol id="i-kryss" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   <symbol id="i-rotera" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.2-5.1M19.5 3.5v4.2h-4.2"/></symbol>
   <symbol id="i-vand" viewBox="0 0 24 24"><path d="M12 4v16M8.500 8L4 16h4.500zM15.500 8L20 16h-4.500z"/></symbol>

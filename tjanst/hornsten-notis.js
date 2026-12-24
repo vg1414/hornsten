@@ -1,0 +1,111 @@
+// Körs på Pi:n. Lyssnar på Firebase (bara utgående trafik) och
+//  1. skickar notis till den som står på tur men inte har spelet framme,
+//  2. lägger datorspelarnas drag om ingen mobil gör det.
+// Stannar programmet fungerar spelet ändå, men utan notiser.
+import fs from 'node:fs';
+import os from 'node:os';
+import config from '../js/firebase-config.js';
+import { valjDrag } from '../js/dator.js';
+import { dragTillText } from '../js/regler.js';
+import { skicka, nyaNycklar } from './webbpush.js';
+import { lasRum, notistext } from './lage.js';
+
+const FIL = os.homedir() + '/.config/hornsten/notis.json', SIDA = 'https://vg1414.github.io/hornsten/';
+const vanta = (ms) => new Promise((r) => setTimeout(r, ms));
+let h = fs.existsSync(FIL) ? JSON.parse(fs.readFileSync(FIL)) : { vapid: nyaNycklar() };
+const spara = () => fs.writeFileSync(FIL, JSON.stringify(h), { mode: 0o600 });
+
+let token, giltigTill = 0;
+async function logga() { // Pi:n har ett eget anonymt konto som reglerna känner igen
+  if (Date.now() < giltigTill) return token;
+  const post = async (url, data) => {
+    const s = await fetch(`${url}?key=${config.apiKey}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data), signal: AbortSignal.timeout(15000) });
+    const j = await s.json(); if (!s.ok) throw new Error('inloggning: ' + j.error?.message); return j;
+  };
+  if (h.refresh) token = (await post('https://securetoken.googleapis.com/v1/token', { grant_type: 'refresh_token', refresh_token: h.refresh })).id_token;
+  else {
+    const j = await post('https://identitytoolkit.googleapis.com/v1/accounts:signUp', { returnSecureToken: true });
+    token = j.idToken; h.refresh = j.refreshToken; h.uid = j.localId; spara();
+  }
+  giltigTill = Date.now() + 50 * 60000;
+  return token;
+}
+async function db(metod, vag, data) {
+  const s = await fetch(`${config.databaseURL}/${vag}.json?auth=${await logga()}`, { method: metod, body: data === undefined ? undefined : JSON.stringify(data), signal: AbortSignal.timeout(15000) });
+  if (!s.ok) throw new Error(`${metod} ${vag.split('/')[0]}: ${s.status}`);
+  return s.json();
+}
+
+async function meddela(l, kod, uid) {
+  const m = await db('GET', `push/${uid}`);
+  if (!m) return;
+  const status = await skicka(m, notistext(l, kod), h.vapid, SIDA);
+  console.log(kod, l.spel.klar ? 'slut' : 'tur', 'drag', l.nr, 'notis', status);
+  if (status === 404 || status === 410) await db('DELETE', `push/${uid}`); // mobilen har stängt av notiser
+}
+
+const igang = new Map(); // kod → senaste signalen, så att en äldre körning avbryts
+async function skot(kod, signal) {
+  if (!/^[A-HJ-NP-Z]{5}$/.test(kod) || igang.get(kod) === signal) return;
+  igang.set(kod, signal);
+  const aktuell = () => igang.get(kod) === signal;
+  try {
+    let nyckel = null;
+    for (let varv = 0; varv < 90 && aktuell(); varv++) {
+      const rum = await db('GET', `rum/${kod}`), l = lasRum(rum);
+      if (!l || !aktuell()) break;
+      if (l.tur?.dator) {
+        const nu = `${l.omgang}/${l.nr}`;
+        // Mobilerna får första chansen. Efter att ha tagit över fortsätter Pi:n i lugn takt.
+        if (nu !== nyckel) { nyckel = nu; await vanta(varv ? 1500 : 11000); continue; }
+        await db('PUT', `rum/${kod}/drag/${l.omgang}/${l.nr}`, dragTillText(valjDrag(l.spel, l.tur.dator))).catch(() => {});
+        continue;
+      }
+      const mal = l.spel.klar ? l.deltagare.map((d) => d.uid).filter(Boolean) : [l.tur.uid];
+      const framme = mal.filter((u) => rum.online?.[u]);
+      for (const u of mal) if (!framme.includes(u)) await meddela(l, kod, u).catch((e) => console.log(e.message));
+      if (framme.length && !l.spel.klar) { // en mobil som dött utan att säga till ser ut att vara framme en stund
+        await vanta(75000);
+        if (!aktuell()) return;
+        const r2 = await db('GET', `rum/${kod}`), l2 = lasRum(r2);
+        if (l2 && l2.nr === l.nr && l2.omgang === l.omgang && !r2.online?.[l.tur.uid]) await meddela(l2, kod, l.tur.uid);
+      }
+      break;
+    }
+    if (aktuell()) await db('DELETE', `signal/${kod}`);
+  } catch (e) { console.log(kod, e.message); }
+  if (aktuell()) igang.delete(kod);
+}
+
+async function lyssna() {
+  const stopp = new AbortController(); let vakt;
+  const levande = () => { clearTimeout(vakt); vakt = setTimeout(() => stopp.abort(), 90000); }; // servern hörs var 30:e sekund
+  levande();
+  try {
+    const s = await fetch(`${config.databaseURL}/signal.json?auth=${await logga()}`, { headers: { Accept: 'text/event-stream' }, signal: stopp.signal });
+    if (!s.ok) throw new Error('lyssna: ' + s.status);
+    console.log('lyssnar');
+    let buf = '';
+    for await (const bit of s.body.pipeThrough(new TextDecoderStream())) {
+      levande(); buf += bit;
+      const delar = buf.split('\n\n'); buf = delar.pop();
+      for (const d of delar) {
+        const typ = d.match(/^event: (.*)$/m)?.[1], data = d.match(/^data: (.*)$/m)?.[1];
+        if (typ === 'auth_revoked' || typ === 'cancel') { giltigTill = 0; return; }
+        if (typ !== 'put' && typ !== 'patch') continue;
+        const { path, data: v } = JSON.parse(data);
+        const nya = path === '/' ? v || {} : { [path.slice(1)]: v };
+        for (const [kod, sig] of Object.entries(nya)) if (sig) skot(kod, sig);
+      }
+    }
+  } finally { clearTimeout(vakt); }
+}
+
+await logga(); spara();
+if (process.argv.includes('--visa')) { console.log(JSON.stringify({ uid: h.uid, publik: h.vapid.publik })); process.exit(); }
+for (let paus = 2000; ;) {
+  const t = Date.now();
+  try { await lyssna(); } catch (e) { if (e.name !== 'AbortError') console.log(e.message); }
+  paus = Date.now() - t > 60000 ? 2000 : Math.min(paus * 2, 300000);
+  await vanta(paus);
+}

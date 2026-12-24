@@ -74,10 +74,6 @@ const [, , port, ut] = process.argv, bas = `http://localhost:${port}/`;
     await s.locator('.typ').nth(1).click(); await s.click('#startaLokal');
     for (let i = 0; i < 7; i++) { await s.locator('#status:has-text("Din tur")').waitFor(); await s.locator('#hylla button:not(.nej)').first().click(); await s.keyboard.press('Enter'); await s.waitForTimeout(200); }
     await s.locator('#status:has-text("Din tur")').waitFor(); await s.waitForTimeout(500); await passar(s, 'dator'); await bild(s, 'dator'); }
-  { // ikoner
-    const s = await ny(await b.newContext()); for (const n of [192, 512]) {
-      const u = await s.evaluate(async (n) => { const { ritaMotiv } = await import('/js/glas.js'); const c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d'); const g = x.createLinearGradient(0, 0, 0, n); g.addColorStop(0, '#303138'); g.addColorStop(1, '#17181b'); x.fillStyle = g; x.fillRect(0, 0, n, n); x.translate(n * .13, n * .13); ritaMotiv(x, n * .74, n * .74); return c.toDataURL().split(',')[1]; }, n);
-      require('fs').writeFileSync(`ikon-${n}.png`, Buffer.from(u, 'base64')); } }
   await b.close();
   const riktiga = fel.filter((f) => !/404/.test(f)); console.log('fel:', riktiga); assert.equal(riktiga.length, 0); console.log('Allt klart');
 })().catch((e) => { console.error(e); process.exit(1); });

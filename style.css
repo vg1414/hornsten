@@ -63,9 +63,25 @@ h3 { font-size: 21px; font-weight: 620; letter-spacing: -.015em; margin-bottom: 
 .kodruta span { display: block; font-size: 40px; font-weight: 600; letter-spacing: .16em; margin-right: -.16em; }
 .kodruta small { color: var(--svag); font-size: 14px; }
 
+.knapp.ljus { position: relative; overflow: hidden; }
+.knapp.ljus:not(:disabled)::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 42%, rgba(134,182,255,.55) 48%, rgba(243,176,74,.5) 53%, transparent 60%); transform: translateX(-100%); animation: glans 5s 1.6s infinite; }
+@keyframes glans { 22%, 100% { transform: translateX(100%); } }
+.lista > * { animation: in .4s var(--ut) backwards; }
+
 /* Spelvyn */
+@property --sken { syntax: "<color>"; inherits: true; initial-value: #86b6ff; }
+#spel { --sken: var(--f0); position: relative; transition: --sken .7s; background: radial-gradient(75% 38% at 50% 30%, color-mix(in srgb, var(--sken) 24%, transparent), transparent), radial-gradient(90% 24% at 50% 100%, color-mix(in srgb, var(--sken) 13%, transparent), transparent); }
+#effekter { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 12; pointer-events: none; }
+#banderoll { --c: #fff; position: absolute; left: 0; right: 0; top: 50%; padding: 14px 0; text-align: center; font-size: clamp(26px, 9cqw, 44px); font-weight: 680; letter-spacing: -.03em; color: #fff; text-shadow: 0 0 22px var(--c), 0 2px 8px rgba(0,0,0,.6); background: linear-gradient(90deg, transparent, rgba(12,13,16,.86) 25% 75%, transparent); opacity: 0; pointer-events: none; overflow: hidden; white-space: nowrap; }
+#banderoll::before, #banderoll::after { content: ""; position: absolute; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent, var(--c), transparent); }
+#banderoll::before { top: 0; } #banderoll::after { bottom: 0; }
+#banderoll.syns { animation: svep 1.15s var(--ut); }
+@keyframes svep { 0% { opacity: 0; transform: translateY(-50%) scaleY(.2); letter-spacing: .3em; } 22%, 72% { opacity: 1; transform: translateY(-50%); letter-spacing: -.03em; } 100% { opacity: 0; transform: translateY(-50%) scaleY(.6); } }
+.lapp b.hopp { display: inline-block; animation: hopp .5s var(--ut); }
+@keyframes hopp { 35% { transform: scale(1.35); filter: brightness(1.5); } }
 #spel { height: 100dvh; min-height: 0; max-width: none; padding: calc(env(safe-area-inset-top) + 6px) 0 calc(env(safe-area-inset-bottom) + 4px); gap: 6px; overflow: hidden; touch-action: none; }
 .topp { display: flex; align-items: center; padding: 0 4px 0 8px; width: 100%; max-width: 620px; margin: 0 auto; }
+.topp .ikon { width: 38px; }
 #lappar { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 5px; }
 .lapp { position: relative; padding: 6px 8px 7px; border-radius: 12px; background: var(--yta); min-width: 0; font-size: 12px; line-height: 1.25; transition: background .3s, opacity .3s; overflow: hidden; }
 .lapp .n { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--svag); }
@@ -77,7 +93,7 @@ h3 { font-size: 21px; font-weight: 620; letter-spacing: -.015em; margin-bottom: 
 .lapp.tur::after { transform: none; }
 .lapp.fast, .lapp.borta { opacity: .5; }
 .bradyta { flex: 1; min-height: 0; display: grid; place-items: center; container-type: size; }
-#brade { position: relative; width: min(100cqw - 8px, 100cqh); aspect-ratio: 1; border-radius: 12px; background: #101114; box-shadow: 0 0 0 1px rgba(255,255,255,.07), 0 18px 40px rgba(0,0,0,.4); }
+#brade { position: relative; width: min(100cqw - 8px, 100cqh); aspect-ratio: 1; border-radius: 12px; background: #101114; box-shadow: 0 0 0 1px color-mix(in srgb, var(--sken) 50%, transparent), 0 0 34px color-mix(in srgb, var(--sken) 26%, transparent), 0 18px 40px rgba(0,0,0,.4); }
 #brade canvas { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; touch-action: none; }
 .styr { width: 100%; max-width: 620px; margin: 0 auto; }
 #status { text-align: center; font-size: 14px; min-height: 21px; color: var(--svag); padding: 0 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -86,7 +102,7 @@ h3 { font-size: 21px; font-weight: 620; letter-spacing: -.015em; margin-bottom: 
 .verktyg .ikon { width: 52px; height: 48px; background: var(--yta2); box-shadow: inset 0 1px 0 rgba(255,255,255,.09); }
 .verktyg button:disabled { opacity: .35; }
 .verktyg .knapp { flex: 1; min-height: 48px; }
-.verktyg .knapp.redo { background: var(--c); color: #17181b; }
+.verktyg .knapp.redo { background: var(--c); color: #17181b; box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 0 22px color-mix(in srgb, var(--c) 50%, transparent); }
 #hylla { height: 138px; display: grid; grid-template: repeat(3, 1fr) / repeat(7, 1fr); padding: 4px 8px; touch-action: none; background: rgba(0,0,0,.18); border-block: 1px solid var(--linje); }
 #hylla button { display: grid; place-items: center; min-width: 0; padding: 0; touch-action: none; transition: opacity .25s, transform .2s var(--ut); }
 #hylla button.nej { opacity: .22; }
@@ -105,7 +121,7 @@ h3 { font-size: 21px; font-weight: 620; letter-spacing: -.015em; margin-bottom: 
   #hylla { height: auto; flex: 0 1 440px; grid-template: repeat(5, 1fr) / repeat(5, 1fr); padding: 14px 8px; border: 0; border-radius: 16px; }
 }
 
-@media (max-width: 374px) { .lapp { padding-inline: 6px; } .lapp .n { font-size: 11px; letter-spacing: -.02em; } }
+@media (max-width: 480px) { .lapp { padding-inline: 6px; } .lapp .n { font-size: 11px; letter-spacing: -.03em; } .topp { padding-right: 0; } .topp .ikon { width: 34px; } #lappar { gap: 4px; } }
 
 /* Bottenark */
 #skugga { position: fixed; inset: 0; z-index: 10; background: rgba(8,8,10,.6); animation: tona .25s; touch-action: none; }
