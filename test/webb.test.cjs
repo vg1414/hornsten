@@ -1,0 +1,83 @@
+// Spelar appen på riktigt i Chromium. Kör: node test/webb.test.cjs <port> <bildmapp>
+const os = require('os'), assert = require('assert/strict');
+const { chromium } = require(os.homedir() + '/.local/lib/pw/node_modules/playwright-core');
+const [, , port, ut] = process.argv, bas = `http://localhost:${port}/`;
+(async () => {
+  const b = await chromium.launch({ executablePath: '/usr/bin/chromium' });
+  const fel = [], ny = async (ctx, u = '') => { const s = await ctx.newPage(); s.on('pageerror', (e) => fel.push(e.stack)); s.on('console', (m) => m.type() === 'error' && fel.push(m.text())); await s.goto(bas + u); return s; };
+  const mobil = (w, h) => b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
+  const bild = (s, n) => s.screenshot({ path: `${ut}/${n}.png` });
+  const passar = async (s, n) => { const o = await s.evaluate(() => [document.documentElement.scrollWidth - innerWidth, document.documentElement.scrollHeight - innerHeight]); assert.ok(o[0] <= 0, n + ' sidled ' + o); return o; };
+  const lagg = async (s) => { // tryck på första möjliga biten och lägg den
+    await s.locator('#hylla button:not(.nej)').first().tap(); await s.locator('#lagg').tap();
+  };
+  const antal = (s) => s.evaluate(() => JSON.parse(localStorage['hs-parti'] || '{"drag":[]}').drag.length);
+
+  for (const [w, h] of [[390, 844], [375, 667], [360, 640]]) {
+    const ctx = await mobil(w, h), s = await ny(ctx); await s.waitForTimeout(1600);
+    console.log(w, 'start spill', await passar(s, 'start')); await bild(s, `start-${w}`);
+    await s.tap('#start [data-ark=regler]'); await s.waitForTimeout(500); await bild(s, `regler-${w}`);
+    await s.touchscreen.tap(w / 2, 8); assert.ok(await s.locator('#ark').isHidden());
+    await s.tap('#tillLokal'); await bild(s, `lokal-${w}`);
+    await s.tap('#startaLokal'); await s.waitForTimeout(300);
+    console.log(w, 'spel spill', await passar(s, 'spel'), 'bräde', await s.evaluate(() => document.getElementById('brade').clientWidth));
+    // dra en bit från hyllan till brädet med fingret
+    const cdp = await ctx.newCDPSession(s), k = await s.locator('#hylla button:not(.nej)').first().boundingBox(), br = await s.locator('#brade').boundingBox();
+    const pek = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+    const x0 = k.x + k.width / 2, y0 = k.y + k.height / 2;
+    await pek('touchStart', x0, y0); for (let i = 1; i <= 12; i++) await pek('touchMove', x0 + (br.x + 30 - x0) * i / 12, y0 + (br.y + 100 - y0) * i / 12);
+    await bild(s, `drar-${w}`); await pek('touchEnd');
+    assert.ok(await s.locator('#rotera').isEnabled(), 'biten ska ligga på brädet efter drag');
+    await s.tap('#rotera'); await s.tap('#vand'); await s.tap('#avbryt');
+    for (let i = 0; i < 26; i++) { await lagg(s); await s.waitForTimeout(30); }
+    assert.equal(await antal(s), 26); await s.waitForTimeout(600);
+    await s.locator('#hylla button:not(.nej)').first().tap(); await bild(s, `spel-${w}`);
+    if (w === 390) { // ladda om och fortsätt, spela klart
+      await s.reload(); await s.tap('#fortsatt'); assert.equal(await antal(s), 26);
+      for (let i = 0; i < 80 && (await s.locator('#lagg').textContent()) === 'Lägg'; i++) { await lagg(s); await s.waitForTimeout(20); }
+      await s.waitForTimeout(1900); await bild(s, 'slut-390'); assert.match(await s.locator('#ark h3').textContent(), /vann|seger/);
+      await s.locator('#ark .knapp').tap(); assert.equal(await s.locator('#hylla button').count(), 21);
+    }
+    await ctx.close();
+  }
+
+  { // var sin mobil: tre personer + en dator, mot låtsasservern
+    const ctx = await mobil(390, 844), sidor = [];
+    const a = await ny(ctx, '?testnat'); await a.tap('#tillNat'); await a.fill('#namn', 'Anna'); await a.tap('#skapaRum');
+    await a.locator('#lobbyLista .plats').first().waitFor(); const kod = await a.locator('#visaKod').textContent(); sidor.push(a);
+    for (const n of ['Bosse', 'Cim']) { const s = await ny(ctx, '?testnat'); await s.tap('#tillNat'); await s.fill('#namn', n); await s.fill('#kod', kod.toLowerCase()); await s.tap('#gaMed'); await s.locator('#lobbyLista .plats').first().waitFor(); sidor.push(s); }
+    await a.locator('text=Lägg till dator').first().tap(); await a.waitForTimeout(200); await bild(a, 'lobby');
+    const d = await ny(ctx, '?testnat'); await d.tap('#tillNat'); await d.fill('#namn', 'Dan'); await d.fill('#kod', kod); await d.tap('#gaMed');
+    await d.waitForTimeout(200); assert.match(await d.locator('#natInfo').textContent(), /fullt/); await d.close();
+    await a.tap('#startaNat'); await a.waitForTimeout(400);
+    const lage = () => a.evaluate((k) => { const r = JSON.parse(localStorage['rum' + k]); return Object.values(r.drag?.[r.spel.omgang] || {}); }, kod);
+    let omladdad = false;
+    for (let v = 0; v < 900; v++) {
+      if ((await a.locator('#lagg').textContent()) !== 'Lägg') break;
+      let spelade = false;
+      for (const s of sidor) if (/^Din tur/.test(await s.locator('#status').textContent())) {
+        const f = (await lage()).length; await s.bringToFront(); await lagg(s); spelade = true;
+        for (let i = 0; i < 40 && (await lage()).length === f; i++) await s.waitForTimeout(25);
+        assert.ok((await lage()).length > f, 'draget sparades'); break;
+      }
+      if (!omladdad && (await lage()).length > 14) { omladdad = true; await sidor[1].reload(); await sidor[1].locator('#hylla button').first().waitFor(); }
+      if (!spelade) { await a.bringToFront(); await a.waitForTimeout(100); }
+    }
+    await a.waitForTimeout(1700);
+    for (const s of sidor) console.log(await s.locator('#status').textContent(), '|', await s.locator('#notis').textContent());
+    const t = []; for (const s of sidor) t.push(await s.locator('#lappar').textContent());
+    console.log('nätparti', (await lage()).length, 'drag', t[0]); assert.equal(new Set(t).size, 1); assert.match(await a.locator('#lagg').textContent(), /resultat/);
+    await a.bringToFront(); await a.locator('#ark .knapp.ljus').tap(); await a.waitForTimeout(400);
+    assert.equal(await sidor[1].locator('#hylla button').count(), 21); await ctx.close();
+  }
+  { const ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2 }), s = await ny(ctx); await s.click('#tillLokal');
+    await s.locator('.typ').nth(1).click(); await s.click('#startaLokal');
+    for (let i = 0; i < 7; i++) { await s.locator('#status:has-text("Din tur")').waitFor(); await s.locator('#hylla button:not(.nej)').first().click(); await s.keyboard.press('Enter'); await s.waitForTimeout(200); }
+    await s.locator('#status:has-text("Din tur")').waitFor(); await s.waitForTimeout(500); await passar(s, 'dator'); await bild(s, 'dator'); }
+  { // ikoner
+    const s = await ny(await b.newContext()); for (const n of [192, 512]) {
+      const u = await s.evaluate(async (n) => { const { ritaMotiv } = await import('/js/glas.js'); const c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d'); const g = x.createLinearGradient(0, 0, 0, n); g.addColorStop(0, '#303138'); g.addColorStop(1, '#17181b'); x.fillStyle = g; x.fillRect(0, 0, n, n); x.translate(n * .13, n * .13); ritaMotiv(x, n * .74, n * .74); return c.toDataURL().split(',')[1]; }, n);
+      require('fs').writeFileSync(`ikon-${n}.png`, Buffer.from(u, 'base64')); } }
+  await b.close();
+  const riktiga = fel.filter((f) => !/404/.test(f)); console.log('fel:', riktiga); assert.equal(riktiga.length, 0); console.log('Allt klart');
+})().catch((e) => { console.error(e); process.exit(1); });
