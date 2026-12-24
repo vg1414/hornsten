@@ -24,3 +24,4 @@ Vanlig HTML, CSS och JavaScript utan byggsteg.
 ## Test
 - `npm test`: reglerna mot ett oberoende facit.
 - `node test/webb.test.cjs <port> <bildmapp>`: spelar appen i Chromium, även var sin mobil mot en låtsasserver.
+- `node test/firebase.test.cjs <port> <bildmapp>`: spelar ett parti mot riktiga Firebase och provar säkerhetsreglerna.
