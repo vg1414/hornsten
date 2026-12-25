@@ -100,6 +100,8 @@ h3 { font-size: 21px; font-weight: 620; letter-spacing: -.015em; margin-bottom: 
 #ljud[aria-pressed=false] { color: var(--svag); }
 #flyttVisad { font-size: 30px; }
 #ark .info + .bred { margin-top: 16px; }
+.lampa { display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: 4px; vertical-align: 1px; background: #5fdc6c; box-shadow: 0 0 7px rgba(95,220,108,.75); }
+.lapp .lampa { width: 7px; height: 7px; margin-right: 4px; vertical-align: 0; }
 .prick { width: 14px; height: 14px; border-radius: 4px; flex: none; background: var(--c); box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 0 12px color-mix(in srgb, var(--c) 45%, transparent); }
 .prickar { display: flex; gap: 4px; }
 .falt { display: grid; gap: 6px; font-size: 14px; color: var(--svag); }
@@ -172,7 +174,7 @@ details > .info { padding-bottom: 16px; }
 .lapp.delad b { display: none; }
 #spel.delar #hylla { background: repeating-linear-gradient(-45deg, rgba(255,255,255,.035) 0 9px, transparent 9px 18px), rgba(0,0,0,.18); }
 #banderoll small { display: block; font-size: 15px; font-weight: 500; letter-spacing: 0; opacity: .85; }
-.lapp.fast, .lapp.borta { opacity: .5; }
+.lapp.fast { opacity: .5; }
 .bradyta { flex: 1; min-height: 0; display: grid; place-items: center; container-type: size; }
 #brade { position: relative; width: min(100cqw - 8px, 100cqh); aspect-ratio: 1; border-radius: 12px; background: #101114; box-shadow: 0 0 0 1px color-mix(in srgb, var(--sken) 50%, transparent), 0 0 34px color-mix(in srgb, var(--sken) 26%, transparent), 0 18px 40px rgba(0,0,0,.4); }
 #brade canvas { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; touch-action: none; }

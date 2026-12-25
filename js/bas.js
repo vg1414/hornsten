@@ -5,5 +5,7 @@ const el = (tagg, klass, text) => { const e = document.createElement(tagg); if (
 const minne = { las: (k) => { try { return JSON.parse(localStorage.getItem('hs-' + k)); } catch { return null; } }, spara: (k, v) => localStorage.setItem('hs-' + k, JSON.stringify(v)), bort: (k) => localStorage.removeItem('hs-' + k) };
 const NIVA = { latt: 'Lätt dator', medel: 'Medeldator', svar: 'Svår dator' };
 const prick = (f) => { const p = el('i', 'prick'); p.style.setProperty('--c', `var(--f${f})`); return p; };
+// Grön lampa: personen har partiet öppet på skärmen just nu.
+const lampa = () => { const l = el('i', 'lampa'); l.setAttribute('role', 'img'); l.setAttribute('aria-label', 'online'); return l; };
 
-export { $, NIVA, el, minne, prick };
+export { $, NIVA, el, lampa, minne, prick };

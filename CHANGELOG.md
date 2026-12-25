@@ -43,3 +43,4 @@
 - Adminsidan: "Framme just nu" heter nu "Spelar just nu".
 - Partilistan visar hur länge en utmaning eller ett rum har väntat.
 - Partilistan är uppdelad i Pågår, Väntar på spelare och Slut när det finns mer än en sort.
+- Grön lampa vid namnet när motspelaren har partiet öppet, både i partiet och i partilistan.

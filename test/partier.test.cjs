@@ -44,6 +44,12 @@ const [, , port, ut] = process.argv, bas = `http://localhost:${port}/`;
     await a.reload(); await a.locator('#hylla button').first().waitFor(); assert.ok(await a.locator('#paminn').isHidden(), 'spärren finns kvar'); await hem(a);
     await k.bringToFront(); await k.tap('.oppna'); await lagg(k); await hem(k); await a.bringToFront();
   }
+  { // Grön lampa: när motståndaren har partiet öppet, i listan och i partiet, aldrig på en själv
+    const listlampa = () => a.locator('.parti .lampa').count(); await a.waitForTimeout(350); assert.equal(await listlampa(), 0);
+    await k.bringToFront(); await k.tap('.oppna'); await k.waitForTimeout(350); await a.bringToFront(); await a.waitForTimeout(350); assert.equal(await listlampa(), 1); await a.screenshot({ path: `${ut}/lampa-lista.png` });
+    await a.tap('.oppna'); await a.waitForTimeout(350); assert.equal(await a.locator('.lapp .lampa').count(), 2); assert.equal(await a.locator('.lapp:has-text("Anna") .lampa').count(), 0); await a.screenshot({ path: `${ut}/lampa-spel.png` });
+    await hem(k); await a.bringToFront(); await a.waitForTimeout(350); assert.equal(await a.locator('.lapp .lampa').count(), 0); await hem(a);
+  }
   // Andra partiet samtidigt, fyra spelare med långa namn
   const r2 = await skapa(e, 'Alexander Joha'); await med(k, 'Kim', r2); await med(a, 'Anna', r2);
   await e.bringToFront(); await e.locator('text=Lägg till dator').first().tap(); await e.waitForTimeout(350); await e.tap('#startaNat'); await e.waitForTimeout(400); await a.waitForTimeout(350); await hem(a);

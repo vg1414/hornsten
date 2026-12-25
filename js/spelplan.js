@@ -1,7 +1,7 @@
 // Själva partiet: brädet, hyllan, dra och lägga bitar, menyn och resultatet.
 import * as R from './regler.js';
 import * as Notis from './notis.js';
-import { $, el, minne, prick } from './bas.js';
+import { $, el, lampa, minne, prick } from './bas.js';
 import { klang, ljudPa, vaxlaLjud, notis, oppnaArk, stangArk, visa } from './skal.js';
 import { rum, stangRum, uid, vack } from './rum.js';
 import { tipsaOmNotiser } from './utmaning.js';
@@ -146,8 +146,9 @@ function ritaLappar() {
     k.style.setProperty('--c', `var(--f${f})`);
     k.classList.toggle('tur', !p.spel.klar && p.spel.tur === f);
     k.classList.toggle('fast', p.spel.fast[f]);
-    k.classList.toggle('borta', !!(p.kod && d.uid && !rum.online?.[d.uid]));
-    k.append(el('span', 'n', delad ? 'Delad färg' : d.namn), el('b', forraRutor[f] > R.fargpoang(p.spel, f).rutor ? 'hopp' : '', delad ? '' : R.fargpoang(p.spel, f).rutor), el('small', '', delad ? 'räknas inte' : p.spel.fast[f] ? ' klar' : ' kvar'));
+    const n = el('span', 'n', delad ? 'Delad färg' : d.namn);
+    if (!delad && p.kod && d.uid && d.uid !== uid && rum.online?.[d.uid]) n.prepend(lampa());
+    k.append(n, el('b', forraRutor[f] > R.fargpoang(p.spel, f).rutor ? 'hopp' : '', delad ? '' : R.fargpoang(p.spel, f).rutor), el('small', '', delad ? 'räknas inte' : p.spel.fast[f] ? ' klar' : ' kvar'));
     return k;
   }));
   forraRutor = [0, 1, 2, 3].map((f) => R.fargpoang(p.spel, f).rutor);
