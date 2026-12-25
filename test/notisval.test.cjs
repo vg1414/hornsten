@@ -8,9 +8,10 @@ const assert = require('assert/strict'), crypto = require('crypto'), { chromium 
     PushManager.prototype.getSubscription = async () => ({ toJSON: () => k, unsubscribe: async () => true });
   }, k);
   await s.goto(`http://localhost:${process.argv[2]}/`); const r = s.locator('#start .notisval'), text = async (t) => { await s.locator(`#start .notisval:has-text("${t}")`).waitFor({ timeout: 15000 }); };
-  await text('Få notis'); await r.locator('button').tap(); await text('En testnotis kommer'); await text('Notiser är på');
-  await s.waitForTimeout(1500); await s.screenshot({ path: process.argv[3] + '/notispa.png' });
-  await s.reload(); await text('Notiser är på'); await r.locator('button').tap(); await text('Få notis'); await s.reload(); await text('Få notis');
-  await r.locator('button').tap(); await text('En testnotis kommer'); await s.waitForTimeout(7000);
+  const lage = async (v) => s.locator(`#start .notisrad[aria-checked=${v}]:not([disabled])`).waitFor({ timeout: 15000 }), bild = (n) => s.screenshot({ path: `${process.argv[3]}/${n}.png` });
+  await lage(false); const h = (await r.boundingBox()).height; await s.waitForTimeout(1800); await bild('notisav'); await r.locator('button').tap();
+  await lage(true); await text('Testnotis om 5'); await text('Notis när det'); assert.equal((await r.boundingBox()).height, h); await bild('notispa');
+  await s.reload(); await lage(true); await r.locator('button').tap(); await lage(false); await s.reload(); await lage(false);
+  await r.locator('button').tap(); await lage(true); await s.waitForTimeout(6500);
   await b.close(); console.log('Notisvalet fungerar');
 })().catch((e) => { console.error(String(e).slice(0, 500)); process.exit(1); });

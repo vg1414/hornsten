@@ -24,37 +24,37 @@ export const fornya = () => { if (lage() === 'pa') prenumerera().catch(() => {})
 export const stada = async () => { if (stod && isSecureContext) (await (await navigator.serviceWorker.getRegistration())?.getNotifications?.())?.forEach((n) => n.close()); };
 
 const klocka = '<svg aria-hidden="true"><use href="#i-klocka"/></svg>';
-const element = (tagg, klass, text, ikon) => {
-  const e = document.createElement(tagg); e.className = klass;
-  if (ikon) e.innerHTML = klocka;
-  e.append(text); return e;
-};
 async function stangAv() {
   await (await anslut()).taBortPush();
   localStorage.setItem('hs-notiser', 'av');
   await (await (await navigator.serviceWorker.ready).pushManager.getSubscription())?.unsubscribe();
 }
 
+async function slaPa() {
+  if ((await Notification.requestPermission()) !== 'granted') return false;
+  await prenumerera(); localStorage.removeItem('hs-notiser');
+  return true;
+}
+
+// En rad med strömbrytare, likadan i alla lägen så att inget hoppar när man slår om.
 export function ritaVal(ruta) {
-  const l = lage(), igen = () => ritaVal(ruta);
-  ruta.hidden = l === 'saknas';
-  if (l === 'nekad') ruta.replaceChildren(element('p', 'info notisrad', 'Notiser är avstängda. Du slår på dem i mobilens inställningar.', true));
-  if (l === 'pa') { // diskret rad när det väl är på
-    const rad = element('p', 'info notisrad', 'Notiser är på', true), av = element('button', 'notisav', 'Stäng av');
-    av.onclick = async () => { av.disabled = true; try { await stangAv(); igen(); } catch { av.disabled = false; av.textContent = 'Försök igen'; } };
-    rad.append(av); ruta.replaceChildren(rad);
-  }
-  if (l !== 'av' && l !== 'installera') return;
-  const knapp = element('button', 'knapp bred notisknapp', 'Få notis när det är min tur', true);
-  ruta.replaceChildren(knapp);
-  if (l === 'installera') { knapp.dataset.ark = 'hem'; return; } // visar hur man lägger spelet på hemskärmen
-  knapp.onclick = async () => {
-    knapp.disabled = true;
-    try {
-      if ((await Notification.requestPermission()) !== 'granted') return igen();
-      await prenumerera(); localStorage.removeItem('hs-notiser');
-      ruta.replaceChildren(element('p', 'info notisrad', 'En testnotis kommer om 5 sekunder, lås mobilen', true));
-      setTimeout(igen, 8000);
-    } catch { knapp.disabled = false; knapp.lastChild.textContent = 'Det gick inte, försök igen'; }
+  ruta.hidden = lage() === 'saknas';
+  const rad = document.createElement('button'), text = document.createElement('span'), reglage = document.createElement('i');
+  rad.className = 'notisrad'; rad.setAttribute('role', 'switch'); rad.innerHTML = klocka; rad.append(text, reglage);
+  const visa = (tillfallig) => {
+    const l = lage();
+    rad.setAttribute('aria-checked', l === 'pa'); rad.disabled = l === 'nekad';
+    text.textContent = tillfallig || (l === 'nekad' ? 'Notiser är blockerade i mobilens inställningar' : 'Notis när det är min tur');
+    if (l === 'installera') rad.dataset.ark = 'hem'; // visar hur man lägger spelet på hemskärmen
+    if (tillfallig) setTimeout(() => { if (text.textContent === tillfallig) visa(); }, 7000);
   };
+  rad.onclick = async () => {
+    const l = lage();
+    if (l === 'installera') return;
+    rad.disabled = true;
+    try {
+      if (l === 'pa') { await stangAv(); visa(); } else visa((await slaPa()) && 'Testnotis om 5 sekunder, lås mobilen');
+    } catch { visa('Det gick inte, försök igen'); }
+  };
+  visa(); ruta.replaceChildren(rad);
 }

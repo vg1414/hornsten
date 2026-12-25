@@ -15,3 +15,4 @@
 - Städning i Firebase: färdiga partier och rum som inte används raderas av tjänsten.
 - Notiser bekräftade på riktig iPhone.
 - En testnotis skickas när man slår på notiser (tidigare kunde det komma två). Därefter visas bara en liten rad där man kan stänga av dem.
+- Notiser slås på och av med en strömbrytare.
