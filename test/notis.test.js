@@ -41,4 +41,9 @@ assert.deepEqual([skaBort({ vard: 'a' }, D - 1), skaBort({ vard: 'a' }, D)], [fa
   assert.deepEqual([skaBort(u(2, 1), 6 * D), skaBort(u(2, 1), 7 * D), skaBort(u(2, 1, { avbruten: true }), D)], [false, true, true]);
 }
 assert.deepEqual([skaBort({ spelare: { a: { namn: '§A' } } }, D / 24), skaBort({ spelare: { a: { namn: '§A' }, b: { namn: 'B' } } }, D / 24)], [true, false]); // testrum
+{ // vilka klossar som skimrar
+  const { nyaDrag } = await import('../js/partier.js');
+  assert.deepEqual([nyaDrag([], 0), nyaDrag([0], 0), nyaDrag([0, 1], 0), nyaDrag([0, 1, 2, 3], 0), nyaDrag([1, 2], 3)], [[], [0], [1], [1, 2, 3], [0, 1]]);
+  assert.deepEqual([nyaDrag([0, 1, 2, 3, 1, 2, 3], 0), nyaDrag([0, 1, 0], -1)], [[4, 5, 6], [2]]); // kan inte lägga mer, och åskådare
+}
 console.log('notistest klara');

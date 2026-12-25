@@ -9,6 +9,13 @@ export function farPaminna(senast, forra, nyckel, nu = Date.now()) {
   return nu - (senast || 0) >= 3600000 && !(forra?.nyckel === nyckel && nu - forra.tid < 12 * 3600000);
 }
 
+// Vilka drag som ska skimra: de som lagts sedan jag la senast. vem = vem som la varje drag, jag = min plats (-1: ingen).
+// Har ingen annan lagt än skimrar mitt eget. Högst tre, annars växer det för den som inte kan lägga mer.
+export function nyaDrag(vem, jag) {
+  const nr = vem.map((_, i) => i), nya = jag < 0 ? [] : nr.slice(vem.lastIndexOf(jag) + 1);
+  return (nya.length ? nya : nr.slice(-1)).slice(-3);
+}
+
 export function sedan(tid, nu = Date.now()) {
   const min = Math.floor((nu - tid) / 60000), tim = Math.floor(min / 60), dagar = Math.floor(tim / 24);
   return min < 1 ? 'nyss' : min < 60 ? `${min} min sedan` : tim < 24 ? `${tim} tim sedan` : dagar === 1 ? '1 dag sedan' : `${dagar} dagar sedan`;

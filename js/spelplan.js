@@ -9,7 +9,7 @@ import { chattOppen } from './chatt.js';
 import { andraRum, lasRummen, sparaLokalt } from './partilista.js';
 import { ritaHjalte } from './bilder.js';
 import { SYNK, anslut } from './nat.js';
-import { farPaminna } from './partier.js';
+import { farPaminna, nyaDrag } from './partier.js';
 import { valjDrag } from './dator.js';
 import { FARG, duk, ritaBit, ritaSkimmer } from './glas.js';
 import { segerregn, splitter, stilla } from './effekter.js';
@@ -30,16 +30,16 @@ function minFarg() { // färgen vars bitar visas i hyllan: min nästa färg som 
 
 function borja(deltagare, drag = [], extra = {}) {
   clearTimeout(datorTid); datorNyckel = '';
-  p = { deltagare, spel: R.nyttSpel(deltagare.length), drag: [], farger: [], ...extra };
+  p = { deltagare, spel: R.nyttSpel(deltagare.length), drag: [], farger: [], vem: [], ...extra };
   vald = dra = null; visatSlut = false;
-  for (const t of drag) { p.farger.push(R.utfor(p.spel, R.textTillDrag(t))); p.drag.push(t); }
+  for (const t of drag) { p.vem.push(R.agare(p.spel, p.spel.tur)); p.farger.push(R.utfor(p.spel, R.textTillDrag(t))); p.drag.push(t); }
   $('chattKnapp').hidden = !(p.kod && SYNK); $('regelKnapp').hidden = !$('chattKnapp').hidden;
   visa('spel');
 }
 
 function utforDrag(text) {
-  const d = R.textTillDrag(text), farg = R.utfor(p.spel, d);
-  p.drag.push(text);
+  const d = R.textTillDrag(text), vem = R.agare(p.spel, p.spel.tur), farg = R.utfor(p.spel, d);
+  p.drag.push(text); p.vem.push(vem);
   if (vald && (vald.farg !== minFarg() || !p.spel.kvar[vald.farg].has(vald.bit))) vald = null;
   if (dra && !p.spel.kvar[dra.farg].has(dra.bit)) slappDra();
   animera(d, farg);
@@ -91,10 +91,16 @@ function ritaBotten(utan) {
   });
   p.drag.forEach((t, i) => { if (i !== utan) ritaBit(bctx, R.cellerFor(R.textTillDrag(t)), ruta, p.farger[i]); });
 }
+// På samma mobil är "jag" den enda människan, eller den som står på tur om ni är flera.
+function minPlats() {
+  if (p.kod) return p.deltagare.findIndex((d) => d.uid === uid);
+  const folk = p.deltagare.flatMap((d, i) => (d.dator ? [] : [i])), tur = R.agare(p.spel, p.spel.tur);
+  return folk.length === 1 ? folk[0] : folk.includes(tur) ? tur : -1;
+}
 function ritaLager() {
   lctx.clearRect(-4, -4, sida, sida);
   if (p.spel.klar) return;
-  if (p.drag.length && !anim) ritaSkimmer(lctx, R.cellerFor(R.textTillDrag(p.drag.at(-1))), ruta, stilla ? null : performance.now() / 1000);
+  if (!anim) nyaDrag(p.vem, minPlats()).forEach((nr, i) => ritaSkimmer(lctx, R.cellerFor(R.textTillDrag(p.drag[nr])), ruta, stilla ? null : performance.now() / 1000 - i * 0.4)); // i den ordning de lades
   const f = minFarg(), aktiv = dra?.mal || vald;
   if (minTur() || aktiv) { // små ljuspunkter där nästa bit får börja
     for (const [x, y] of R.horn(p.spel, f)) {
