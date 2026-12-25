@@ -1,15 +1,18 @@
-// Räknar ut raderna i "Dina partier": vem man möter, ställningen och vems tur det är.
+// Räknar ut raderna i "Dina partier": vem man möter, vems tur det är och när det senaste draget lades.
 import * as R from './regler.js';
 
 const genitiv = (namn) => (/[sxz]$/i.test(namn) ? namn : namn + (/\d$/.test(namn) ? ':s' : 's'));
 
+export function sedan(tid, nu = Date.now()) {
+  const min = Math.floor((nu - tid) / 60000), tim = Math.floor(min / 60), dagar = Math.floor(tim / 24);
+  return min < 1 ? 'nyss' : min < 60 ? `${min} min sedan` : tim < 24 ? `${tim} tim sedan` : dagar === 1 ? '1 dag sedan' : `${dagar} dagar sedan`;
+}
+
 // jag = min plats i listan över deltagare, eller -1 när flera delar på mobilen.
 export function sammanfatta(deltagare, spel, jag) {
-  const ordning = deltagare.map((_, i) => i).sort((a, b) => (b === jag) - (a === jag) || a - b);
-  const res = R.resultat(spel), summa = (i) => res.find((r) => r.deltagare === i).summa;
-  const rad = { namn: ordning.filter((i) => i !== jag).map((i) => deltagare[i].namn).join(', '), poang: ordning.map(summa), jag: jag >= 0, min: false, slut: spel.klar };
+  const rad = { namn: deltagare.filter((_, i) => i !== jag).map((d) => d.namn).join(', '), startat: true, min: false, slut: spel.klar };
   if (spel.klar) {
-    const v = res.filter((r) => r.plats === 1).map((r) => r.deltagare);
+    const v = R.resultat(spel).filter((r) => r.plats === 1).map((r) => r.deltagare);
     rad.lage = v.length > 1 ? 'Slut, delad seger' : v[0] === jag ? 'Slut, du vann' : `Slut, ${deltagare[v[0]].namn} vann`;
   } else {
     const tur = R.agare(spel, spel.tur);
@@ -30,5 +33,5 @@ export function rumsRad(rum, uid, kod) {
   const l = R.lasRum(rum);
   if (l) return sammanfatta(l.deltagare, l.spel, l.deltagare.findIndex((d) => d.uid === uid));
   const andra = Object.entries(rum.spelare).filter(([id]) => id !== uid).map(([, s]) => s.namn), antal = 1 + andra.length + Object.keys(rum.bottar || {}).length;
-  return { namn: andra.join(', ') || `Rum ${kod}`, poang: [], min: false, slut: false, lage: antal < 2 ? 'Väntar på spelare' : rum.vard === uid ? 'Redo att starta' : 'Väntar på start' };
+  return { namn: andra.join(', ') || `Rum ${kod}`, startat: false, min: false, slut: false, lage: antal < 2 ? 'Väntar på spelare' : rum.vard === uid ? 'Redo att starta' : 'Väntar på start' };
 }

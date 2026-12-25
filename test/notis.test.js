@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import { kryptera, tillaten } from '../tjanst/webbpush.js';
-import { lasRum, notistext, skaBort } from '../tjanst/lage.js';
+import { lasRum, notistext, skaBort, chattnotiser } from '../tjanst/lage.js';
 // Mottagarens sida: avkryptera enligt RFC 8291 och jämför.
 const e = crypto.createECDH('prime256v1'), pub = e.generateKeys(), auth = crypto.randomBytes(16);
 const k = kryptera('Hej å', { p256dh: pub.toString('base64url'), auth: auth.toString('base64url') });
@@ -22,4 +22,9 @@ console.log('ett färdigt parti:', JSON.stringify(slut).length + 300, 'tecken');
 assert.deepEqual([skaBort(slut, D - 1), skaBort(slut, D), skaBort({ ...slut, online: { a: true } }, 20 * D)], [false, true, false]); // färdigt
 assert.deepEqual([skaBort(rum, 13 * D), skaBort(rum, 14 * D)], [false, true]); // pågående
 assert.deepEqual([skaBort({ vard: 'a' }, D - 1), skaBort({ vard: 'a' }, D)], [false, true]); // aldrig startat
+{ // chatt: högst en notis tills chatten lästs, aldrig till avsändaren eller den som har spelet framme
+  const r = { spelare: { a: {}, b: {}, c: {} }, online: { c: true }, last: {} }, m = { uid: 'a', tid: 10 };
+  assert.deepEqual(chattnotiser(r, m, {}), ['b']); assert.deepEqual(chattnotiser(r, { uid: 'a', tid: 20 }, { b: 10 }), []);
+  assert.deepEqual(chattnotiser({ ...r, last: { b: 15 } }, { uid: 'a', tid: 20 }, { b: 10 }), ['b']); assert.deepEqual(chattnotiser({ ...r, last: { b: 25 } }, { uid: 'a', tid: 20 }, {}), []);
+}
 console.log('notistest klara');

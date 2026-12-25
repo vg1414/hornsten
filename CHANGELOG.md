@@ -20,3 +20,8 @@
 - "Dina partier" på startsidan: flera partier samtidigt, med motståndare, poäng och vems tur det är. "Till startsidan" och bakåtpilen i rummet lämnar inte längre partiet, det görs med krysset i listan.
 - Flera partier på samma mobil sparas var för sig i stället för att skrivas över.
 - Förberett men avstängt: engångskod för att använda samma spelare på flera enheter, och ifyllning av äldre partier i listan. Väntar på nya regler i Firebase och uppdaterad tjänst på Oracle.
+- Knappen "Säg till" är borttagen, notiserna gör samma jobb.
+- Ljudet slås av och på med en högtalare i menyns hörn i stället för en stor knapp.
+- Förberett men avstängt: chatt per parti med prick för olästa och notiser. I partier på var sin mobil tar pratbubblan frågetecknets plats, reglerna finns kvar i menyn.
+- Partilistan visar hur länge sedan det senaste draget lades i stället för poängen.
+- Fristående adminsida (`admin.html`) som visar partier och spelare. Kräver att enheten är godkänd i Firebase, och läser inga chattar.

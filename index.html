@@ -75,7 +75,7 @@
 </main>
 
 <main id="spel" class="vy" hidden>
-  <div class="topp"><div id="lappar"></div><button class="ikon" data-ark="regler" aria-label="Regler"><svg><use href="#i-fraga"/></svg></button><button class="ikon" data-ark="meny" aria-label="Meny"><svg><use href="#i-meny"/></svg></button></div>
+  <div class="topp"><div id="lappar"></div><button class="ikon" id="regelKnapp" data-ark="regler" aria-label="Regler"><svg><use href="#i-fraga"/></svg></button><button class="ikon" id="chattKnapp" data-ark="chatt" aria-label="Chatt" hidden><svg><use href="#i-chatt"/></svg></button><button class="ikon" data-ark="meny" aria-label="Meny"><svg><use href="#i-meny"/></svg></button></div>
   <div class="bradyta"><div id="brade"><canvas id="botten"></canvas><canvas id="lager" aria-label="Spelbrädet"></canvas><div id="banderoll" aria-hidden="true"></div></div></div>
   <div class="styr">
     <p id="status" role="status"></p>
@@ -137,15 +137,19 @@
     </ol>
   </details>
 </template>
+<template id="t-chatt">
+  <h3>Chatt</h3>
+  <div id="chattLista" aria-live="polite"></div>
+  <form id="chattForm" class="rad"><input id="chattText" class="chattfalt" maxlength="200" autocomplete="off" enterkeyhint="send" placeholder="Skriv något" aria-label="Meddelande"><button id="chattSkicka" class="knapp">Skicka</button></form>
+</template>
 <template id="t-meny">
-  <h3 id="menyRubrik">Meny</h3>
+  <div class="menytopp"><h3 id="menyRubrik">Meny</h3><button id="ljud" class="ikon" aria-label="Ljud"><svg><use href="#i-ljud"/></svg></button></div>
   <div class="knappar">
     <button class="knapp" data-ark="regler">Regler</button>
-    <button class="knapp" id="ljud"></button>
     <button class="knapp" id="visaResultat" hidden>Visa resultatet</button>
     <div class="notisval" hidden></div>
     <div id="ersatt"></div>
-    <button class="knapp" id="lamna">Lämna partiet</button>
+    <button class="knapp" id="lamna">Till startsidan</button>
   </div>
 </template>
 
@@ -154,6 +158,9 @@
   <symbol id="i-meny" viewBox="0 0 24 24"><path d="M5 8h14M5 16h14"/></symbol>
   <symbol id="i-fraga" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M9.700 9.800a2.400 2.400 0 1 1 3.400 2.200c-.8.4-1.100.8-1.100 1.600M12 16.300v.1"/></symbol>
   <symbol id="i-klocka" viewBox="0 0 24 24"><path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 1.500h-15zM10 20.500h4"/></symbol>
+  <symbol id="i-chatt" viewBox="0 0 24 24"><path d="M6.500 5h11A2.500 2.500 0 0 1 20 7.500v6a2.500 2.500 0 0 1-2.500 2.500H12l-4.500 3.500V16h-1A2.500 2.500 0 0 1 4 13.500v-6A2.500 2.500 0 0 1 6.500 5z"/></symbol>
+  <symbol id="i-ljud" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/></symbol>
+  <symbol id="i-tyst" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500V14M12 9.500v-4L9.800 7.400M4.500 3.500l15 17"/></symbol>
   <symbol id="i-kryss" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   <symbol id="i-rotera" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.2-5.1M19.5 3.5v4.2h-4.2"/></symbol>
   <symbol id="i-vand" viewBox="0 0 24 24"><path d="M12 4v16M8.500 8L4 16h4.500zM15.500 8L20 16h-4.500z"/></symbol>

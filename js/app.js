@@ -4,7 +4,7 @@ import { FARG, ritaBit, ritaMotiv, duk } from './glas.js';
 import { splitter, segerregn, stilla } from './effekter.js';
 import * as Notis from './notis.js';
 import { anslut, skapaRum, gaMed, SYNK } from './nat.js';
-import { lokalRad, rumsRad } from './partier.js';
+import { lokalRad, rumsRad, sedan } from './partier.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tagg, klass, text) => { const e = document.createElement(tagg); if (klass) e.className = klass; if (text != null) e.textContent = text; return e; };
@@ -36,12 +36,13 @@ function oppnaArk(mall) {
   $('ark').style.transform = ''; $('ark').hidden = $('skugga').hidden = false; $('ark').scrollTop = 0;
   if (mall === 'regler') ritaRegelbild();
   if (mall === 'meny') fyllMeny();
+  if (mall === 'chatt') oppnaChatt();
   if (mall === 'hem') fyllInstallera();
 }
-function stangArk() { $('ark').hidden = $('skugga').hidden = true; }
+function stangArk() { document.activeElement?.closest?.('#ark')?.blur(); $('ark').style.bottom = $('ark').style.maxHeight = ''; $('ark').hidden = $('skugga').hidden = true; }
 { // Svep ner för att stänga: arket följer fingret, långt eller snabbt drag stänger.
   const ark = $('ark'); let y0 = null, t0, dy = 0;
-  ark.addEventListener('touchstart', (e) => { y0 = ark.scrollTop <= 0 ? e.touches[0].clientY : null; t0 = Date.now(); dy = 0; }, { passive: true });
+  ark.addEventListener('touchstart', (e) => { y0 = (e.target.closest?.('#chattLista') || ark).scrollTop <= 0 ? e.touches[0].clientY : null; t0 = Date.now(); dy = 0; }, { passive: true });
   ark.addEventListener('touchmove', (e) => {
     if (y0 === null) return;
     dy = e.touches[0].clientY - y0;
@@ -108,6 +109,7 @@ function borja(deltagare, drag = [], extra = {}) {
   p = { deltagare, spel: R.nyttSpel(deltagare.length), drag: [], farger: [], ...extra };
   vald = dra = null; visatSlut = false;
   for (const t of drag) { p.farger.push(R.utfor(p.spel, R.textTillDrag(t))); p.drag.push(t); }
+  $('chattKnapp').hidden = !(p.kod && SYNK); $('regelKnapp').hidden = !$('chattKnapp').hidden;
   visa('spel');
 }
 
@@ -125,7 +127,7 @@ async function lagg(drag) {
   if (p.kod) {
     vald = null;
     const n = await anslut();
-    try { await n.skriv(p.kod, { [`drag/${p.omgang}/${p.drag.length}`]: text }); n.signal(p.kod); }
+    try { await n.skriv(p.kod, { [`drag/${p.omgang}/${p.drag.length}`]: text }); n.signal(p.kod); n.senast(p.kod); }
     catch { if (p && !p.drag.includes(text)) notis('Draget kom inte fram. Försök igen.'); }
     return;
   }
@@ -250,12 +252,6 @@ const ORSAK = {
   utanfor: 'Biten hamnar utanför brädet', upptaget: 'Det ligger redan en bit där', kant: 'Får inte ligga kant mot kant med egen färg',
   horn: 'Måste snudda en egen bit hörn mot hörn', start: 'Första biten ska täcka ditt hörn',
 };
-// Den som står på tur men inte har spelet framme kan få ett meddelande med länken.
-function sagTillVem() {
-  if (!p.kod || p.spel.klar || minTur()) return null;
-  const d = deltagare();
-  return d.dator || rum.online?.[d.uid] ? null : d;
-}
 function ritaStyr() {
   const f = minFarg(), aktiv = dra?.mal || vald, fel = aktiv && R.hinder(p.spel, aktiv.farg, R.cellerFor(aktiv)), min = minTur();
   let text;
@@ -268,10 +264,9 @@ function ritaStyr() {
   $('status').textContent = text; $('status').classList.toggle('min', min || !!aktiv);
   for (const id of ['avbryt', 'rotera', 'vand']) $(id).disabled = !vald;
   const redo = !!vald && !fel && min;
-  const saga = !vald && sagTillVem();
-  $('lagg').disabled = !redo && !p.spel.klar && !saga; $('lagg').classList.toggle('redo', redo || p.spel.klar);
+  $('lagg').disabled = !redo && !p.spel.klar; $('lagg').classList.toggle('redo', redo || p.spel.klar);
   $('lagg').style.setProperty('--c', p.spel.klar ? '#f1efea' : `var(--f${f})`);
-  $('lagg').textContent = p.spel.klar ? 'Visa resultatet' : saga ? `Säg till ${saga.namn}` : 'Lägg';
+  $('lagg').textContent = p.spel.klar ? 'Visa resultatet' : 'Lägg';
 }
 function ritaAllt() {
   if (!p || $('spel').hidden) return;
@@ -288,7 +283,7 @@ function ritaAllt() {
   banderNyckel = vem; pulsera();
   if (!anim) { ritaBotten(); ritaLager(); }
   skotDator();
-  if (p.spel.klar && !visatSlut) { visatSlut = true; const q = p; setTimeout(() => { if (p === q) { visaSlut(); segerregn(R.resultat(p.spel).filter((r) => r.plats === 1).flatMap((r) => r.delar.map((d) => d.farg))); klang([523, 659, 784, 1047]); } }, 900); }
+  if (p.spel.klar && !visatSlut) { visatSlut = true; const q = p; setTimeout(function slut() { if (p === q) { if (chattOppen()) return setTimeout(slut, 500); visaSlut(); segerregn(R.resultat(p.spel).filter((r) => r.plats === 1).flatMap((r) => r.delar.map((d) => d.farg))); klang([523, 659, 784, 1047]); } }, 900); }
 }
 let banderNyckel = '', pulsar = false, pulsTid = 0;
 function pulsera() { // prickarna andas medan det är din tur (30 bilder/s räcker)
@@ -379,7 +374,6 @@ $('rotera').onclick = rotera; $('vand').onclick = vand;
 $('avbryt').onclick = () => { vald = null; ritaVal(); };
 $('lagg').onclick = () => {
   if (p.spel.klar) return visaSlut();
-  if (!vald && sagTillVem()) return dela('Din tur i Hörnsten!');
   if (vald && minTur() && !R.hinder(p.spel, vald.farg, R.cellerFor(vald))) lagg(vald);
 };
 addEventListener('keydown', (e) => {
@@ -423,7 +417,7 @@ function visaSlut() {
 function tillStart() { if (p.kod) stangRum(); clearTimeout(datorTid); p = null; visa('start'); }
 function fyllMeny() {
   $('menyRubrik').textContent = p.kod ? `Rum ${p.kod}` : 'Meny';
-  const l = $('ljud'); l.textContent = ljudPa ? 'Stäng av ljudet' : 'Sätt på ljudet';
+  const l = $('ljud'); l.setAttribute('aria-pressed', ljudPa); l.querySelector('use').setAttribute('href', ljudPa ? '#i-ljud' : '#i-tyst');
   l.onclick = () => { ljudPa = !ljudPa; minne.spara('ljud', ljudPa); fyllMeny(); klang([659]); };
   $('visaResultat').hidden = !p.spel.klar; $('visaResultat').onclick = visaSlut;
   if (p.kod) Notis.ritaVal($('arkInnehall').querySelector('.notisval'));
@@ -463,8 +457,8 @@ $('startaLokal').onclick = () => {
 };
 
 // ---------- Var sin mobil ----------
-let slutaLyssna = null, kod = null;
-const vack = async () => (await anslut()).signal(kod);
+let slutaLyssna = null, kod = null, oppnaChattI = null;
+const vack = async () => { const n = await anslut(); n.signal(kod); n.senast(kod); };
 $('namn').value = minne.las('namn') || '';
 $('tillNat').onclick = () => { $('natInfo').textContent = ''; visa('nat'); };
 async function tillRum(hamtaKod) {
@@ -486,7 +480,9 @@ async function oppnaRum(k, data) { // data: rummet om det redan är läst, då v
   const n = await anslut(); uid = n.uid; kod = k; history.replaceState(null, '', '#' + k); andraRum(k, { tid: Date.now() }); n.mina(k, Date.now()); Notis.fornya();
   if (data) nyttLage(data); else visa('lobby'); // före lyssnaren, som kan byta till spelet direkt
   const av = n.lyssna(k, nyttLage), bort = n.narvaro(k);
-  slutaLyssna = () => { av(); bort(); };
+  chatt = []; chattKand = null;
+  const chattAv = SYNK && n.lyssnaChatt(k, 50, nyChatt);
+  slutaLyssna = () => { av(); bort(); if (chattAv) chattAv(); };
 }
 // Partiet ligger kvar i listan på startsidan.
 function stangRum() { slutaLyssna?.(); slutaLyssna = null; kod = rum = null; history.replaceState(null, '', location.pathname + location.search); }
@@ -494,13 +490,13 @@ $('lamnaLobby').onclick = () => { stangRum(); visa('start'); };
 
 function nyttLage(r) { // körs varje gång något i rummet ändras
   if (!r || !kod) return;
-  rum = r;
+  rum = r; ritaPrick();
   if (!r.spel) return ritaLobby();
   if (!r.spelare?.[uid]) { glomRum(kod); stangRum(); visa('start'); return notis('Du är inte med i rummet längre'); }
   const lista = Object.values(r.spel.deltagare), drag = [];
   for (let i = 0; r.drag?.[r.spel.omgang]?.[i]; i++) drag.push(r.drag[r.spel.omgang][i]);
   if (!p || p.kod !== kod || p.omgang !== r.spel.omgang) {
-    try { borja(lista, drag, { kod, omgang: r.spel.omgang }); } catch { notis('Partiet kunde inte läsas in'); }
+    try { borja(lista, drag, { kod, omgang: r.spel.omgang }); if (SYNK && oppnaChattI === kod) oppnaArk('chatt'); oppnaChattI = null; } catch { notis('Partiet kunde inte läsas in'); }
     return;
   }
   p.deltagare = lista;
@@ -539,6 +535,53 @@ async function dela(text) { // mobilens egen delningsruta, annars kopieras texte
 }
 $('delaKod').onclick = () => dela(`Spela Hörnsten med mig! Rumskod ${kod}`);
 
+// ---------- Chatt ----------
+// chatt: de 50 senaste [{ id, uid, text, tid }]. Vad man har läst sparas i rummet, så att det gäller på alla ens enheter.
+let chatt = [], chattKand = null;
+const chattOppen = () => !$('ark').hidden && !!$('chattLista');
+const olasta = () => chatt.filter((m) => m.uid !== uid && m.tid > (rum?.last?.[uid] || 0));
+const namnPa = (id) => rum?.spelare?.[id]?.namn || 'Spelare';
+function nyChatt(lista) {
+  const nya = chattKand && lista.filter((m) => !chattKand.has(m.id) && m.uid !== uid);
+  chatt = lista; chattKand = new Set([...(chattKand || []), ...lista.map((m) => m.id)]);
+  if (chattOppen()) ritaChatt();
+  else if (nya?.length && !$('spel').hidden) { const m = nya.at(-1); notis(`${namnPa(m.uid)}: ${m.text.length > 60 ? m.text.slice(0, 59) + '…' : m.text}`); }
+  ritaPrick();
+}
+function ritaPrick() {
+  if (chattOppen() && document.visibilityState === 'visible' && olasta().length) { const k = kod; anslut().then((n) => n.chattLast(k)).catch(() => {}); andraRum(k, { olast: false }); }
+  const nytt = olasta().length > 0 && !chattOppen();
+  $('chattKnapp').classList.toggle('nytt', nytt); $('chattKnapp').setAttribute('aria-label', nytt ? 'Chatt, nytt meddelande' : 'Chatt');
+}
+document.addEventListener('visibilitychange', () => { if (kod) ritaPrick(); });
+function ritaChatt() {
+  const l = $('chattLista'); let forra = null;
+  l.replaceChildren(...(chatt.length ? chatt.map((m) => {
+    const min = m.uid === uid, r = el('div', 'bubbla' + (min ? ' min' : ''));
+    if (!min && forra !== m.uid) r.append(el('small', '', namnPa(m.uid)));
+    forra = m.uid; r.append(el('span', '', m.text)); return r;
+  }) : [el('p', 'info', 'Inga meddelanden än.')]));
+  l.scrollTop = l.scrollHeight;
+}
+function oppnaChatt() {
+  ritaChatt(); ritaPrick(); ovanTangenter();
+  $('chattSkicka').onpointerdown = (e) => e.preventDefault(); // tangentbordet ska stanna uppe
+  $('chattForm').onsubmit = async (e) => {
+    e.preventDefault();
+    const f = $('chattText'), text = f.value.trim(), k = kod;
+    if (!text || !k) return;
+    f.value = '';
+    try { await (await anslut()).skickaChatt(k, text); } catch { if (!f.value) f.value = text; notis('Meddelandet kom inte fram. Försök igen.'); }
+  };
+}
+// Tangentbordet täcker annars rutans nederdel på iPhone.
+function ovanTangenter() {
+  const v = window.visualViewport; if (!v || !chattOppen()) return;
+  $('ark').style.bottom = Math.max(0, innerHeight - v.height - v.offsetTop) + 'px'; $('ark').style.maxHeight = v.height * 0.88 + 'px';
+  $('chattLista').scrollTop = $('chattLista').scrollHeight;
+}
+window.visualViewport?.addEventListener('resize', ovanTangenter); window.visualViewport?.addEventListener('scroll', ovanTangenter);
+
 // ---------- Dina partier ----------
 // Rummen sparas som { KOD: { tid, rad, nyckel, synkad } }. Raden sparas också, så att listan syns direkt.
 if (minne.las('rum')) { minne.spara('rumlista', { [minne.las('rum')]: { tid: Date.now() } }); minne.bort('rum'); } // från äldre version
@@ -565,16 +608,25 @@ async function foljPartier() {
   try { n = await anslut(); } catch { return; } // utan nät visas det som är sparat
   if (nr !== foljNr) return;
   if (!fornyad && Object.keys(lasRummen()).length) { fornyad = true; Notis.fornya(); }
-  const foljda = new Map();
-  const folj = () => { for (const k of Object.keys(lasRummen())) if (!foljda.has(k)) foljda.set(k, n.lyssna(k, (r) => {
+  const foljda = new Map(), sista = {};
+  const markera = (k) => { // prick på partiet om någon har skrivit något jag inte har läst
+    const m = sista[k], olast = !!m && !!rumData[k] && m.uid !== n.uid && m.tid > (rumData[k].last?.[n.uid] || 0);
+    if (lasRummen()[k] && !!lasRummen()[k].olast !== olast) { andraRum(k, { olast }); ritaPartier(); }
+  };
+  const folj = () => { for (const k of Object.keys(lasRummen())) if (!foljda.has(k)) {
+    const chattAv = SYNK && n.lyssnaChatt(k, 1, (l) => { if (nr !== foljNr) return; sista[k] = l[0]; markera(k); });
+    const av = n.lyssna(k, (r) => {
     if (nr !== foljNr || !lasRummen()[k]) return;
     if (!r?.spelare?.[n.uid]) { delete rumData[k]; glomRum(k); return ritaPartier(); } // raderat rum, eller inte med längre
-    rumData[k] = r;
-    const nyckel = JSON.stringify([r.spel, Object.keys(r.drag?.[r.spel?.omgang] || {}).length, r.spel ? 0 : [r.spelare, r.bottar]]);
+    rumData[k] = r; markera(k);
+    if (r.senast && r.senast !== lasRummen()[k].senast) { andraRum(k, { senast: r.senast }); ritaPartier(); }
+    const nyckel = JSON.stringify([2, r.spel, Object.keys(r.drag?.[r.spel?.omgang] || {}).length, r.spel ? 0 : [r.spelare, r.bottar]]);
     if (lasRummen()[k].nyckel === nyckel) return;
     try { andraRum(k, { nyckel, rad: rumsRad(r, n.uid, k), tid: Date.now() }); } catch { return; }
     ritaPartier();
-  })); };
+    });
+    foljda.set(k, () => { av(); if (chattAv) chattAv(); });
+  } };
   folj();
   const minaAv = SYNK && n.lyssnaMina((mina) => {
     if (nr !== foljNr) return;
@@ -584,22 +636,23 @@ async function foljPartier() {
   });
   slutaFoljaAlla = () => { foljda.forEach((av) => av()); if (minaAv) minaAv(); };
 }
+setInterval(() => { if (!$('start').hidden) ritaPartier(); }, 30000); // håller tiderna aktuella
 addEventListener('online', () => { if (!$('start').hidden) { slutaFolja(); foljPartier(); } });
 
 function ritaPartier() {
   const alla = [
-    ...Object.entries(lasRummen()).map(([k, v]) => ({ kod: k, tid: v.tid, rad: v.rad || { namn: `Rum ${k}`, poang: [], lage: 'Hämtar …' } })),
-    ...lasLokala().map((s) => ({ lokalt: s, tid: s.tid, rad: s.rad || { namn: 'Samma mobil: ' + s.deltagare.map((d) => d.namn).join(', '), poang: [], lage: 'Fortsätt' } })),
+    ...Object.entries(lasRummen()).map(([k, v]) => ({ kod: k, tid: v.senast || v.tid, drag: v.rad?.startat && v.senast, olast: !!v.olast, rad: v.rad || { namn: `Rum ${k}`, lage: 'Hämtar …' } })),
+    ...lasLokala().map((s) => ({ lokalt: s, tid: s.tid, drag: s.tid, rad: s.rad || { namn: 'Samma mobil: ' + s.deltagare.map((d) => d.namn).join(', '), lage: 'Fortsätt' } })),
   ].sort((a, b) => !!b.rad.min - !!a.rad.min || !!a.rad.slut - !!b.rad.slut || b.tid - a.tid);
-  const nyckel = JSON.stringify([visaAlla, alla.map((q) => [q.kod || q.lokalt.id, q.rad])]);
+  const nyckel = JSON.stringify([visaAlla, alla.map((q) => [q.kod || q.lokalt.id, q.rad, q.olast, q.drag && sedan(q.drag)])]);
   $('partier').hidden = !alla.length; $('start').classList.toggle('harPartier', !!alla.length);
   if (nyckel === ritad) return; // rita inte om i onödan, då kan ett tryck gå förlorat
   ritad = nyckel;
   const visas = visaAlla || alla.length <= 4 ? alla : alla.slice(0, 3);
-  $('partiLista').replaceChildren(...visas.map(({ kod: k, lokalt, rad }) => {
-    const ruta = el('div', 'parti' + (rad.min ? ' min' : '') + (rad.slut ? ' slut' : '')), oppna = el('button', 'oppna'), under = el('span', 'under'), poang = el('span', 'poang');
-    rad.poang.forEach((s, i) => poang.append(i ? ' / ' : '', el(i || !rad.jag ? 'span' : 'b', '', tal(s))));
-    under.append(el('span', 'lage', rad.lage), poang); oppna.append(el('span', 'n', rad.namn), under);
+  $('partiLista').replaceChildren(...visas.map(({ kod: k, lokalt, rad, olast, drag }) => {
+    const ruta = el('div', 'parti' + (rad.min ? ' min' : '') + (rad.slut ? ' slut' : '')), oppna = el('button', 'oppna'), under = el('span', 'under');
+    under.append(el('span', 'lage', rad.lage), el('span', 'tid', drag ? sedan(drag) : '')); oppna.append(el('span', 'n', rad.namn), under);
+    if (olast) { ruta.classList.add('nytt'); oppna.setAttribute('aria-label', `${rad.namn}, ${rad.lage}, nytt meddelande`); }
     oppna.onclick = () => (k ? oppnaFranLista(k, oppna) : oppnaLokalt(lokalt));
     const bort = el('button', 'ikon'); bort.setAttribute('aria-label', `Ta bort partiet mot ${rad.namn}`); bort.innerHTML = '<svg><use href="#i-kryss"/></svg>';
     bort.onclick = () => fragaBort(k, lokalt, rad);
@@ -619,7 +672,7 @@ async function oppnaFranLista(k, knapp) {
   } catch { notis('Ingen kontakt med servern. Försök igen.'); } finally { knapp.disabled = false; }
 }
 function fragaBort(k, lokalt, rad) {
-  const ut = el('div'), startat = !!rad.poang.length;
+  const ut = el('div'), startat = !!rad.startat;
   ut.append(el('h3', '', k && !startat ? 'Lämna rummet?' : 'Ta bort partiet?'), el('p', 'info',
     lokalt ? 'Partiet raderas och går inte att få tillbaka.' : !startat ? 'Du går ur rummet. De andra kan starta utan dig.'
       : rad.slut ? 'Det försvinner bara ur din lista.' : `Det försvinner bara ur din lista. De andra väntar fortfarande på dig. Rumskoden ${k} tar dig tillbaka.`));
@@ -692,14 +745,16 @@ function ritaRegelbild() {
 }
 
 // ---------- Start ----------
-if (/^#[A-Z]{5}$/i.test(location.hash)) { // inbjudningslänk, eller tillbaka till ett pågående rum
-  const k = location.hash.slice(1).toUpperCase(); $('kod').value = k; visa('nat');
+const viaChatt = /^#[A-Z]{5}-chatt$/i.test(location.hash); // tryck på en chattnotis
+if (viaChatt || /^#[A-Z]{5}$/i.test(location.hash)) { // inbjudningslänk, eller tillbaka till ett pågående rum
+  const k = location.hash.slice(1, 6).toUpperCase(); oppnaChattI = viaChatt ? k : null; $('kod').value = k; visa('nat');
   if ($('namn').value) $('gaMed').click(); else $('natInfo').textContent = 'Skriv ditt namn och tryck på Gå med.';
 } else visa('start');
 if ('serviceWorker' in navigator && isSecureContext) {
   navigator.serviceWorker.register('sw.js');
   navigator.serviceWorker.addEventListener('message', (e) => { // tryck på en notis när appen redan är öppen
-    if (e.data?.kod && e.data.kod !== kod) { location.hash = e.data.kod; location.reload(); }
+    if (!e.data?.kod) return;
+    if (e.data.kod !== kod) { location.hash = e.data.kod + (e.data.chatt ? '-chatt' : ''); location.reload(); } else if (e.data.chatt && !$('spel').hidden) oppnaArk('chatt');
   });
   const stada = () => { if (document.visibilityState === 'visible') Notis.stada(); };
   document.addEventListener('visibilitychange', stada); stada();

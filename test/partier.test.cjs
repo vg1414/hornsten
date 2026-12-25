@@ -11,7 +11,7 @@ const [, , port, ut] = process.argv, bas = `http://localhost:${port}/`;
   const med = async (s, namn, kod) => { await s.bringToFront(); await s.tap('#tillNat'); await s.fill('#namn', namn); await s.fill('#kod', kod); await s.tap('#gaMed'); await s.locator('#lobby').waitFor(); };
   const lagg = async (s) => { await s.bringToFront(); await s.locator('#hylla button:not(.nej)').first().tap(); await s.locator('#lagg').tap(); await s.waitForTimeout(250); };
   const hem = async (s) => { await s.bringToFront(); await s.tap('[data-ark=meny]'); await s.tap('#lamna'); await s.waitForTimeout(250); };
-  const rader = (s) => s.$$eval('.parti', (r) => r.map((e) => [e.querySelector('.n').textContent, e.querySelector('.lage').textContent, e.querySelector('.poang').textContent, e.classList.contains('min')]));
+  const rader = (s) => s.$$eval('.parti', (r) => r.map((e) => [e.querySelector('.n').textContent, e.querySelector('.lage').textContent, e.querySelector('.tid').textContent, e.classList.contains('min')]));
 
   const a = await ny(), k = await ny(), e = await ny();
   const r1 = await skapa(a, 'Anna'); await a.tap('#lamnaLobby'); await a.waitForTimeout(200);
@@ -19,22 +19,36 @@ const [, , port, ut] = process.argv, bas = `http://localhost:${port}/`;
   await med(k, 'Kim', r1); await a.bringToFront(); await a.waitForTimeout(200);
   assert.deepEqual(await rader(a), [['Kim', 'Redo att starta', '', false]], 'listan följer med live');
   await a.tap('.oppna'); await a.tap('#startaNat'); await a.locator('#hylla button').first().waitFor(); await lagg(a); await hem(a);
-  let r = await rader(a); console.log(r); assert.equal(r[0][1], 'Kims tur'); assert.match(r[0][2], /^−17\d \/ −178$/);
+  let r = await rader(a); console.log(r); assert.equal(r[0][1], 'Kims tur'); assert.equal(r[0][2], 'nyss');
   await lagg(k); await a.bringToFront(); await a.waitForTimeout(250); r = await rader(a); console.log(r); assert.equal(r[0][1], 'Din tur'); assert.ok(r[0][3]);
   await hem(k); r = await rader(k); assert.equal(r[0][0], 'Anna'); assert.equal(r[0][1], 'Annas tur');
+  { // Chatt: prick i listan och i spelet, läst-markering, skydd mot html, tangenter styr inte brädet
+    const prick = (s) => s.$$eval('.parti.nytt', (x) => x.length), skriv = async (s, t) => { await s.fill('#chattText', t); await s.tap('#chattSkicka'); await s.waitForTimeout(150); };
+    await a.bringToFront(); await a.tap('.oppna'); await a.tap('#chattKnapp'); await skriv(a, 'Hej <b>Kim</b>!'); await a.fill('#chattText', '   '); await a.press('#chattText', 'Enter'); assert.equal(await a.locator('.bubbla').count(), 1);
+    await k.bringToFront(); await k.waitForTimeout(250); assert.equal(await prick(k), 1); await k.screenshot({ path: `${ut}/chattprick.png` });
+    await k.tap('.oppna'); await k.waitForTimeout(250); assert.ok(await k.locator('#chattKnapp.nytt').count()); await k.screenshot({ path: `${ut}/chattspel.png` });
+    await k.tap('#chattKnapp'); await k.waitForTimeout(250); assert.equal(await k.locator('.bubbla span').textContent(), 'Hej <b>Kim</b>!'); assert.equal(await k.locator('.bubbla b').count(), 0);
+    await skriv(k, 'Snyggt drag, men nu tar jag hörnet'); await skriv(k, 'x'.repeat(230)); assert.equal((await k.locator('.bubbla span').last().textContent()).length, 200);
+    await a.bringToFront(); await a.waitForTimeout(200); await a.fill('#chattText', 'Vi får väl se'); await a.press('#chattText', 'Enter'); await a.waitForTimeout(500); assert.equal(await a.locator('.bubbla').count(), 4); await a.screenshot({ path: `${ut}/chatt.png` });
+    await a.setViewportSize({ width: 360, height: 400 }); await a.waitForTimeout(200); const g = await a.locator('#chattSkicka').boundingBox(); assert.ok(g.y + g.height <= 400, 'skicka syns när ytan är låg ' + JSON.stringify(g)); await a.setViewportSize({ width: 390, height: 844 });
+    await a.touchscreen.tap(195, 10); assert.ok(await a.locator('#ark').isHidden());
+    await a.tap('[data-ark=meny]'); await a.waitForTimeout(500); await a.screenshot({ path: `${ut}/meny.png` }); await a.tap('#ljud'); assert.equal(await a.locator('#ljud').getAttribute('aria-pressed'), 'false'); await a.screenshot({ path: `${ut}/tyst.png` }); await a.tap('#ljud'); await a.tap('#lamna'); await a.waitForTimeout(250); assert.equal(await prick(a), 0);
+    await k.bringToFront(); await k.touchscreen.tap(195, 10); await hem(k); assert.equal(await prick(k), 0);
+  }
   // Andra partiet samtidigt, fyra spelare med långa namn
   const r2 = await skapa(e, 'Alexander Joha'); await med(k, 'Kim', r2); await med(a, 'Anna', r2);
   await e.bringToFront(); await e.locator('text=Lägg till dator').first().tap(); await e.waitForTimeout(200); await e.tap('#startaNat'); await e.waitForTimeout(400); await a.waitForTimeout(200); await hem(a);
-  r = await rader(a); console.log(r); assert.equal(r.length, 2); assert.equal(r[0][0], 'Kim'); assert.match(r[1][0], /Alexander Joha, Kim, Lätt dator/); assert.equal((r[1][2].match(/−89/g) || []).length, 4);
+  r = await rader(a); console.log(r); assert.equal(r.length, 2); assert.equal(r[0][0], 'Kim'); assert.match(r[1][0], /Alexander Joha, Kim, Lätt dator/); assert.equal(r[1][2], 'nyss');
   // Rätt parti öppnas, och tillbaka
   await a.tap('.parti:nth-child(2) .oppna'); assert.match(await a.locator('#lappar').textContent(), /Alexander/); await hem(a);
   await a.tap('.parti:nth-child(1) .oppna'); assert.doesNotMatch(await a.locator('#lappar').textContent(), /Alexander/); assert.equal(await a.locator('#hylla button').count() > 0, true); await hem(a);
   // Två partier på samma mobil sparas var för sig
   for (let i = 0; i < 2; i++) { await a.tap('#tillLokal'); if (i) await a.locator('.typ').nth(1).tap(); await a.tap('#startaLokal'); await lagg(a); if (!i) await lagg(a); else await a.waitForTimeout(1200); await hem(a); }
   r = await rader(a); console.log(r); assert.equal(r.length, 4); assert.equal(r.filter((x) => /^Samma mobil/.test(x[0])).length, 2);
+  await a.evaluate(() => { for (const [i, k] of Object.keys(localStorage).filter((k) => /^rum[A-Z]{5}$/.test(k)).entries()) { const r = JSON.parse(localStorage.getItem(k)); r.senast = Date.now() - [7, 200][i] * 60000; localStorage.setItem(k, JSON.stringify(r)); } }); await a.reload(); await a.waitForTimeout(400); assert.deepEqual((await rader(a)).map((x) => x[2]).sort(), ['3 tim sedan', '7 min sedan', 'nyss', 'nyss']);
   for (const [w, h] of [[390, 844], [375, 667], [360, 640], [1280, 800]]) {
     await a.setViewportSize({ width: w, height: h }); await a.waitForTimeout(1700); await a.screenshot({ path: `${ut}/partier-${w}.png`, fullPage: true });
-    const m = await a.evaluate(() => [document.documentElement.scrollWidth - innerWidth, ...[...document.querySelectorAll('.parti')].map((p) => p.querySelector('.poang').getBoundingClientRect().right - p.querySelector('.ikon').getBoundingClientRect().left)]);
+    const m = await a.evaluate(() => [document.documentElement.scrollWidth - innerWidth, ...[...document.querySelectorAll('.parti')].map((p) => p.querySelector('.tid').getBoundingClientRect().right - p.querySelector('.ikon').getBoundingClientRect().left)]);
     assert.ok(m.every((x) => x <= 0.5), w + ' spill ' + m);
   }
   await a.setViewportSize({ width: 390, height: 844 });

@@ -9,9 +9,12 @@ export default function () {
   addEventListener('storage', meddela); // lagringen kan komma fram efter meddelandet
   return {
     uid,
-    signal() {}, async sparaPush() {},
+    signal() {}, async senast(kod) { return this.skriv(kod, { senast: Date.now() }); }, async sparaPush() {},
     async mina(kod, tid) { const m = las('mina' + uid) || {}; if (tid) m[kod] = tid; else delete m[kod]; localStorage.setItem('rummina' + uid, JSON.stringify(m)); kanal.postMessage(1); setTimeout(meddela); },
     lyssnaMina(cb) { const f = () => cb(las('mina' + uid) || {}); lyssnare.add(f); setTimeout(f); return () => lyssnare.delete(f); },
+    lyssnaChatt(kod, antal, cb) { const f = () => cb((las('chatt' + kod) || []).slice(-antal)); lyssnare.add(f); setTimeout(f); return () => lyssnare.delete(f); },
+    async skickaChatt(kod, text) { const l = las('chatt' + kod) || []; l.push({ id: 'm' + l.length, uid, text, tid: Date.now() }); localStorage.setItem('rumchatt' + kod, JSON.stringify(l)); kanal.postMessage(1); setTimeout(meddela); },
+    async chattLast(kod) { return this.skriv(kod, { ['last/' + uid]: Date.now() }); },
     async skapaFlytt(namn) { localStorage.rumflytt = JSON.stringify({ uid, namn }); return 'ABCDEFGH'; },
     async taOver(k) { const v = las('flytt'); if (!v || k !== 'ABCDEFGH') throw new Error('Koden stämmer inte eller har gått ut.'); localStorage.removeItem('rumflytt'); sessionStorage.uid = v.uid; return v.namn; },
     las: async (kod) => las(kod),

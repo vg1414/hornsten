@@ -1,7 +1,14 @@
 {
   "rules": {
+    "admin": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === 'g8hLm8bcH6gJSDufstfb1ByDVwA2'",
+        ".validate": "newData.val() === true"
+      }
+    },
     "rum": {
-      ".read": "auth != null && auth.uid === 'g8hLm8bcH6gJSDufstfb1ByDVwA2'",
+      ".read": "auth != null && (auth.uid === 'g8hLm8bcH6gJSDufstfb1ByDVwA2' || root.child('admin').child(auth.uid).val() === true)",
       "$kod": {
         ".read": "auth != null",
         ".write": "auth != null && auth.uid === 'g8hLm8bcH6gJSDufstfb1ByDVwA2' && !newData.exists()",
@@ -31,6 +38,16 @@
           "$uid": {
             ".write": "auth != null && auth.uid === $uid",
             ".validate": "newData.isBoolean() && newData.parent().parent().child('spelare').child($uid).exists()"
+          }
+        },
+        "senast": {
+          ".write": "auth != null && (auth.uid === 'g8hLm8bcH6gJSDufstfb1ByDVwA2' || root.child('rum').child($kod).child('spelare').child(auth.uid).exists())",
+          ".validate": "newData.val() === now"
+        },
+        "last": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "newData.val() === now && newData.parent().parent().child('spelare').child($uid).exists()"
           }
         },
         "bottar": {
@@ -79,6 +96,35 @@
         "$annat": {
           ".validate": false
         }
+      }
+    },
+    "chatt": {
+      "$kod": {
+        ".read": "auth != null && (auth.uid === 'g8hLm8bcH6gJSDufstfb1ByDVwA2' || root.child('rum').child($kod).child('spelare').child(auth.uid).exists())",
+        ".write": "auth != null && auth.uid === 'g8hLm8bcH6gJSDufstfb1ByDVwA2' && !newData.exists()",
+        "$id": {
+          ".write": "auth != null && !data.exists() && newData.exists() && root.child('rum').child($kod).child('spelare').child(auth.uid).exists()",
+          ".validate": "$id.length <= 24 && newData.hasChildren(['uid', 'text', 'tid'])",
+          "uid": {
+            ".validate": "newData.val() === auth.uid"
+          },
+          "text": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 200"
+          },
+          "tid": {
+            ".validate": "newData.val() === now"
+          },
+          "$annat": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "chattsignal": {
+      ".read": "auth != null && auth.uid === 'g8hLm8bcH6gJSDufstfb1ByDVwA2'",
+      "$kod": {
+        ".write": "auth != null && (auth.uid === 'g8hLm8bcH6gJSDufstfb1ByDVwA2' || root.child('rum').child($kod).child('spelare').child(auth.uid).exists())",
+        ".validate": "newData.isNumber()"
       }
     },
     "push": {

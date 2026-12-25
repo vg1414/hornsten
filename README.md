@@ -6,10 +6,10 @@ Ett brädspel för 2–4 spelare i mobilen. Man bygger ut sin färg hörn mot h�
 
 ## Funktioner
 - **Var sin mobil:** skapa ett rum, dela länken eller koden. Tappar någon nätet kommer den tillbaka till samma parti.
-- **Dina partier:** flera partier samtidigt, i en lista på startsidan med motståndare, poäng och vems tur det är. Uppdateras av sig själv.
-- **Flera enheter:** en engångskod gör en annan enhet till samma spelare med samma lista (slås på med `SYNK` i `js/nat.js` när reglerna för `mina` och `flytt` ligger i Firebase).
+- **Dina partier:** flera partier samtidigt, i en lista på startsidan med motståndare, vems tur det är och hur länge sedan det senaste draget lades. Uppdateras av sig själv.
+- **Flera enheter:** en engångskod gör en annan enhet till samma spelare med samma lista (slås på med `SYNK` i `js/nat.js` när reglerna för `mina`, `flytt` och `chatt` ligger i Firebase).
 - **Notis när det är din tur:** slås på från startsidan. På iPhone måste spelet ligga på hemskärmen.
-- **Säg till:** har den som står på tur inte spelet framme kan du skicka ett meddelande med länken.
+- **Chatt:** en per parti på var sin mobil, med prick för olästa och notis till den som inte har spelet framme (slås på med samma `SYNK`).
 - **Samma mobil:** skicka runt mobilen. Partierna sparas var för sig och fungerar utan internet.
 - **Datorspelare** i tre nivåer på valfria platser.
 - Dra biten till brädet eller tryck på den. Rotera, vänd, lägg. Otillåtna lägen förklaras direkt.
@@ -26,6 +26,7 @@ Vanlig HTML, CSS och JavaScript utan byggsteg.
 - `js/regler.js` regelmotorn, `js/dator.js` datorspelaren, `js/glas.js` ritar bitarna, `js/nat.js` rummen, `js/partier.js` raderna i partilistan, `js/app.js` skärmen.
 - Firebase Realtime Database sparar bara deltagare och listan med drag. Varje mobil räknar själv fram brädet.
 - `database.rules.json` klistras in i Firebase, `js/firebase-config.js` fylls i med projektets värden.
+- `admin.html` med `js/admin.js`: fristående översikt över partierna. Bara enheter vars id finns under `admin/` i databasen får läsa.
 - `test/ikoner.cjs` ritar ikonerna.
 - `tjanst/`: notiser när det är ens tur. Körs på Oracle-servern i `/opt/hornsten` som systemd-tjänsten `hornsten`, avskild från Bokis och kc-notify (minnestak 120 MB, lägst prioritet). Lyssnar på Firebase, inget är öppet utåt. Lägger också datorspelarnas drag när alla mobiler är stängda. Städar var sjätte timme: färdiga partier och aldrig startade rum raderas efter ett dygn utan aktivitet, övergivna partier efter 14 dygn. Logg: `journalctl -u hornsten`. Pi:n når servern med nyckeln `~/.ssh/oracle-bokis` (David har valt att behålla den där). Ta bort: `sudo systemctl disable --now hornsten`.
 

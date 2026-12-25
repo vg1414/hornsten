@@ -20,14 +20,14 @@ self.addEventListener('fetch', (e) => {
 // Notiser: "din tur" från tjänsten. Ett tryck öppnar rätt rum.
 self.addEventListener('push', (e) => {
   const d = e.data?.json() ?? {};
-  e.waitUntil(self.registration.showNotification(d.titel || 'Hörnsten', { body: d.text || '', icon: 'h-192.png', badge: 'h-192.png', tag: d.kod || 'test', renotify: true, data: d.kod }));
+  e.waitUntil(self.registration.showNotification(d.titel || 'Hörnsten', { body: d.text || '', icon: 'h-192.png', badge: 'h-192.png', tag: (d.kod || 'test') + (d.chatt ? '-chatt' : ''), renotify: true, data: { kod: d.kod, chatt: d.chatt } }));
 });
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
-  const kod = e.notification.data || '';
+  const { kod = '', chatt } = e.notification.data || {};
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((c) => {
-    if (!c.length) return self.clients.openWindow('./#' + kod);
-    c[0].postMessage({ kod });
+    if (!c.length) return self.clients.openWindow('./#' + kod + (chatt ? '-chatt' : ''));
+    c[0].postMessage({ kod, chatt });
     return c[0].focus();
   }));
 });

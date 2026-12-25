@@ -63,16 +63,29 @@ h3 { font-size: 21px; font-weight: 620; letter-spacing: -.015em; margin-bottom: 
 .parti .n { font-weight: 560; }
 .parti .under { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; color: var(--svag); }
 .parti.min .lage { color: var(--f3); font-weight: 570; }
-.parti .poang { flex: none; font-variant-numeric: tabular-nums; }
-.parti .poang b { color: var(--text); font-weight: 620; }
+.parti .tid { flex: none; font-variant-numeric: tabular-nums; }
 .parti .ikon { color: var(--svag); }
 .parti .ikon svg { width: 17px; height: 17px; }
+#chattKnapp, .parti { position: relative; }
+#chattKnapp.nytt::after, .parti.nytt::after { content: ""; position: absolute; width: 10px; height: 10px; border-radius: 5px; background: var(--f1); }
+#chattKnapp.nytt::after { top: 8px; right: 4px; box-shadow: 0 0 0 2px var(--sida); }
+.parti.nytt::after { top: -3px; left: -3px; }
+#chattLista { height: 38dvh; min-height: 90px; flex: 0 1 auto; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+#chattLista > :first-child { margin-top: auto; }
+#ark:has(#chattLista) { overflow: hidden; } #ark:has(#chattLista):not([hidden]) { display: flex; flex-direction: column; } #ark:has(#chattLista) .grepp { flex: none; }
+#arkInnehall:has(#chattLista) { display: flex; flex-direction: column; min-height: 0; }
+.bubbla { flex: none; align-self: flex-start; max-width: 82%; padding: 8px 13px; border-radius: 16px 16px 16px 5px; background: #34353b; font-size: 15px; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+.bubbla.min { align-self: flex-end; border-radius: 16px 16px 5px 16px; background: color-mix(in srgb, var(--f0) 34%, #26272b); }
+.bubbla small { display: block; font-size: 12px; color: var(--svag); }
+.menytopp { display: flex; justify-content: space-between; align-items: center; margin: -8px -8px 8px 0; }
+.menytopp h3 { margin: 0; }
+#ljud[aria-pressed=false] { color: var(--svag); }
 #flyttVisad { font-size: 30px; }
 #ark .info + .bred { margin-top: 16px; }
 .prick { width: 14px; height: 14px; border-radius: 4px; flex: none; background: var(--c); box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 0 12px color-mix(in srgb, var(--c) 45%, transparent); }
 .prickar { display: flex; gap: 4px; }
 .falt { display: grid; gap: 6px; font-size: 14px; color: var(--svag); }
-.falt input, #kod, .kodfalt { height: 52px; width: 100%; padding: 0 16px; border-radius: 15px; background: var(--yta); color: var(--text); font-size: 17px; box-shadow: inset 0 0 0 1px var(--linje); user-select: text; -webkit-user-select: text; }
+.falt input, #kod, .kodfalt, .chattfalt { height: 52px; width: 100%; padding: 0 16px; border-radius: 15px; background: var(--yta); color: var(--text); font-size: 17px; box-shadow: inset 0 0 0 1px var(--linje); user-select: text; -webkit-user-select: text; }
 #kod, .kodfalt { text-transform: uppercase; letter-spacing: .14em; }
 #kod::placeholder, .kodfalt::placeholder { text-transform: none; letter-spacing: 0; }
 .rad { display: grid; grid-template-columns: 1fr auto; gap: 10px; }

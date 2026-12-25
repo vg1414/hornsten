@@ -19,7 +19,7 @@ const { chromium } = require(os.homedir() + '/.local/lib/pw/node_modules/playwri
   await x.locator('#lobbyLista .plats:has-text("Ylva")').waitFor(); await x.locator('text=Lägg till dator').first().tap(); await x.locator('#lobbyLista .plats:has-text("Lätt dator")').waitFor();
   await x.tap('#startaNat'); await x.locator('#hylla button').first().waitFor(); await gomd(y); await x.waitForTimeout(800);
   const lagg = async (s) => { await s.locator('#hylla button:not(.nej)').first().tap(); await s.locator('#lagg').tap(); };
-  await lagg(x); await x.locator('#lagg:has-text("Säg till Ylva")').waitFor({ timeout: 8000 });
+  await lagg(x); await x.locator('#status:has-text("Ylva spelar")').waitFor({ timeout: 8000 });
   await x.waitForTimeout(5000); console.log('Xena har lagt i', kod, '– Ylva är borta');
   // Ylva lägger och alla stänger direkt: tjänsten ska lägga datorns drag.
   await lagg(y); await y.waitForTimeout(400); await x.context().close(); await y.context().close();

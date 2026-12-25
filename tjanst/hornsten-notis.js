@@ -1,7 +1,8 @@
 // Körs på Oracle-servern som en egen, avskild tjänst (se tjanst/hornsten.service). Lyssnar på Firebase (bara utgående trafik) och
 //  1. skickar notis till den som står på tur men inte har spelet framme,
 //  2. lägger datorspelarnas drag om ingen mobil gör det,
-//  3. raderar rum som inte används längre.
+//  3. skickar notis om nya chattmeddelanden,
+//  4. raderar rum som inte används längre.
 // Stannar programmet fungerar spelet ändå, men utan notiser.
 import fs from 'node:fs';
 import os from 'node:os';
@@ -9,7 +10,7 @@ import config from '../js/firebase-config.js';
 import { valjDrag } from '../js/dator.js';
 import { dragTillText } from '../js/regler.js';
 import { skicka, nyaNycklar } from './webbpush.js';
-import { lasRum, notistext, skaBort } from './lage.js';
+import { lasRum, notistext, skaBort, chattnotiser } from './lage.js';
 
 const FIL = (process.env.STATE_DIRECTORY || os.homedir() + '/.config/hornsten') + '/notis.json', SIDA = 'https://vg1414.github.io/hornsten/';
 const vanta = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -37,11 +38,12 @@ async function db(metod, vag, data, extra = '') {
   return s.json();
 }
 
-async function meddela(l, kod, uid) {
+const meddela = (l, kod, uid) => notis(uid, notistext(l, kod), `${kod} ${l.spel.klar ? 'slut' : 'tur'} drag ${l.nr}`);
+async function notis(uid, innehall, logg) {
   const m = await db('GET', `push/${uid}`);
   if (!m) return;
-  const status = await skicka(m, notistext(l, kod), h.vapid, SIDA);
-  console.log(kod, l.spel.klar ? 'slut' : 'tur', 'drag', l.nr, 'notis', status);
+  const status = await skicka(m, innehall, h.vapid, SIDA);
+  console.log(logg, 'notis', status);
   if (status === 404 || status === 410) await db('DELETE', `push/${uid}`); // mobilen har stängt av notiser
 }
 
@@ -60,7 +62,8 @@ async function skot(kod, signal) {
         const nu = `${l.omgang}/${l.nr}`;
         // Mobilerna får första chansen. Efter att ha tagit över fortsätter tjänsten i lugn takt.
         if (nu !== nyckel) { nyckel = nu; await vanta(varv ? 1500 : 11000); continue; }
-        await db('PUT', `rum/${kod}/drag/${l.omgang}/${l.nr}`, dragTillText(valjDrag(l.spel, l.tur.dator))).catch(() => {});
+        await db('PUT', `rum/${kod}/drag/${l.omgang}/${l.nr}`, dragTillText(valjDrag(l.spel, l.tur.dator)))
+          .then(() => db('PUT', `rum/${kod}/senast`, { '.sv': 'timestamp' })).catch(() => {});
         continue;
       }
       const mal = l.spel.klar ? l.deltagare.map((d) => d.uid).filter(Boolean) : [l.tur.uid];
@@ -77,6 +80,23 @@ async function skot(kod, signal) {
     if (aktuell()) await db('DELETE', `signal/${kod}`);
   } catch (e) { console.log(kod, e.message); }
   if (aktuell()) igang.delete(kod);
+}
+
+// Högst en chattnotis per spelare tills chatten har öppnats. Innehållet loggas aldrig.
+const chattat = new Map(); // kod → { spelare: tid }
+async function skotChatt(kod) {
+  if (!/^[A-HJ-NP-Z]{5}$/.test(kod)) return;
+  h.aktiv = { ...h.aktiv, [kod]: Date.now() };
+  try {
+    const [rum, sista] = await Promise.all([db('GET', `rum/${kod}`), db('GET', `chatt/${kod}`, undefined, '&orderBy="$key"&limitToLast=1')]);
+    const m = Object.values(sista || {})[0], sedan = chattat.get(kod) || {};
+    chattat.set(kod, sedan);
+    for (const u of chattnotiser(rum, m, sedan)) {
+      sedan[u] = m.tid;
+      await notis(u, { titel: `${String(rum.spelare[m.uid]?.namn || 'Någon').slice(0, 20)} i Hörnsten`, text: String(m.text).slice(0, 200), kod, chatt: true }, `${kod} chatt`).catch((e) => console.log(e.message));
+    }
+    await db('DELETE', `chattsignal/${kod}`);
+  } catch (e) { console.log(kod, 'chatt', e.message); }
 }
 
 // Den som slår på notiser får en testnotis. Bara nya adresser räknas, inte de som förnyas.
@@ -139,6 +159,7 @@ async function stada() {
     const rum = await db('GET', `rum/${kod}`);
     if (!skaBort(rum, nu - h.aktiv[kod])) continue;
     for (const uid of Object.keys(rum?.spelare || {})) await db('DELETE', `mina/${uid}/${kod}`).catch(() => {});
+    await db('DELETE', `chatt/${kod}`).catch(() => {}); chattat.delete(kod); // chatten först: utan rummet hittas den inte igen
     await db('DELETE', `rum/${kod}`); delete h.aktiv[kod]; bort++;
   }
   spara(); console.log('städning:', koder.length, 'rum,', bort, 'raderade');
@@ -155,6 +176,9 @@ async function halligang(gren, nytt) {
 }
 halligang('signal', (vag, v) => {
   for (const [kod, sig] of Object.entries(vag === '/' ? v || {} : { [vag.slice(1)]: v })) if (sig) skot(kod, sig);
+});
+halligang('chattsignal', (vag, v) => {
+  for (const [kod, sig] of Object.entries(vag === '/' ? v || {} : { [vag.slice(1)]: v })) if (sig) skotChatt(kod);
 });
 // Hela listan kommer vid anslutning och ger inga notiser, bara det som läggs till sedan.
 halligang('push', (vag, v) => {

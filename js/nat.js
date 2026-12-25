@@ -4,7 +4,7 @@ const SDK = 'https://www.gstatic.com/firebasejs/10.12.0/';
 let lager;
 // Slås på när reglerna i Firebase är uppdaterade för notiser.
 export const NOTISER = true;
-// Slås på när reglerna för mina och flytt ligger i Firebase: listan med partier följer då med mellan enheter.
+// Slås på när reglerna för mina, flytt och chatt ligger i Firebase: chatten, tiden för senaste draget, och listan som följer med mellan enheter.
 export const SYNK = false || new URLSearchParams(location.search).has('testnat');
 
 async function firebase() {
@@ -22,11 +22,21 @@ async function firebase() {
     lyssna: (kod, cb) => D.onValue(rum(kod), (s) => cb(s.val())),
     // Väcker tjänsten som skickar notiser. Spelet fungerar även om den inte svarar.
     signal: (kod) => NOTISER && D.set(D.ref(db, 'signal/' + kod), Date.now()).catch(() => {}),
+    senast: (kod) => SYNK && D.set(rum(kod, 'senast'), D.serverTimestamp()).catch(() => {}), // när det senaste draget lades
     sparaPush: (m) => D.set(D.ref(db, 'push/' + uid), m),
     taBortPush: () => D.remove(D.ref(db, 'push/' + uid)),
     // Vilka rum jag är med i, så att alla enheter med samma spelare har samma lista.
     mina: (kod, tid) => SYNK && D.set(D.ref(db, `mina/${uid}/${kod}`), tid).catch(() => {}),
     lyssnaMina: (cb) => D.onValue(D.ref(db, 'mina/' + uid), (s) => cb(s.val() || {}), () => {}),
+    // Chatten ligger utanför rummet, så att den inte skickas med varje gång ett drag läggs.
+    lyssnaChatt: (kod, antal, cb) => D.onValue(D.query(D.ref(db, 'chatt/' + kod), D.orderByKey(), D.limitToLast(antal)), (s) => {
+      const l = []; s.forEach((m) => { l.push({ id: m.key, ...m.val() }); }); cb(l);
+    }, () => {}),
+    async skickaChatt(kod, text) {
+      await D.set(D.push(D.ref(db, 'chatt/' + kod)), { uid, text, tid: D.serverTimestamp() });
+      D.set(D.ref(db, 'chattsignal/' + kod), D.serverTimestamp()).catch(() => {}); // väcker notisen
+    },
+    chattLast: (kod) => D.set(rum(kod, 'last/' + uid), D.serverTimestamp()),
     // En engångskod som gör en annan enhet till samma spelare. Reglerna låter den gälla i tio minuter.
     async skapaFlytt(namn) {
       const k = nyKod(8);
