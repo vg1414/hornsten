@@ -9,7 +9,7 @@ import { chattOppen } from './chatt.js';
 import { andraRum, lasRummen, sparaLokalt } from './partilista.js';
 import { ritaHjalte } from './bilder.js';
 import { SYNK, anslut } from './nat.js';
-import { farPaminna, nyaDrag, radNyckel, rumsRad } from './partier.js';
+import { nyaDrag, paminnNar, radNyckel, rumsRad } from './partier.js';
 import { valjDrag } from './dator.js';
 import { FARG, duk, ritaBit, ritaSkimmer } from './glas.js';
 import { segerregn, splitter, stilla } from './effekter.js';
@@ -153,7 +153,7 @@ function ritaLappar() {
     k.style.setProperty('--c', `var(--f${f})`);
     k.classList.toggle('tur', !p.spel.klar && p.spel.tur === f);
     k.classList.toggle('fast', p.spel.fast[f]);
-    const n = el('span', 'n', delad ? 'Delad färg' : d.namn);
+    const n = el('span', 'n', delad ? 'Delad' : d.namn);
     if (!delad && p.kod && d.uid && d.uid !== uid && rum.online?.[d.uid]) n.prepend(lampa());
     k.append(n, el('b', forraRutor[f] > R.fargpoang(p.spel, f).rutor ? 'hopp' : '', delad ? '' : R.fargpoang(p.spel, f).rutor), el('small', '', delad ? 'räknas inte' : p.spel.fast[f] ? ' klar' : ' kvar'));
     return k;
@@ -186,15 +186,19 @@ const ORSAK = {
   utanfor: 'Biten hamnar utanför brädet', upptaget: 'Det ligger redan en bit där', kant: 'Får inte ligga kant mot kant med egen färg',
   horn: 'Måste snudda en egen bit hörn mot hörn', start: 'Första biten ska täcka ditt hörn',
 };
-// Den som står på tur, om det är en annan människa som inte har spelet framme och har väntat länge nog.
+// Den som står på tur, om det är en annan människa som inte har spelet framme.
 const dragNyckel = () => `${p.omgang}/${p.drag.length}`;
 function paminnVem() {
   if (!p.kod || p.spel.klar || minTur()) return null;
   const d = deltagare();
-  return d.dator || rum.online?.[d.uid] || !farPaminna(rum.senast, lasRummen()[p.kod]?.paminnd, dragNyckel()) ? null : d;
+  return d.dator || rum.online?.[d.uid] ? null : d;
 }
+const paminnTid = () => paminnNar(rum.senast, lasRummen()[p.kod]?.paminnd, dragNyckel());
+const redanPamind = () => lasRummen()[p.kod]?.paminnd?.nyckel === dragNyckel() && paminnTid() > Date.now();
 $('paminn').onclick = async () => {
   const d = paminnVem(), k = p.kod, nyckel = dragNyckel(); if (!d) return ritaStyr();
+  const min = Math.ceil((paminnTid() - Date.now()) / 60000), om = min < 60 ? `${min} min` : `${Math.ceil(min / 60)} tim`;
+  if (min > 0) return notis(redanPamind() ? `${d.namn} är påmind. Du kan påminna igen om ${om}` : `Du kan påminna ${d.namn} om ${om}`);
   $('paminn').disabled = true;
   try { await (await anslut()).paminn(k); andraRum(k, { paminnd: { nyckel, tid: Date.now() } }); notis(`Påminnelse skickad till ${d.namn}`); }
   catch { notis('Ingen kontakt med servern. Försök igen.'); }
@@ -212,6 +216,7 @@ function ritaStyr() {
   $('spel').classList.toggle('delar', arDelad(f) && !p.spel.klar);
   $('status').textContent = text; $('status').classList.toggle('min', min || !!aktiv);
   $('paminn').hidden = !paminnVem();
+  if (!$('paminn').hidden) { $('paminn').classList.toggle('vantar', paminnTid() > Date.now()); $('paminnText').textContent = redanPamind() ? 'Påmind' : 'Påminn'; }
   for (const id of ['avbryt', 'rotera', 'vand']) $(id).disabled = !vald;
   const redo = !!vald && !fel && min;
   $('lagg').disabled = !redo && !p.spel.klar; $('lagg').classList.toggle('redo', redo || p.spel.klar);
@@ -370,6 +375,7 @@ function tillStart() {
     stangRum();
   }
   clearTimeout(datorTid); p = null; visa('start'); }
+$('tillLobby').onclick = tillStart;
 function fyllMeny() {
   $('menyRubrik').textContent = p.kod ? `Rum ${p.kod}` : 'Meny';
   const l = $('ljud'); l.setAttribute('aria-pressed', ljudPa); l.querySelector('use').setAttribute('href', ljudPa ? '#i-ljud' : '#i-tyst');

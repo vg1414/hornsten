@@ -5,9 +5,10 @@ const genitiv = (namn) => (/[sxz]$/i.test(namn) ? namn : namn + (/\d$/.test(namn
 
 // Påminnelse till den som står på tur: tidigast en timme efter senaste draget, sedan var tolfte timme.
 // forra = { nyckel, tid } för den senaste påminnelsen, nyckel = vilket drag den gällde. Används även av tjänsten.
-export function farPaminna(senast, forra, nyckel, nu = Date.now()) {
-  return nu - (senast || 0) >= 3600000 && !(forra?.nyckel === nyckel && nu - forra.tid < 12 * 3600000);
+export function paminnNar(senast, forra, nyckel) { // tidigaste tidpunkten
+  return Math.max((senast || 0) + 3600000, forra?.nyckel === nyckel ? forra.tid + 12 * 3600000 : 0);
 }
+export const farPaminna = (senast, forra, nyckel, nu = Date.now()) => nu >= paminnNar(senast, forra, nyckel);
 
 // Vilka drag som ska skimra: de som lagts sedan jag la senast. vem = vem som la varje drag, jag = min plats (-1: ingen).
 // Har ingen annan lagt än skimrar mitt eget. Högst tre, annars växer det för den som inte kan lägga mer.

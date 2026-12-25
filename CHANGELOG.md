@@ -46,3 +46,5 @@
 - Grön lampa vid namnet när motspelaren har partiet öppet, både i partiet och i partilistan.
 - Bitarna som lagts sedan ens förra drag skimrar svagt, i den ordning de lades.
 - Partilistan kan inte längre visa en gammal "Din tur": läget tas från partiet man lämnar och bekräftas av servern. Snabbare återanslutning när appen vaknar.
+- Tillbakapil uppe till vänster i partiet, så att man inte behöver gå via menyn till startsidan.
+- Påminn-knappen syns hela tiden när man väntar på någon som är borta, och berättar när det går att påminna.
