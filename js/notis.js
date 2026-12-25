@@ -22,17 +22,17 @@ async function prenumerera() {
 export const fornya = () => { if (lage() === 'pa') prenumerera().catch(() => {}); };
 export const stada = async () => { if (stod && isSecureContext) (await (await navigator.serviceWorker.getRegistration())?.getNotifications?.())?.forEach((n) => n.close()); };
 
+const klocka = '<svg aria-hidden="true"><use href="#i-klocka"/></svg>';
 export function ritaVal(ruta) {
-  const l = lage(), rad = document.createElement(l === 'av' ? 'button' : 'p');
-  rad.className = l === 'av' ? 'knapp bred' : 'info';
-  rad.textContent = {
-    installera: 'Vill du få notis när det är din tur? Tryck på Dela i Safari, välj Lägg till på hemskärmen och gå med från appen i stället.',
-    saknas: '', nekad: 'Notiser är avstängda. Du slår på dem i mobilens inställningar.', pa: 'Du får en notis när det är din tur.', av: 'Få notis när det är min tur',
-  }[l];
+  const l = lage(), knapp = l === 'av' || l === 'installera', rad = document.createElement(knapp ? 'button' : 'p');
+  rad.className = knapp ? 'knapp bred notisknapp' : 'info notisrad';
+  const skriv = (text) => { rad.innerHTML = klocka; rad.append(text); };
+  skriv({ saknas: '', nekad: 'Notiser är avstängda. Du slår på dem i mobilens inställningar.', pa: 'Du får en notis när det är din tur.' }[l] ?? 'Få notis när det är min tur');
+  if (l === 'installera') rad.dataset.ark = 'hem'; // visar hur man lägger spelet på hemskärmen
   if (l === 'av') rad.onclick = async () => {
     rad.disabled = true;
     try { if ((await Notification.requestPermission()) === 'granted') await prenumerera(); ritaVal(ruta); }
-    catch { ritaVal(ruta); ruta.firstChild.textContent = 'Notiserna kunde inte slås på. Försök igen senare.'; }
+    catch { rad.disabled = false; skriv('Det gick inte, försök igen'); }
   };
   ruta.replaceChildren(rad); ruta.hidden = l === 'saknas';
 }

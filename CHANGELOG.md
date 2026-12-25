@@ -9,4 +9,4 @@
 - Regler har fått en egen knapp på startsidan och ett frågetecken i spelet. Knapp för att gå tillbaka till sitt rum.
 - Knappen "Säg till" skickar ett meddelande med länken till den som står på tur men inte har spelet framme. Ingen server och ingen kvot. Automatiska notiser via Pi:n eller Cloudflare valdes bort.
 - Knappen "Till startsidan" i resultatrutan.
-- Automatiska notiser förberedda: en avskild tjänst på Oracle-servern. Slås på när Firebase-reglerna är uppdaterade.
+- Automatiska notiser när det är ens tur, med knapp på startsidan. Skickas av en avskild tjänst på Oracle-servern, som också lägger datorspelarnas drag när alla stängt appen.

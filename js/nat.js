@@ -3,7 +3,7 @@
 const SDK = 'https://www.gstatic.com/firebasejs/10.12.0/';
 let lager;
 // Slås på när reglerna i Firebase är uppdaterade för notiser.
-export const NOTISER = false;
+export const NOTISER = true;
 
 async function firebase() {
   const config = (await import('./firebase-config.js')).default;

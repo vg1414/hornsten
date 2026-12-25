@@ -6,6 +6,7 @@ Ett brädspel för 2–4 spelare i mobilen. Man bygger ut sin färg hörn mot h�
 
 ## Funktioner
 - **Var sin mobil:** skapa ett rum, dela länken eller koden. Tappar någon nätet kommer den tillbaka till samma parti.
+- **Notis när det är din tur:** slås på från startsidan. På iPhone måste spelet ligga på hemskärmen.
 - **Säg till:** har den som står på tur inte spelet framme kan du skicka ett meddelande med länken.
 - **Samma mobil:** skicka runt mobilen. Partiet sparas och fungerar utan internet.
 - **Datorspelare** i tre nivåer på valfria platser.
@@ -30,3 +31,4 @@ Vanlig HTML, CSS och JavaScript utan byggsteg.
 - `npm test`: reglerna mot ett oberoende facit.
 - `node test/webb.test.cjs <port> <bildmapp>`: spelar appen i Chromium, även var sin mobil mot en låtsasserver.
 - `node test/firebase.test.cjs <port> <bildmapp>`: spelar ett parti mot riktiga Firebase och provar säkerhetsreglerna.
+- `node test/notiskedja.test.cjs <port>`: provar notiskedjan genom Firebase och tjänsten.

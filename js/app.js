@@ -17,7 +17,7 @@ function visa(vy) {
   stangArk();
   if (vy === 'start') { const r = minne.las('rum'); $('tillbakaRum').hidden = !r; $('tillbakaRum').textContent = `Tillbaka till rum ${r}`; $('fortsatt').hidden = !minne.las('parti'); ritaHjalte(); }
   if (vy === 'lokal') ritaPlatser();
-  if (vy === 'nat' || vy === 'lobby') Notis.ritaVal($(vy).querySelector('.notisval'));
+  if (vy !== 'spel' && vy !== 'lokal') Notis.ritaVal($(vy).querySelector('.notisval'));
   if (vy !== 'spel') document.title = 'Hörnsten';
   if (vy === 'spel') { matt(); ritaAllt(); }
 }
