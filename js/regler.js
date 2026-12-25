@@ -159,3 +159,13 @@ export function resultat(spel) {
 
 export const dragTillText = (d) => [d.bit, d.lage, d.x, d.y].join(',');
 export const textTillDrag = (t) => { const [bit, lage, x, y] = t.split(',').map(Number); return { bit, lage, x, y }; };
+
+// Läser ett rum från databasen: brädet, deltagarna och vems tur det är.
+export function lasRum(rum) {
+  if (!rum?.spel?.deltagare) return null;
+  const deltagare = Object.values(rum.spel.deltagare), omgang = rum.spel.omgang, spel = nyttSpel(deltagare.length);
+  const drag = rum.drag?.[omgang] || {};
+  let nr = 0, senast = null;
+  for (; drag[nr]; nr++) { senast = deltagare[agare(spel, spel.tur)]; utfor(spel, textTillDrag(drag[nr])); }
+  return { spel, deltagare, omgang, nr, senast, tur: spel.klar ? null : deltagare[agare(spel, spel.tur)] };
+}

@@ -6,9 +6,11 @@ Ett brädspel för 2–4 spelare i mobilen. Man bygger ut sin färg hörn mot h�
 
 ## Funktioner
 - **Var sin mobil:** skapa ett rum, dela länken eller koden. Tappar någon nätet kommer den tillbaka till samma parti.
+- **Dina partier:** flera partier samtidigt, i en lista på startsidan med motståndare, poäng och vems tur det är. Uppdateras av sig själv.
+- **Flera enheter:** en engångskod gör en annan enhet till samma spelare med samma lista (slås på med `SYNK` i `js/nat.js` när reglerna för `mina` och `flytt` ligger i Firebase).
 - **Notis när det är din tur:** slås på från startsidan. På iPhone måste spelet ligga på hemskärmen.
 - **Säg till:** har den som står på tur inte spelet framme kan du skicka ett meddelande med länken.
-- **Samma mobil:** skicka runt mobilen. Partiet sparas och fungerar utan internet.
+- **Samma mobil:** skicka runt mobilen. Partierna sparas var för sig och fungerar utan internet.
 - **Datorspelare** i tre nivåer på valfria platser.
 - Dra biten till brädet eller tryck på den. Rotera, vänd, lägg. Otillåtna lägen förklaras direkt.
 
@@ -21,7 +23,7 @@ Ett brädspel för 2–4 spelare i mobilen. Man bygger ut sin färg hörn mot h�
 
 ## Teknik
 Vanlig HTML, CSS och JavaScript utan byggsteg.
-- `js/regler.js` regelmotorn, `js/dator.js` datorspelaren, `js/glas.js` ritar bitarna, `js/nat.js` rummen, `js/app.js` skärmen.
+- `js/regler.js` regelmotorn, `js/dator.js` datorspelaren, `js/glas.js` ritar bitarna, `js/nat.js` rummen, `js/partier.js` raderna i partilistan, `js/app.js` skärmen.
 - Firebase Realtime Database sparar bara deltagare och listan med drag. Varje mobil räknar själv fram brädet.
 - `database.rules.json` klistras in i Firebase, `js/firebase-config.js` fylls i med projektets värden.
 - `test/ikoner.cjs` ritar ikonerna.
@@ -30,5 +32,7 @@ Vanlig HTML, CSS och JavaScript utan byggsteg.
 ## Test
 - `npm test`: reglerna mot ett oberoende facit.
 - `node test/webb.test.cjs <port> <bildmapp>`: spelar appen i Chromium, även var sin mobil mot en låtsasserver.
+- `node test/partier.test.cjs <port> <bildmapp>`: partilistan och byte av enhet mot en låtsasserver.
+- `node test/byte.test.cjs <port>`: att två enheter blir samma spelare i riktiga Firebase.
 - `node test/firebase.test.cjs <port> <bildmapp>`: spelar ett parti mot riktiga Firebase och provar säkerhetsreglerna.
 - `node test/notiskedja.test.cjs <port>`: provar notiskedjan genom Firebase och tjänsten.

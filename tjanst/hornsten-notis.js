@@ -117,6 +117,17 @@ async function lyssna(gren, nytt) {
 
 await logga(); spara();
 console.log('konto', h.uid, 'publik nyckel', h.vapid.publik); // inget av detta är hemligt
+// En gång: lägger in rum från tiden före "Dina partier" i spelarnas listor.
+async function fyllListor() {
+  if (h.listor) return;
+  for (const kod of Object.keys((await db('GET', 'rum', undefined, '&shallow=true')) || {}))
+    for (const uid of Object.keys((await db('GET', `rum/${kod}/spelare`)) || {})) await db('PUT', `mina/${uid}/${kod}`, Date.now());
+  h.listor = true; spara(); console.log('listorna ifyllda');
+}
+// Koder för att byta enhet går inte att läsa efter tio minuter, här raderas de också.
+async function stadaKoder() {
+  for (const [k, v] of Object.entries((await db('GET', 'flytt')) || {})) if (Date.now() - v.tid > 600000) await db('DELETE', `flytt/${k}`);
+}
 // Går igenom rummen var sjätte timme. Tiden räknas från senaste signalen, eller från första
 // gången rummet syns här.
 async function stada() {
@@ -125,12 +136,14 @@ async function stada() {
   let bort = 0;
   for (const kod of koder) {
     if (nu - h.aktiv[kod] < 24 * 3600000) continue; // läs inte rum som ändå ska vara kvar
-    if (!skaBort(await db('GET', `rum/${kod}`), nu - h.aktiv[kod])) continue;
+    const rum = await db('GET', `rum/${kod}`);
+    if (!skaBort(rum, nu - h.aktiv[kod])) continue;
+    for (const uid of Object.keys(rum?.spelare || {})) await db('DELETE', `mina/${uid}/${kod}`).catch(() => {});
     await db('DELETE', `rum/${kod}`); delete h.aktiv[kod]; bort++;
   }
   spara(); console.log('städning:', koder.length, 'rum,', bort, 'raderade');
 }
-(async () => { for (;;) { await stada().catch((e) => console.log('städning', e.message)); await vanta(6 * 3600000); } })();
+(async () => { for (;;) { for (const f of [fyllListor, stadaKoder, stada]) await f().catch((e) => console.log(f.name, e.message)); await vanta(6 * 3600000); } })();
 
 async function halligang(gren, nytt) {
   for (let paus = 2000; ;) {

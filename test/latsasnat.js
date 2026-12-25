@@ -10,6 +10,10 @@ export default function () {
   return {
     uid,
     signal() {}, async sparaPush() {},
+    async mina(kod, tid) { const m = las('mina' + uid) || {}; if (tid) m[kod] = tid; else delete m[kod]; localStorage.setItem('rummina' + uid, JSON.stringify(m)); kanal.postMessage(1); setTimeout(meddela); },
+    lyssnaMina(cb) { const f = () => cb(las('mina' + uid) || {}); lyssnare.add(f); setTimeout(f); return () => lyssnare.delete(f); },
+    async skapaFlytt(namn) { localStorage.rumflytt = JSON.stringify({ uid, namn }); return 'ABCDEFGH'; },
+    async taOver(k) { const v = las('flytt'); if (!v || k !== 'ABCDEFGH') throw new Error('Koden stämmer inte eller har gått ut.'); localStorage.removeItem('rumflytt'); sessionStorage.uid = v.uid; return v.namn; },
     las: async (kod) => las(kod),
     async skriv(kod, andring) {
       const rum = las(kod) || {};

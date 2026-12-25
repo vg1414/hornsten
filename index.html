@@ -22,9 +22,8 @@
   <canvas id="hjalte" aria-hidden="true"></canvas>
   <h1>Hörnsten</h1>
   <p class="ingress">Bygg hörn mot hörn. Ta plats innan de andra gör det.</p>
+  <section id="partier" hidden><h2>Dina partier</h2><div id="partiLista" class="lista"></div></section>
   <div class="knappar">
-    <button id="tillbakaRum" class="knapp" hidden></button>
-    <button id="fortsatt" class="knapp" hidden>Fortsätt partiet</button>
     <button id="tillNat" class="knapp">Var sin mobil</button>
     <button id="tillLokal" class="knapp">Samma mobil</button>
     <div class="par"><button class="knapp" data-ark="regler">Regler</button><button id="installera" class="knapp" data-ark="hem">Installera</button></div>
@@ -48,12 +47,25 @@
   <div class="eller">eller gå med</div>
   <div class="rad"><input id="kod" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Rumskod" aria-label="Rumskod"><button id="gaMed" class="knapp">Gå med</button></div>
   <p id="natInfo" class="info" role="status"></p>
+  <button id="tillEnhet" class="lank" data-till="enhet" hidden>Spelar du redan på en annan enhet?</button>
   <div class="notisval" hidden></div>
   <footer>Made by: David Hefner</footer>
 </main>
 
+<main id="enhet" class="vy" hidden>
+  <header><button class="ikon" data-till="nat" aria-label="Tillbaka"><svg><use href="#i-bak"/></svg></button><h2>Flera enheter</h2></header>
+  <p class="info">Använd samma spelare och samma partier på två ställen, till exempel i Safari och i appen på hemskärmen.</p>
+  <button id="nyFlytt" class="knapp">Visa en kod för den andra enheten</button>
+  <div id="flyttRuta" class="kodruta" hidden><span id="flyttVisad"></span><small>Skriv in den på den andra enheten inom 10 minuter. Visa den inte för någon annan.</small></div>
+  <div class="eller">eller hämta hit</div>
+  <div class="rad"><input id="flyttKod" class="kodfalt" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Åtta bokstäver" aria-label="Kod från den andra enheten"><button id="hamtaFlytt" class="knapp">Hämta</button></div>
+  <p id="enhetVarning" class="info" hidden>Partierna på var sin mobil som finns i listan här byts ut mot den andra enhetens.</p>
+  <p id="enhetInfo" class="info" role="status"></p>
+  <footer>Made by: David Hefner</footer>
+</main>
+
 <main id="lobby" class="vy" hidden>
-  <header><button class="ikon" id="lamnaLobby" aria-label="Lämna rummet"><svg><use href="#i-bak"/></svg></button><h2>Rummet</h2></header>
+  <header><button class="ikon" id="lamnaLobby" aria-label="Tillbaka"><svg><use href="#i-bak"/></svg></button><h2>Rummet</h2></header>
   <button id="delaKod" class="kodruta"><span id="visaKod"></span><small>Tryck för att bjuda in</small></button>
   <div id="lobbyLista" class="lista"></div>
   <p id="lobbyInfo" class="info"></p>
@@ -107,6 +119,7 @@
       <li>Tryck på <b>Dela</b>, fyrkanten med en pil uppåt. Syns den inte, tryck på <b>⋯</b> först.</li>
       <li>Välj <b>Lägg till på hemskärmen</b> och sedan <b>Lägg till</b>.</li>
       <li>Öppna Hörnsten från hemskärmen. Där kan du slå på notiser.</li>
+      <li class="synk" hidden>Har du redan partier i Safari? Hämta dem i appen under <b>Var sin mobil</b>, <b>Spelar du redan på en annan enhet?</b></li>
     </ol>
     <p class="info">Gå med i rummet med koden från hemskärmsappen. Länkar öppnas i Safari, som räknas som en annan spelare.</p>
   </details>

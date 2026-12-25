@@ -11,7 +11,7 @@ const [, , port, ut] = process.argv, bas = `http://localhost:${port}/`;
   const lagg = async (s) => { // tryck på första möjliga biten och lägg den
     await s.locator('#hylla button:not(.nej)').first().tap(); await s.locator('#lagg').tap();
   };
-  const antal = (s) => s.evaluate(() => JSON.parse(localStorage['hs-parti'] || '{"drag":[]}').drag.length);
+  const antal = (s) => s.evaluate(() => JSON.parse(localStorage['hs-partier'] || '[]')[0]?.drag.length ?? 0);
 
   for (const [w, h] of [[390, 844], [375, 667], [360, 640]]) {
     const ctx = await mobil(w, h), s = await ny(ctx); await s.waitForTimeout(1600);
@@ -33,12 +33,12 @@ const [, , port, ut] = process.argv, bas = `http://localhost:${port}/`;
     assert.equal(await antal(s), 26); await s.waitForTimeout(600);
     await s.locator('#hylla button:not(.nej)').first().tap(); await bild(s, `spel-${w}`);
     if (w === 390) { // ladda om och fortsätt, spela klart
-      await s.reload(); await s.tap('#fortsatt'); assert.equal(await antal(s), 26);
+      await s.reload(); await s.tap('#partiLista .oppna'); assert.equal(await antal(s), 26);
       for (let i = 0; i < 80 && (await s.locator('#lagg').textContent()) === 'Lägg'; i++) { await lagg(s); await s.waitForTimeout(20); }
       await s.waitForTimeout(1900); await bild(s, 'slut-390'); assert.match(await s.locator('#ark h3').textContent(), /vann|seger/);
       await s.locator('#ark .knapp').first().tap(); assert.equal(await s.locator('#hylla button').count(), 21);
       for (let i = 0; i < 90 && (await s.locator('#lagg').textContent()) === 'Lägg'; i++) { await lagg(s); await s.waitForTimeout(20); }
-      await s.waitForTimeout(1500); await s.tap('text=Till startsidan'); assert.ok(await s.locator('#start').isVisible() && await s.locator('#ark').isHidden() && await s.locator('#fortsatt').isHidden());
+      await s.waitForTimeout(1500); await s.tap('text=Till startsidan'); assert.ok(await s.locator('#start').isVisible() && await s.locator('#ark').isHidden() && await s.locator('#partier').isHidden());
     }
     await ctx.close();
   }
@@ -71,7 +71,7 @@ const [, , port, ut] = process.argv, bas = `http://localhost:${port}/`;
     console.log('nätparti', (await lage()).length, 'drag', t[0]); assert.equal(new Set(t).size, 1); assert.match(await a.locator('#lagg').textContent(), /resultat/);
     await a.bringToFront(); await a.locator('#ark .knapp.ljus').tap(); await a.waitForTimeout(400);
     assert.equal(await sidor[1].locator('#hylla button').count(), 21);
-    await a.tap('[data-ark=meny]'); await a.tap('#lamna'); assert.ok(await a.locator('#start').isVisible() && await a.locator('#tillbakaRum').isHidden()); await ctx.close();
+    await a.tap('[data-ark=meny]'); await a.tap('#lamna'); assert.ok(await a.locator('#start').isVisible() && await a.locator('#partiLista .parti').count() === 1); await ctx.close();
   }
   { const ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2 }), s = await ny(ctx); await s.click('#tillLokal');
     await s.locator('.typ').nth(1).click(); await s.click('#startaLokal');

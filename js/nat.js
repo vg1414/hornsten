@@ -4,6 +4,8 @@ const SDK = 'https://www.gstatic.com/firebasejs/10.12.0/';
 let lager;
 // Slås på när reglerna i Firebase är uppdaterade för notiser.
 export const NOTISER = true;
+// Slås på när reglerna för mina och flytt ligger i Firebase: listan med partier följer då med mellan enheter.
+export const SYNK = false || new URLSearchParams(location.search).has('testnat');
 
 async function firebase() {
   const config = (await import('./firebase-config.js')).default;
@@ -22,6 +24,24 @@ async function firebase() {
     signal: (kod) => NOTISER && D.set(D.ref(db, 'signal/' + kod), Date.now()).catch(() => {}),
     sparaPush: (m) => D.set(D.ref(db, 'push/' + uid), m),
     taBortPush: () => D.remove(D.ref(db, 'push/' + uid)),
+    // Vilka rum jag är med i, så att alla enheter med samma spelare har samma lista.
+    mina: (kod, tid) => SYNK && D.set(D.ref(db, `mina/${uid}/${kod}`), tid).catch(() => {}),
+    lyssnaMina: (cb) => D.onValue(D.ref(db, 'mina/' + uid), (s) => cb(s.val() || {}), () => {}),
+    // En engångskod som gör en annan enhet till samma spelare. Reglerna låter den gälla i tio minuter.
+    async skapaFlytt(namn) {
+      const k = nyKod(8);
+      await D.set(D.ref(db, 'flytt/' + k), { uid, token: auth.currentUser.refreshToken, namn, tid: D.serverTimestamp() });
+      return k;
+    },
+    async taOver(k) {
+      const v = await D.get(D.ref(db, 'flytt/' + k)).then((s) => s.val(), (e) => { if (/permission/i.test(e.message + e.code)) return null; throw e; });
+      if (!v) throw new Error('Koden stämmer inte eller har gått ut.');
+      if (v.uid === uid) throw new Error('Koden kommer från den här enheten. Skriv in den på den andra.');
+      await D.remove(D.ref(db, 'push/' + uid)).catch(() => {}); // annars får den gamla spelaren notiser hit
+      await bytSpelare(A, auth, config.apiKey, v.uid, v.token);
+      await D.remove(D.ref(db, 'flytt/' + k)).catch(() => {});
+      return v.namn;
+    },
     // Säger till servern att markera oss som borta om uppkopplingen bryts.
     narvaro: (kod) => {
       const jag = rum(kod, `online/${uid}`);
@@ -36,6 +56,15 @@ async function firebase() {
   };
 }
 
+// Firebase läser den inloggade spelaren ur webbläsarens lagring vid nästa sidladdning.
+export async function bytSpelare(A, auth, apiKey, uid, refreshToken) {
+  await A.signOut(auth);
+  localStorage.setItem(`firebase:authUser:${apiKey}:[DEFAULT]`, JSON.stringify({
+    uid, emailVerified: false, isAnonymous: true, providerData: [], apiKey, appName: '[DEFAULT]',
+    stsTokenManager: { refreshToken, accessToken: '', expirationTime: 0 },
+  }));
+}
+
 export async function anslut() {
   lager ??= (new URLSearchParams(location.search).has('testnat')
     ? import('../test/latsasnat.js').then((m) => m.default()) : firebase()).catch((e) => { lager = null; throw e; });
@@ -43,7 +72,7 @@ export async function anslut() {
 }
 
 const TECKEN = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // utan I och O, som liknar siffror
-const nyKod = () => Array.from(crypto.getRandomValues(new Uint32Array(5)), (n) => TECKEN[n % TECKEN.length]).join('');
+const nyKod = (langd = 5) => Array.from(crypto.getRandomValues(new Uint32Array(langd)), (n) => TECKEN[n % TECKEN.length]).join('');
 
 export async function skapaRum(namn) {
   const n = await anslut();

@@ -17,3 +17,6 @@
 - En testnotis skickas när man slår på notiser (tidigare kunde det komma två). Därefter visas bara en liten rad där man kan stänga av dem.
 - Notiser slås på och av med en strömbrytare.
 - iPhone: namnen överst ligger under systemets glasoskärpa, och inget flyttar sig när man går med i ett rum eller partiet startar.
+- "Dina partier" på startsidan: flera partier samtidigt, med motståndare, poäng och vems tur det är. "Till startsidan" och bakåtpilen i rummet lämnar inte längre partiet, det görs med krysset i listan.
+- Flera partier på samma mobil sparas var för sig i stället för att skrivas över.
+- Förberett men avstängt: engångskod för att använda samma spelare på flera enheter, och ifyllning av äldre partier i listan. Väntar på nya regler i Firebase och uppdaterad tjänst på Oracle.

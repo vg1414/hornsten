@@ -49,6 +49,38 @@
         }
       }
     },
+    "mina": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && (auth.uid === $uid || auth.uid === 'g8hLm8bcH6gJSDufstfb1ByDVwA2')",
+        "$kod": {
+          ".validate": "$kod.matches(/^[A-HJ-NP-Z]{5}$/) && newData.isNumber()"
+        }
+      }
+    },
+    "flytt": {
+      ".read": "auth != null && auth.uid === 'g8hLm8bcH6gJSDufstfb1ByDVwA2'",
+      "$kod": {
+        ".read": "auth != null && data.child('tid').val() > now - 600000",
+        ".write": "auth != null && (!newData.exists() || !data.exists())",
+        ".validate": "$kod.matches(/^[A-HJ-NP-Z]{8}$/) && newData.hasChildren(['uid', 'token', 'namn', 'tid'])",
+        "uid": {
+          ".validate": "newData.val() === auth.uid"
+        },
+        "token": {
+          ".validate": "newData.isString() && newData.val().length < 3000"
+        },
+        "namn": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 14"
+        },
+        "tid": {
+          ".validate": "newData.val() === now"
+        },
+        "$annat": {
+          ".validate": false
+        }
+      }
+    },
     "push": {
       ".read": "auth != null && auth.uid === 'g8hLm8bcH6gJSDufstfb1ByDVwA2'",
       "$uid": {

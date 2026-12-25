@@ -3,7 +3,7 @@
 const CACHE = 'hornsten';
 // Allt som behövs för att spela på samma mobil sparas redan vid första besöket.
 const FILER = ['./', 'style.css', 'manifest.webmanifest', 'h-180.png', 'h-192.png',
-  ...['app', 'regler', 'dator', 'glas', 'effekter', 'nat', 'notis', 'firebase-config'].map((f) => `js/${f}.js`)];
+  ...['app', 'regler', 'dator', 'glas', 'effekter', 'nat', 'notis', 'partier', 'firebase-config'].map((f) => `js/${f}.js`)];
 self.addEventListener('install', (e) => {
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILER)));
