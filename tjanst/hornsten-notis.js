@@ -79,16 +79,14 @@ async function skot(kod, signal) {
   if (aktuell()) igang.delete(kod);
 }
 
-// En adress som läggs in på nytt får en testnotis: när man slår på notiser och när man
-// trycker på testknappen (mobilen tar då bort sin adress och lägger in den igen).
-const testad = new Map();
+// Den som slår på notiser får en testnotis. Bara nya adresser räknas, inte de som förnyas.
+const kanda = new Map(); // spelare → märke för den senaste aktiveringen
 async function testa(uid, m) {
-  if (!m?.endpoint || Date.now() - (testad.get(uid) || 0) < 5000) return;
-  testad.set(uid, Date.now());
+  const marke = Symbol(); kanda.set(uid, marke);
   await vanta(5000); // så att man hinner låsa mobilen
-  testad.delete(uid);
+  if (kanda.get(uid) !== marke) return; // hann stänga av igen
   try {
-    const status = await skicka(m, { titel: 'Notiserna fungerar', text: 'Så här ser det ut när det är din tur.' }, h.vapid, SIDA);
+    const status = await skicka(m, { titel: 'Notiserna är på', text: 'Så här ser det ut när det är din tur.' }, h.vapid, SIDA);
     console.log('testnotis', status);
     if (status === 404 || status === 410) await db('DELETE', `push/${uid}`);
   } catch (e) { console.log('testnotis', e.message); }
@@ -145,5 +143,10 @@ async function halligang(gren, nytt) {
 halligang('signal', (vag, v) => {
   for (const [kod, sig] of Object.entries(vag === '/' ? v || {} : { [vag.slice(1)]: v })) if (sig) skot(kod, sig);
 });
-// Hela listan kommer vid anslutning och ska inte ge några notiser, bara det som ändras sedan.
-halligang('push', (vag, v) => { if (/^\/[^/]+$/.test(vag) && v) testa(vag.slice(1), v); });
+// Hela listan kommer vid anslutning och ger inga notiser, bara det som läggs till sedan.
+halligang('push', (vag, v) => {
+  if (vag === '/') { for (const uid of Object.keys(v || {})) if (!kanda.has(uid)) kanda.set(uid, null); return; }
+  const [, uid, del] = vag.split('/');
+  if (del) return;
+  if (!v) kanda.delete(uid); else if (!kanda.has(uid)) testa(uid, v);
+});
