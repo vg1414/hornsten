@@ -411,4 +411,4 @@ function fyllMeny() {
   $('lamna').onclick = tillStart;
 }
 
-export { borja, deltagare, fyllMeny, matt, p, ritaAllt, ritaStyr, ruta, utforDrag };
+export { borja, deltagare, dra, fyllMeny, matt, p, ritaAllt, ritaStyr, ruta, utforDrag, vald };

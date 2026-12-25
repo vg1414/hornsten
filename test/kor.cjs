@@ -7,16 +7,17 @@ const http = require('http'), fs = require('fs'), path = require('path'), os = r
 const rot = path.join(__dirname, '..'), typ = process.argv[2] || 'snabb', ut = fs.mkdtempSync(path.join(os.tmpdir(), 'hornsten-'));
 // Regeltestet spelar hundratals partier och behövs bara när reglerna eller datorspelaren ändrats.
 const regler = typ === 'allt' || /js\/(regler|dator)\.js/.test(require('child_process').execSync('git status --porcelain', { cwd: rot }) + '');
-const SNABB = [...(regler ? ['regler.test.js'] : []), 'notis.test.js', 'webb.test.cjs 360', 'webb.test.cjs dator', 'partier.test.cjs', 'utmaning.test.cjs', 'delad.test.cjs', 'skimmer.test.cjs', 'snabbt.test.cjs'];
+const SNABB = [...(regler ? ['regler.test.js'] : []), 'notis.test.js', 'webb.test.cjs 360', 'webb.test.cjs dator', 'partier.test.cjs', 'utmaning.test.cjs', 'delad.test.cjs', 'skimmer.test.cjs', 'snabbt.test.cjs', 'uppdatera.test.cjs'];
 const ALLT = {  snabb: SNABB, allt: [...SNABB, 'webb.test.cjs 390', 'webb.test.cjs 375', 'webb.test.cjs nat', 'offline.test.cjs', 'admin.test.cjs', 'film.test.cjs'],
   firebase: ['nyaregler.test.cjs', 'byte.test.cjs', 'chatt.test.cjs', 'utmaning-firebase.test.cjs', 'hopp.test.cjs', 'notiskedja.test.cjs', 'firebase.test.cjs'] };
 const LISTA = ALLT[typ] || [...ALLT.allt, 'regler.test.js', ...ALLT.firebase].filter((t, i, l) => t.includes(typ) && l.indexOf(t) === i);
 if (!LISTA.length) { console.error('Inget test heter så'); process.exit(2); }
 const MIME = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+const START = new Date().toUTCString();
 const server = http.createServer((q, s) => {
   const f = path.join(rot, decodeURIComponent(new URL(q.url, 'http://x').pathname).replace(/\/$/, '/index.html'));
   if (!f.startsWith(rot + path.sep) || !fs.existsSync(f) || !fs.statSync(f).isFile()) { s.writeHead(404); return s.end(); }
-  s.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(s);
+  s.writeHead(200, { 'Last-Modified': START, 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(s);
 }).listen(0, '127.0.0.1', async () => {
   const port = server.address().port, start = Date.now(), ko = [...LISTA]; let fel = 0;
   const sek = (t) => Math.round((Date.now() - t) / 1000) + ' s';

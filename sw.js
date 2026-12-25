@@ -3,7 +3,7 @@
 const CACHE = 'hornsten';
 // Allt som behövs för att spela på samma mobil sparas redan vid första besöket.
 const FILER = ['./', 'style.css', 'film.css', 'manifest.webmanifest', 'h-180.png', 'h-192.png',
-  ...['app', 'bas', 'skal', 'spelplan', 'lokal', 'rum', 'utmaning', 'chatt', 'partilista', 'enhet', 'bilder', 'regler', 'dator', 'glas', 'effekter', 'nat', 'notis', 'partier', 'film', 'firebase-config'].map((f) => `js/${f}.js`)];
+  ...['app', 'bas', 'skal', 'spelplan', 'lokal', 'rum', 'utmaning', 'chatt', 'partilista', 'enhet', 'bilder', 'uppdatera', 'regler', 'dator', 'glas', 'effekter', 'nat', 'notis', 'partier', 'film', 'firebase-config'].map((f) => `js/${f}.js`)];
 self.addEventListener('install', (e) => {
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILER)));
@@ -12,7 +12,7 @@ self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   // no-cache: fråga alltid servern om filen är ändrad, annars kan gamla och nya filer blandas efter en publicering.
-  e.respondWith(fetch(e.request, e.request.mode === 'navigate' ? undefined : { cache: 'no-cache' }).then((svar) => {
+  e.respondWith((e.request.mode === 'navigate' ? fetch(e.request.url, { cache: 'no-cache' }) : fetch(e.request, { cache: 'no-cache' })).then((svar) => {
     if (svar.ok) { const k = svar.clone(); e.waitUntil(caches.open(CACHE).then((c) => c.put(e.request, k))); }
     return svar;
   }).catch(() => caches.match(e.request, { ignoreSearch: true })));
