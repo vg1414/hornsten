@@ -74,7 +74,7 @@ function radEl(r, nu) {
   const n = el('div', 'n');
   r.namn.forEach((p, k) => {
     const s = el('span', 'sp');
-    if (p.framme) { const pr = el('i', 'framme'); pr.title = 'Har spelet framme'; s.append(pr); }
+    if (p.framme) { const pr = el('i', 'framme'); pr.title = 'Spelar just nu'; s.append(pr); }
     s.append(p.text + (k === r.namn.length - 1 ? '' : r.del === 'vantar' ? ',' : ' mot'));
     n.append(s);
   });
@@ -90,7 +90,7 @@ function radEl(r, nu) {
 function visa(data, nu) {
   const { delar, siffror } = bygg(data.rum, nu);
   const s = $('siffror'); s.replaceChildren();
-  for (const [v, t] of [[siffror.pagar, 'Pågående partier'], [siffror.spelare, 'Spelare i dem'], [siffror.online, 'Framme just nu'], [siffror.vantar, 'Väntande rum'], [siffror.slut, 'Färdiga']]) {
+  for (const [v, t] of [[siffror.pagar, 'Pågående partier'], [siffror.spelare, 'Spelare i dem'], [siffror.online, 'Spelar just nu'], [siffror.vantar, 'Väntande rum'], [siffror.slut, 'Färdiga']]) {
     const d = el('div', 'siffra'); d.append(el('b', '', String(v)), el('span', '', t)); s.append(d);
   }
   const L = $('listor'); L.replaceChildren();
