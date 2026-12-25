@@ -113,3 +113,18 @@ export function ritaMarke(ctx, s) {
   ritaBit(ctx, [[2, 0], [2, 1], [2, 2]], r, 1);
   ritaBit(ctx, [[1, 1]], r, 2);
 }
+
+// Den senast lagda biten: kanten andas och ett ljusstråk glider genom glaset. sek = null ger bara en stilla kant.
+export function ritaSkimmer(ctx, celler, r, sek) {
+  const punkter = kontur(celler), kant = vag(punkter, r, r * 0.08, r * 0.2), v = sek === null ? 0.6 : 0.5 - 0.5 * Math.cos(sek * Math.PI * 2 / 2.4);
+  ctx.save();
+  if (sek !== null) {
+    const summor = celler.map(([x, y]) => x + y), fran = Math.min(...summor) - 2, till = Math.max(...summor) + 4;
+    const m = (fran + (till - fran) * ((sek / 2.4) % 1)) * r / 2, b = r * 0.75, g = ctx.createLinearGradient(m - b, m - b, m + b, m + b);
+    g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, 'rgba(255,255,255,.5)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g; ctx.fill(kant);
+  }
+  ctx.strokeStyle = `rgba(255,255,255,${0.3 + 0.55 * v})`; ctx.lineWidth = r * 0.1;
+  ctx.shadowColor = 'rgba(255,255,255,.8)'; ctx.shadowBlur = r * 0.45 * v * ctx.getTransform().a; ctx.stroke(kant);
+  ctx.restore();
+}

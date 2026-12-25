@@ -11,7 +11,7 @@ import { ritaHjalte } from './bilder.js';
 import { SYNK, anslut } from './nat.js';
 import { farPaminna } from './partier.js';
 import { valjDrag } from './dator.js';
-import { FARG, duk, ritaBit } from './glas.js';
+import { FARG, duk, ritaBit, ritaSkimmer } from './glas.js';
 import { segerregn, splitter, stilla } from './effekter.js';
 
 // p: { deltagare: [{ namn, dator?, uid? }], spel, drag: [text], kod?, omgang }
@@ -94,6 +94,7 @@ function ritaBotten(utan) {
 function ritaLager() {
   lctx.clearRect(-4, -4, sida, sida);
   if (p.spel.klar) return;
+  if (p.drag.length && !anim) ritaSkimmer(lctx, R.cellerFor(R.textTillDrag(p.drag.at(-1))), ruta, stilla ? null : performance.now() / 1000);
   const f = minFarg(), aktiv = dra?.mal || vald;
   if (minTur() || aktiv) { // små ljuspunkter där nästa bit får börja
     for (const [x, y] of R.horn(p.spel, f)) {
@@ -229,12 +230,12 @@ function ritaAllt() {
   if (p.spel.klar && !visatSlut) { visatSlut = true; const q = p; setTimeout(function slut() { if (p === q) { if (chattOppen()) return setTimeout(slut, 500); visaSlut(); segerregn(R.resultat(p.spel).filter((r) => r.plats === 1).flatMap((r) => r.delar.map((d) => d.farg))); klang([523, 659, 784, 1047]); } }, 900); }
 }
 let banderNyckel = '', pulsar = false, pulsTid = 0;
-function pulsera() { // prickarna andas medan det är din tur (30 bilder/s räcker)
+function pulsera() { // prickarna andas på din tur och senaste biten skimrar (30 bilder/s räcker, 20 när man väntar)
   if (pulsar || stilla) return;
   pulsar = true;
   const steg = (nu) => {
-    if (!p || $('spel').hidden || !minTur()) { pulsar = false; return; }
-    if (!anim && nu - pulsTid > 32) { pulsTid = nu; ritaLager(); }
+    if (!p || $('spel').hidden || p.spel.klar) { pulsar = false; return; }
+    if (!anim && nu - pulsTid > (minTur() ? 32 : 48)) { pulsTid = nu; ritaLager(); }
     requestAnimationFrame(steg);
   };
   requestAnimationFrame(steg);
