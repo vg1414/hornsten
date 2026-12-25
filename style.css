@@ -70,6 +70,8 @@ h3 { font-size: 21px; font-weight: 620; letter-spacing: -.015em; margin-bottom: 
 .typ { min-height: 40px; padding: 0 12px; border-radius: 11px; background: var(--yta2); font-size: 14px; white-space: nowrap; }
 #partier { display: grid; gap: 10px; margin-top: 6px; }
 #partier h2 { font-size: 17px; }
+#partier .grupp { font-size: 14px; font-weight: 500; letter-spacing: 0; color: var(--svag); margin: 6px 0 -1px; }
+#partier .grupp:first-child { margin-top: -4px; }
 .harPartier #hjalte { min-height: 130px; max-height: 240px; }
 .parti { display: flex; align-items: center; border-radius: 16px; background: var(--yta); box-shadow: inset 0 0 0 1px var(--linje); }
 .parti.min { background: color-mix(in srgb, var(--f3) 13%, var(--yta)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--f3) 45%, transparent); }

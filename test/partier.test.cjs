@@ -65,8 +65,10 @@ const [, , port, ut] = process.argv, bas = `http://localhost:${port}/`;
   await a.tap('.parti:has-text("Alexander") .ikon'); await a.tap('#ark .knapp.ljus'); assert.equal((await rader(a)).length, 3);
   await a.reload(); await a.waitForTimeout(500); assert.equal((await rader(a)).length, 3, 'borttaget kommer inte tillbaka');
   await a.tap('.parti:has-text("Samma mobil") .ikon'); await a.tap('#ark .knapp.ljus'); assert.equal((await rader(a)).length, 2);
+  assert.equal(await a.locator('.grupp').count(), 0, 'inga rubriker när alla pågår');
   // Rummet raderas av städningen: raden försvinner
   const r3 = await skapa(a, 'Anna'); await a.tap('#lamnaLobby'); await a.waitForTimeout(350); assert.equal((await rader(a)).length, 3);
+  assert.deepEqual(await a.locator('.grupp').allTextContents(), ['Pågår', 'Väntar på spelare']); assert.equal((await rader(a))[2][1], 'Väntar på spelare'); await a.waitForTimeout(400); await a.screenshot({ path: `${ut}/grupper.png`, fullPage: true });
   await a.evaluate((x) => localStorage.removeItem('rum' + x), r3); await a.reload(); await a.waitForTimeout(500); assert.equal((await rader(a)).length, 2);
   // Annan enhet blir samma spelare
   await a.tap('#tillNat'); await a.tap('#tillEnhet'); await a.tap('#nyFlytt'); await a.locator('#flyttRuta').waitFor(); const kod = await a.locator('#flyttVisad').textContent(); await a.waitForTimeout(400); await a.screenshot({ path: `${ut}/enhet.png` });

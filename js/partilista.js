@@ -66,24 +66,29 @@ addEventListener('online', () => { if (!$('start').hidden) { slutaFolja(); foljP
 
 // Startade partier: när det senaste draget lades. Rum som väntar: hur länge de har väntat.
 const tidText = ({ drag, vantat }) => (drag ? sedan(drag) : vantat ? sedan(vantat).replace(' sedan', '') : '');
+// En fylld utmaning som bara ska startas räknas som pågående, den väntar inte på någon annan.
+const GRUPPER = ['Pågår', 'Väntar på spelare', 'Slut'], grupp = ({ lokalt, rad }) => (rad.slut ? 2 : lokalt || rad.startat || rad.min ? 0 : 1);
 function ritaPartier() {
   const alla = [
     ...Object.entries(lasRummen()).map(([k, v]) => ({ kod: k, tid: v.senast || v.tid, drag: v.rad?.startat && v.senast, vantat: v.rad && !v.rad.startat && !v.rad.min && !v.rad.slut && v.skapad, olast: !!v.olast, rad: v.rad || { namn: `Rum ${k}`, lage: 'Hämtar …' } })),
     ...lasLokala().map((s) => ({ lokalt: s, tid: s.tid, drag: s.tid, rad: s.rad || { namn: 'Samma mobil: ' + s.deltagare.map((d) => d.namn).join(', '), lage: 'Fortsätt' } })),
-  ].sort((a, b) => !!b.rad.min - !!a.rad.min || !!a.rad.slut - !!b.rad.slut || b.tid - a.tid);
+  ].sort((a, b) => grupp(a) - grupp(b) || !!b.rad.min - !!a.rad.min || b.tid - a.tid);
   const nyckel = JSON.stringify([visaAlla, alla.map((q) => [q.kod || q.lokalt.id, q.rad, q.olast, tidText(q)])]);
   $('partier').hidden = !alla.length; $('start').classList.toggle('harPartier', !!alla.length);
   if (nyckel === ritad) return; // rita inte om i onödan, då kan ett tryck gå förlorat
   ritad = nyckel;
   const visas = visaAlla || alla.length <= 4 ? alla : alla.slice(0, 3);
-  $('partiLista').replaceChildren(...visas.map(({ kod: k, lokalt, rad, olast, drag, vantat }) => {
+  const flera = grupp(alla[0] || { rad: {} }) !== grupp(alla.at(-1) || { rad: {} });
+  $('partiLista').replaceChildren(...visas.flatMap((q, i) => {
+    const { kod: k, lokalt, rad, olast, drag, vantat } = q;
     const ruta = el('div', 'parti' + (rad.min ? ' min' : '') + (rad.slut ? ' slut' : '')), oppna = el('button', 'oppna'), under = el('span', 'under');
     under.append(el('span', 'lage', rad.lage), el('span', 'tid', tidText({ drag, vantat }))); oppna.append(el('span', 'n', rad.namn), under);
     if (olast) { ruta.classList.add('nytt'); oppna.setAttribute('aria-label', `${rad.namn}, ${rad.lage}, nytt meddelande`); }
     oppna.onclick = () => (k ? oppnaFranLista(k, oppna) : oppnaLokalt(lokalt));
     const bort = el('button', 'ikon'); bort.setAttribute('aria-label', `Ta bort partiet mot ${rad.namn}`); bort.innerHTML = '<svg><use href="#i-kryss"/></svg>';
     bort.onclick = () => fragaBort(k, lokalt, rad);
-    ruta.append(oppna, bort); return ruta;
+    ruta.append(oppna, bort);
+    return flera && (!i || grupp(visas[i - 1]) !== grupp(q)) ? [el('h3', 'grupp', GRUPPER[grupp(q)]), ruta] : [ruta];
   }));
   if (visas.length < alla.length) { const m = el('button', 'lank', `Visa alla ${alla.length} st`); m.onclick = () => { visaAlla = true; ritaPartier(); }; $('partiLista').append(m); }
 }
