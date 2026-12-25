@@ -18,6 +18,7 @@ const [, , port, ut] = process.argv, bas = `http://localhost:${port}/`;
     console.log(w, 'start spill', await passar(s, 'start')); await bild(s, `start-${w}`);
     await s.tap('#start [data-ark=regler]'); await s.waitForTimeout(500); await bild(s, `regler-${w}`);
     await s.touchscreen.tap(w / 2, 8); assert.ok(await s.locator('#ark').isHidden());
+    await s.tap('#start [data-ark=regler]'); await s.tap('#filmKnapp'); await s.locator('#ark canvas').first().waitFor(); await s.waitForTimeout(900); await passar(s, 'film'); await bild(s, `film-${w}`); await s.touchscreen.tap(w / 2, 8); assert.ok(await s.locator('#ark').isHidden());
     await s.tap('#tillLokal'); await bild(s, `lokal-${w}`);
     await s.tap('#startaLokal'); await s.waitForTimeout(300);
     console.log(w, 'spel spill', await passar(s, 'spel'), 'bräde', await s.evaluate(() => document.getElementById('brade').clientWidth));
@@ -60,7 +61,7 @@ const [, , port, ut] = process.argv, bas = `http://localhost:${port}/`;
       for (const s of sidor) if (/^Din tur/.test(await s.locator('#status').textContent())) {
         const f = (await lage()).length; await s.bringToFront(); await lagg(s); spelade = true;
         for (let i = 0; i < 40 && (await lage()).length === f; i++) await s.waitForTimeout(25);
-        assert.ok((await lage()).length > f, 'draget sparades'); break;
+        assert.ok((await lage()).length > f, 'draget sparades'); await s.waitForTimeout(80); break; // låt fliken rita draget innan turen läses igen
       }
       if (!omladdad && (await lage()).length > 14) { omladdad = true; await sidor[1].reload(); await sidor[1].locator('#hylla button').first().waitFor(); }
       if (!spelade) { await a.bringToFront(); await a.waitForTimeout(100); }

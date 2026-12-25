@@ -1,5 +1,6 @@
 // Räknar ut vems tur det är i ett rum, ur samma draglista som mobilerna använder.
 import * as R from '../js/regler.js';
+import { farPaminna } from '../js/partier.js';
 
 export const lasRum = R.lasRum;
 
@@ -10,6 +11,14 @@ export function notistext(l, kod) {
     return { titel: 'Partiet är slut', text: v.length > 1 ? `Delad seger: ${v.join(' och ')}` : `${v[0]} vann`, kod };
   }
   return { titel: 'Din tur i Hörnsten', text: l.senast ? `${kort(l.senast.namn)} har lagt sin bit` : 'Partiet har börjat, du lägger först', kod };
+}
+
+// Påminnelse till den som står på tur. Ger null om den inte får skickas just nu.
+export function paminnelse(l, rum, forra, kod, nu = Date.now()) {
+  const nyckel = `${l?.omgang}/${l?.nr}`;
+  if (!l?.tur?.uid || rum.online?.[l.tur.uid] || !farPaminna(rum.senast, forra, nyckel, nu)) return null;
+  const andra = l.deltagare.filter((d) => d.uid && d.uid !== l.tur.uid);
+  return { uid: l.tur.uid, nyckel, innehall: { titel: 'Din tur i Hörnsten', text: andra.length === 1 ? `${kort(andra[0].namn)} väntar på ditt drag` : 'De andra väntar på ditt drag', kod } };
 }
 
 // Vilka som ska få en notis om det senaste meddelandet: de som inte har spelet framme och som

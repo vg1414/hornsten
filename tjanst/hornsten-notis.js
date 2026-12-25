@@ -10,7 +10,7 @@ import config from '../js/firebase-config.js';
 import { valjDrag } from '../js/dator.js';
 import { dragTillText } from '../js/regler.js';
 import { skicka, nyaNycklar } from './webbpush.js';
-import { lasRum, notistext, skaBort, chattnotiser } from './lage.js';
+import { lasRum, notistext, skaBort, chattnotiser, paminnelse } from './lage.js';
 
 const FIL = (process.env.STATE_DIRECTORY || os.homedir() + '/.config/hornsten') + '/notis.json', SIDA = 'https://vg1414.github.io/hornsten/';
 const vanta = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -80,6 +80,16 @@ async function skot(kod, signal) {
     if (aktuell()) await db('DELETE', `signal/${kod}`);
   } catch (e) { console.log(kod, e.message); }
   if (aktuell()) igang.delete(kod);
+}
+
+// Någon har tryckt på Påminn. Spärren sparas på disk, så att den gäller även efter en omstart.
+async function paminn(kod) {
+  if (!/^[A-HJ-NP-Z]{5}$/.test(kod)) return;
+  try {
+    const rum = await db('GET', `rum/${kod}`), q = paminnelse(lasRum(rum), rum, h.paminnda?.[kod], kod);
+    if (q) { h.paminnda = { ...h.paminnda, [kod]: { nyckel: q.nyckel, tid: Date.now() } }; spara(); await notis(q.uid, q.innehall, `${kod} påminnelse`); }
+    await db('DELETE', `signal/${kod}`);
+  } catch (e) { console.log(kod, 'påminnelse', e.message); }
 }
 
 // Högst en chattnotis per spelare tills chatten har öppnats. Innehållet loggas aldrig.
@@ -153,6 +163,7 @@ async function stadaKoder() {
 async function stada() {
   const koder = Object.keys((await db('GET', 'rum', undefined, '&shallow=true')) || {}), nu = Date.now(), gammal = h.aktiv || {};
   h.aktiv = Object.fromEntries(koder.map((k) => [k, gammal[k] || nu]));
+  h.paminnda = Object.fromEntries(Object.entries(h.paminnda || {}).filter(([k]) => k in h.aktiv));
   let bort = 0;
   for (const kod of koder) {
     if (nu - h.aktiv[kod] < 24 * 3600000) continue; // läs inte rum som ändå ska vara kvar
@@ -175,7 +186,7 @@ async function halligang(gren, nytt) {
   }
 }
 halligang('signal', (vag, v) => {
-  for (const [kod, sig] of Object.entries(vag === '/' ? v || {} : { [vag.slice(1)]: v })) if (sig) skot(kod, sig);
+  for (const [kod, sig] of Object.entries(vag === '/' ? v || {} : { [vag.slice(1)]: v })) if (sig < 0) paminn(kod); else if (sig) skot(kod, sig);
 });
 halligang('chattsignal', (vag, v) => {
   for (const [kod, sig] of Object.entries(vag === '/' ? v || {} : { [vag.slice(1)]: v })) if (sig) skotChatt(kod);

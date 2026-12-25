@@ -35,6 +35,15 @@ const [, , port, ut] = process.argv, bas = `http://localhost:${port}/`;
     await a.tap('[data-ark=meny]'); await a.waitForTimeout(500); await a.screenshot({ path: `${ut}/meny.png` }); await a.tap('#ljud'); assert.equal(await a.locator('#ljud').getAttribute('aria-pressed'), 'false'); await a.screenshot({ path: `${ut}/tyst.png` }); await a.tap('#ljud'); await a.tap('#lamna'); await a.waitForTimeout(250); assert.equal(await prick(a), 0);
     await k.bringToFront(); await k.touchscreen.tap(195, 10); await hem(k); assert.equal(await prick(k), 0);
   }
+  { // Påminn: syns först efter en timme när motståndaren är borta, och bara en gång per drag
+    const aldra = (tim) => a.evaluate(([x, t]) => { const r = JSON.parse(localStorage.getItem('rum' + x)); r.senast = Date.now() - t * 3600000; localStorage.setItem('rum' + x, JSON.stringify(r)); }, [r1, tim]);
+    await aldra(5); await a.bringToFront(); await a.tap('.oppna'); await a.waitForTimeout(200); assert.match(await a.locator('#status').textContent(), /^Din tur/); assert.ok(await a.locator('#paminn').isHidden(), 'inte när det är min tur'); await hem(a);
+    await a.bringToFront(); await a.tap('.oppna'); await a.waitForTimeout(200); const min = /^Din tur/.test(await a.locator('#status').textContent()); if (min) await lagg(a);
+    assert.ok(await a.locator('#paminn').isHidden(), 'inte direkt efter draget'); await aldra(2); await a.reload(); await a.locator('#paminn').waitFor(); await a.screenshot({ path: `${ut}/paminn.png` });
+    await a.tap('#paminn'); await a.waitForTimeout(200); assert.match(await a.locator('#notis').textContent(), /Påminnelse skickad till Kim/); assert.ok(await a.locator('#paminn').isHidden()); assert.equal(await a.evaluate(() => localStorage.getItem('paminnd').trim()), r1);
+    await a.reload(); await a.locator('#hylla button').first().waitFor(); assert.ok(await a.locator('#paminn').isHidden(), 'spärren finns kvar'); await hem(a);
+    await k.bringToFront(); await k.tap('.oppna'); await lagg(k); await hem(k); await a.bringToFront();
+  }
   // Andra partiet samtidigt, fyra spelare med långa namn
   const r2 = await skapa(e, 'Alexander Joha'); await med(k, 'Kim', r2); await med(a, 'Anna', r2);
   await e.bringToFront(); await e.locator('text=Lägg till dator').first().tap(); await e.waitForTimeout(200); await e.tap('#startaNat'); await e.waitForTimeout(400); await a.waitForTimeout(200); await hem(a);

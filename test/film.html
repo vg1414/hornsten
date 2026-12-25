@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Regelfilmen, provsida</title><link rel="icon" href="data:,"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../film.css"></head>
+<body>
+<!-- Samma mått som bottenarket i appen. ?t=12.5 visar en stillbild. -->
+<div id="ark"><i class="grepp"></i><div id="arkInnehall"></div></div>
+<script type="module">
+  import { startaFilm } from '../js/film.js';
+  const t = new URLSearchParams(location.search).get('t');
+  window.starta = () => (window.film = startaFilm(document.getElementById('arkInnehall'), { klar: () => { window.klar = (window.klar || 0) + 1; } }));
+  starta(); if (t) requestAnimationFrame(() => setTimeout(() => film.hoppa(+t), 60));
+</script>
+</body></html>

@@ -22,6 +22,8 @@ async function firebase() {
     lyssna: (kod, cb) => D.onValue(rum(kod), (s) => cb(s.val())),
     // Väcker tjänsten som skickar notiser. Spelet fungerar även om den inte svarar.
     signal: (kod) => NOTISER && D.set(D.ref(db, 'signal/' + kod), Date.now()).catch(() => {}),
+    // Samma väg som signal, men ett negativt tal betyder påminnelse. Tjänsten håller spärren.
+    paminn: (kod) => D.set(D.ref(db, 'signal/' + kod), -Date.now()),
     senast: (kod) => SYNK && D.set(rum(kod, 'senast'), D.serverTimestamp()).catch(() => {}), // när det senaste draget lades
     sparaPush: (m) => D.set(D.ref(db, 'push/' + uid), m),
     taBortPush: () => D.remove(D.ref(db, 'push/' + uid)),

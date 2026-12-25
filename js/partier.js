@@ -3,6 +3,12 @@ import * as R from './regler.js';
 
 const genitiv = (namn) => (/[sxz]$/i.test(namn) ? namn : namn + (/\d$/.test(namn) ? ':s' : 's'));
 
+// Påminnelse till den som står på tur: tidigast en timme efter senaste draget, sedan var tolfte timme.
+// forra = { nyckel, tid } för den senaste påminnelsen, nyckel = vilket drag den gällde. Används även av tjänsten.
+export function farPaminna(senast, forra, nyckel, nu = Date.now()) {
+  return nu - (senast || 0) >= 3600000 && !(forra?.nyckel === nyckel && nu - forra.tid < 12 * 3600000);
+}
+
 export function sedan(tid, nu = Date.now()) {
   const min = Math.floor((nu - tid) / 60000), tim = Math.floor(min / 60), dagar = Math.floor(tim / 24);
   return min < 1 ? 'nyss' : min < 60 ? `${min} min sedan` : tim < 24 ? `${tim} tim sedan` : dagar === 1 ? '1 dag sedan' : `${dagar} dagar sedan`;

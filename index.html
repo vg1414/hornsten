@@ -16,6 +16,7 @@
 <meta property="og:description" content="Bygg hörn mot hörn. Brädspel för 2–4 spelare.">
 <meta property="og:image" content="https://vg1414.github.io/hornsten/dela.png">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="film.css">
 </head>
 <body>
 <main id="start" class="vy">
@@ -24,8 +25,8 @@
   <p class="ingress">Bygg hörn mot hörn. Ta plats innan de andra gör det.</p>
   <section id="partier" hidden><h2>Dina partier</h2><div id="partiLista" class="lista"></div></section>
   <div class="knappar">
-    <button id="tillNat" class="knapp">Var sin mobil</button>
-    <button id="tillLokal" class="knapp">Samma mobil</button>
+    <button id="tillNat" class="knapp val"><svg class="valbild" viewBox="0 0 108 68" aria-hidden="true"><g transform="translate(34 34) rotate(-7)"><use href="#i-mobil" x="-20" y="-30" width="40" height="60"/></g><g transform="translate(74 34) rotate(7)"><use href="#i-mobil" x="-20" y="-30" width="40" height="60"/></g></svg><span>Var sin mobil<small>Spela på distans</small></span></button>
+    <button id="tillLokal" class="knapp val"><svg class="valbild" viewBox="0 0 108 68" aria-hidden="true"><g transform="translate(54 34) rotate(0)"><use href="#i-mobil" x="-20" y="-30" width="40" height="60"/></g><g class="varv"><path d="M80 19a28 28 0 0 1 0 30M85 47.500l-5.300 2-1.200-5.500M28 49a28 28 0 0 1 0-30M23 20.500l5.300-2 1.200 5.500"/></g></svg><span>Samma mobil<small>Skicka runt eller möt datorn</small></span></button>
     <div class="par"><button class="knapp" data-ark="regler">Regler</button><button id="installera" class="knapp" data-ark="hem">Installera</button></div>
     <div class="notisval" hidden></div>
   </div>
@@ -78,7 +79,7 @@
   <div class="topp"><div id="lappar"></div><button class="ikon" id="regelKnapp" data-ark="regler" aria-label="Regler"><svg><use href="#i-fraga"/></svg></button><button class="ikon" id="chattKnapp" data-ark="chatt" aria-label="Chatt" hidden><svg><use href="#i-chatt"/></svg></button><button class="ikon" data-ark="meny" aria-label="Meny"><svg><use href="#i-meny"/></svg></button></div>
   <div class="bradyta"><div id="brade"><canvas id="botten"></canvas><canvas id="lager" aria-label="Spelbrädet"></canvas><div id="banderoll" aria-hidden="true"></div></div></div>
   <div class="styr">
-    <p id="status" role="status"></p>
+    <div class="statusrad"><p id="status" role="status"></p><button id="paminn" hidden><svg aria-hidden="true"><use href="#i-klocka"/></svg>Påminn</button></div>
     <div class="verktyg">
       <button id="avbryt" class="ikon" aria-label="Lägg tillbaka biten"><svg><use href="#i-kryss"/></svg></button>
       <button id="rotera" class="ikon" aria-label="Rotera"><svg><use href="#i-rotera"/></svg></button>
@@ -98,6 +99,7 @@
 
 <template id="t-regler">
   <h3>Så spelar man</h3>
+  <button id="filmKnapp" class="knapp ljus bred"><svg aria-hidden="true"><use href="#i-spela"/></svg>Se filmen, 50 sekunder</button>
   <ol class="regler">
     <li>Varje färg har 21 bitar. Den första biten ska täcka färgens eget hörn på brädet.</li>
     <li>Varje ny bit måste snudda en egen bit <b>hörn mot hörn</b>.</li>
@@ -154,6 +156,8 @@
 </template>
 
 <svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
+  <symbol id="i-mobil" viewBox="-20 -30 40 60" overflow="visible"><g stroke="none"><rect x="-17" y="-28" width="34" height="56" rx="7" fill="#17181b"/><g fill="var(--f0)"><rect x="-12.8" y="-19.0" width="7.0" height="5.7" rx="1.3"/><rect x="-6.4" y="-19.0" width="5.7" height="7.0" rx="1.3"/><rect x="-6.4" y="-12.6" width="5.7" height="5.7" rx="1.3"/></g><g fill="var(--f0)"><rect x="0.0" y="-6.2" width="7.0" height="5.7" rx="1.3"/><rect x="6.4" y="-6.2" width="5.7" height="7.0" rx="1.3"/><rect x="6.4" y="0.2" width="5.7" height="5.7" rx="1.3"/></g><g fill="var(--f1)"><rect x="6.4" y="-19.0" width="5.7" height="7.0" rx="1.3"/><rect x="6.4" y="-12.6" width="5.7" height="5.7" rx="1.3"/></g><g fill="var(--f3)"><rect x="-12.8" y="-6.2" width="5.7" height="7.0" rx="1.3"/><rect x="-12.8" y="0.2" width="7.0" height="5.7" rx="1.3"/><rect x="-6.4" y="0.2" width="5.7" height="5.7" rx="1.3"/></g><g fill="var(--f2)"><rect x="0.0" y="6.6" width="5.7" height="7.0" rx="1.3"/><rect x="0.0" y="13.0" width="5.7" height="5.7" rx="1.3"/><rect x="-6.4" y="13.0" width="7.0" height="5.7" rx="1.3"/></g></g><rect x="-17" y="-28" width="34" height="56" rx="7" stroke-width="1.6" opacity=".8"/></symbol>
+  <symbol id="i-spela" viewBox="0 0 24 24"><path d="M8 5.500v13l10.500-6.500z" fill="currentColor"/></symbol>
   <symbol id="i-bak" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
   <symbol id="i-meny" viewBox="0 0 24 24"><path d="M5 8h14M5 16h14"/></symbol>
   <symbol id="i-fraga" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M9.700 9.800a2.400 2.400 0 1 1 3.400 2.200c-.8.4-1.100.8-1.100 1.600M12 16.300v.1"/></symbol>

@@ -9,7 +9,7 @@ export default function () {
   addEventListener('storage', meddela); // lagringen kan komma fram efter meddelandet
   return {
     uid,
-    signal() {}, async senast(kod) { return this.skriv(kod, { senast: Date.now() }); }, async sparaPush() {},
+    signal() {}, async paminn(kod) { localStorage.setItem('paminnd', (localStorage.getItem('paminnd') || '') + kod + ' '); }, async senast(kod) { return this.skriv(kod, { senast: Date.now() }); }, async sparaPush() {},
     async mina(kod, tid) { const m = las('mina' + uid) || {}; if (tid) m[kod] = tid; else delete m[kod]; localStorage.setItem('rummina' + uid, JSON.stringify(m)); kanal.postMessage(1); setTimeout(meddela); },
     lyssnaMina(cb) { const f = () => cb(las('mina' + uid) || {}); lyssnare.add(f); setTimeout(f); return () => lyssnare.delete(f); },
     lyssnaChatt(kod, antal, cb) { const f = () => cb((las('chatt' + kod) || []).slice(-antal)); lyssnare.add(f); setTimeout(f); return () => lyssnare.delete(f); },

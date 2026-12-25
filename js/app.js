@@ -4,7 +4,7 @@ import { FARG, ritaBit, ritaMotiv, duk } from './glas.js';
 import { splitter, segerregn, stilla } from './effekter.js';
 import * as Notis from './notis.js';
 import { anslut, skapaRum, gaMed, SYNK } from './nat.js';
-import { lokalRad, rumsRad, sedan } from './partier.js';
+import { lokalRad, rumsRad, sedan, farPaminna } from './partier.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tagg, klass, text) => { const e = document.createElement(tagg); if (klass) e.className = klass; if (text != null) e.textContent = text; return e; };
@@ -31,15 +31,22 @@ function notis(text) {
   $('notis').textContent = text; $('notis').classList.add('syns');
   clearTimeout(notisTid); notisTid = setTimeout(() => $('notis').classList.remove('syns'), 2600);
 }
+let stoppaFilm = null; // filmen ska inte rulla vidare när rutan är stängd
+async function visaFilm() {
+  let F; try { F = await import('./film.js'); } catch { return notis('Filmen kunde inte laddas'); }
+  if ($('ark').hidden || !$('filmKnapp')) return; // hann stänga
+  const ruta = el('div'); oppnaArk(ruta); stoppaFilm = F.startaFilm(ruta, { klar: stangArk });
+}
 function oppnaArk(mall) {
+  stoppaFilm?.(); stoppaFilm = null;
   $('arkInnehall').replaceChildren(typeof mall === 'string' ? $('t-' + mall).content.cloneNode(true) : mall);
   $('ark').style.transform = ''; $('ark').hidden = $('skugga').hidden = false; $('ark').scrollTop = 0;
-  if (mall === 'regler') ritaRegelbild();
+  if (mall === 'regler') { ritaRegelbild(); $('filmKnapp').onclick = visaFilm; }
   if (mall === 'meny') fyllMeny();
   if (mall === 'chatt') oppnaChatt();
   if (mall === 'hem') fyllInstallera();
 }
-function stangArk() { document.activeElement?.closest?.('#ark')?.blur(); $('ark').style.bottom = $('ark').style.maxHeight = ''; $('ark').hidden = $('skugga').hidden = true; }
+function stangArk() { stoppaFilm?.(); stoppaFilm = null; document.activeElement?.closest?.('#ark')?.blur(); $('ark').style.bottom = $('ark').style.maxHeight = ''; $('ark').hidden = $('skugga').hidden = true; }
 { // Svep ner för att stänga: arket följer fingret, långt eller snabbt drag stänger.
   const ark = $('ark'); let y0 = null, t0, dy = 0;
   ark.addEventListener('touchstart', (e) => { y0 = (e.target.closest?.('#chattLista') || ark).scrollTop <= 0 ? e.touches[0].clientY : null; t0 = Date.now(); dy = 0; }, { passive: true });
@@ -252,6 +259,20 @@ const ORSAK = {
   utanfor: 'Biten hamnar utanför brädet', upptaget: 'Det ligger redan en bit där', kant: 'Får inte ligga kant mot kant med egen färg',
   horn: 'Måste snudda en egen bit hörn mot hörn', start: 'Första biten ska täcka ditt hörn',
 };
+// Den som står på tur, om det är en annan människa som inte har spelet framme och har väntat länge nog.
+const dragNyckel = () => `${p.omgang}/${p.drag.length}`;
+function paminnVem() {
+  if (!p.kod || p.spel.klar || minTur()) return null;
+  const d = deltagare();
+  return d.dator || rum.online?.[d.uid] || !farPaminna(rum.senast, lasRummen()[p.kod]?.paminnd, dragNyckel()) ? null : d;
+}
+$('paminn').onclick = async () => {
+  const d = paminnVem(), k = p.kod, nyckel = dragNyckel(); if (!d) return ritaStyr();
+  $('paminn').disabled = true;
+  try { await (await anslut()).paminn(k); andraRum(k, { paminnd: { nyckel, tid: Date.now() } }); notis(`Påminnelse skickad till ${d.namn}`); }
+  catch { notis('Ingen kontakt med servern. Försök igen.'); }
+  $('paminn').disabled = false; if (p) ritaStyr();
+};
 function ritaStyr() {
   const f = minFarg(), aktiv = dra?.mal || vald, fel = aktiv && R.hinder(p.spel, aktiv.farg, R.cellerFor(aktiv)), min = minTur();
   let text;
@@ -262,6 +283,7 @@ function ritaStyr() {
     text = `${flera ? 'Tur: ' + deltagare().namn : 'Din tur'} · ${FARG[f].namn}`;
   } else text = `${deltagare().namn} spelar ${FARG[p.spel.tur].namn.toLowerCase()}`;
   $('status').textContent = text; $('status').classList.toggle('min', min || !!aktiv);
+  $('paminn').hidden = !paminnVem();
   for (const id of ['avbryt', 'rotera', 'vand']) $(id).disabled = !vald;
   const redo = !!vald && !fel && min;
   $('lagg').disabled = !redo && !p.spel.klar; $('lagg').classList.toggle('redo', redo || p.spel.klar);
@@ -636,7 +658,7 @@ async function foljPartier() {
   });
   slutaFoljaAlla = () => { foljda.forEach((av) => av()); if (minaAv) minaAv(); };
 }
-setInterval(() => { if (!$('start').hidden) ritaPartier(); }, 30000); // håller tiderna aktuella
+setInterval(() => { if (!$('start').hidden) ritaPartier(); if (p?.kod && !$('spel').hidden) ritaStyr(); }, 30000); // håller tiderna aktuella
 addEventListener('online', () => { if (!$('start').hidden) { slutaFolja(); foljPartier(); } });
 
 function ritaPartier() {

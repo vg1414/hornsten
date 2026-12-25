@@ -1,0 +1,30 @@
+/* Regelfilmen (js/film.js). Använder färgerna i style.css. */
+.film { display: grid; gap: 12px; width: 100%; min-width: 0; -webkit-user-select: none; user-select: none; }
+.film-delar { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; }
+.film-delar i { height: 3px; border-radius: 2px; background: rgba(255,255,255,.16); overflow: hidden; }
+.film-delar b { display: block; height: 100%; border-radius: inherit; background: var(--text, #f1efea); transform: scaleX(0); transform-origin: left; }
+
+/* Höjden lämnar plats för text och knappar i ett ark på 88dvh. Ändra --film-ovrigt om arket har mer runt om. */
+.film-bild { position: relative; width: 100%; aspect-ratio: 1 / 1.14; max-height: max(200px, calc(88dvh - var(--film-ovrigt, 214px))); border-radius: 18px; overflow: hidden; background: #17181b; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07), 0 10px 30px rgba(0,0,0,.28); cursor: pointer; touch-action: manipulation; }
+.film-bild::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); pointer-events: none; }
+.film-bild canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.film-bild.byt canvas { animation: film-byt .35s ease-out; }
+@keyframes film-byt { from { opacity: 0; } }
+.film-tecken { position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; margin: -32px; display: grid; place-items: center; border-radius: 50%; color: #fff; background: rgba(34,35,39,.78); box-shadow: inset 0 0 0 1px rgba(255,255,255,.16), 0 10px 30px rgba(0,0,0,.4); opacity: 0; transform: scale(.86); transition: opacity .2s, transform .3s cubic-bezier(.2,.8,.2,1); pointer-events: none; }
+.film.pausad .film-tecken { opacity: 1; transform: none; }
+.film-tecken svg { width: 28px; height: 28px; }
+.film svg.fylld { fill: currentColor; }
+
+.film-text { height: 48px; margin: 0; display: grid; place-items: center; text-align: center; font-size: 17px; line-height: 24px; font-weight: 560; letter-spacing: -.008em; color: var(--text, #f1efea); }
+.film-text span { text-wrap: balance; animation: film-text .45s cubic-bezier(.2,.8,.2,1); }
+@keyframes film-text { from { opacity: 0; transform: translateY(7px); } }
+
+.film-knappar { display: flex; justify-content: center; align-items: center; gap: 10px; height: 52px; }
+.film-ikon { width: 52px; height: 48px; flex: none; display: grid; place-items: center; padding: 0; border-radius: 13px; background: var(--yta2, #2b2c31); box-shadow: inset 0 1px 0 rgba(255,255,255,.09), 0 1px 2px rgba(0,0,0,.3); transition: transform .15s, opacity .2s; }
+.film-ikon:active, .film-knapp:active { transform: scale(.97); }
+.film-ikon:disabled { opacity: .35; }
+.film-ikon[data-gor=spela] { width: 72px; }
+.film-knapp { flex: 1; min-width: 0; height: 52px; padding: 0 10px; border-radius: 15px; font-weight: 570; white-space: nowrap; background: var(--yta2, #2b2c31); box-shadow: inset 0 1px 0 rgba(255,255,255,.09), 0 1px 2px rgba(0,0,0,.3); transition: transform .15s; }
+.film-knapp.ljus { background: #f1efea; color: #1b1c1f; }
+.film:not(.slut) .film-knapp, .film.slut [data-gor=spela], .film.slut [data-gor=nasta], .film.stilla [data-gor=spela] { display: none; }
+@media (max-width: 350px) { .film-text { font-size: 16px; } }

@@ -26,3 +26,6 @@
 - Partilistan visar hur länge sedan det senaste draget lades i stället för poängen.
 - Fristående adminsida (`admin.html`) som visar partier och spelare. Kräver att enheten är godkänd i Firebase, och läser inga chattar.
 - Chatten, tiden sedan senaste draget, adminsidan och samma spelare på flera enheter är påslagna: reglerna ligger i Firebase och tjänsten på Oracle är uppdaterad.
+- Knappen "Påminn" skickar en notis till den som dröjer med sitt drag, med spärr mot för många.
+- Var sin mobil och Samma mobil har fått bilder och en kort förklaring på startsidan.
+- Regelfilm: knappen "Se filmen" under Regler förklarar reglerna i rörliga bilder.

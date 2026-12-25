@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import { kryptera, tillaten } from '../tjanst/webbpush.js';
-import { lasRum, notistext, skaBort, chattnotiser } from '../tjanst/lage.js';
+import { lasRum, notistext, skaBort, chattnotiser, paminnelse } from '../tjanst/lage.js';
 // Mottagarens sida: avkryptera enligt RFC 8291 och jämför.
 const e = crypto.createECDH('prime256v1'), pub = e.generateKeys(), auth = crypto.randomBytes(16);
 const k = kryptera('Hej å', { p256dh: pub.toString('base64url'), auth: auth.toString('base64url') });
@@ -26,5 +26,12 @@ assert.deepEqual([skaBort({ vard: 'a' }, D - 1), skaBort({ vard: 'a' }, D)], [fa
   const r = { spelare: { a: {}, b: {}, c: {} }, online: { c: true }, last: {} }, m = { uid: 'a', tid: 10 };
   assert.deepEqual(chattnotiser(r, m, {}), ['b']); assert.deepEqual(chattnotiser(r, { uid: 'a', tid: 20 }, { b: 10 }), []);
   assert.deepEqual(chattnotiser({ ...r, last: { b: 15 } }, { uid: 'a', tid: 20 }, { b: 10 }), ['b']); assert.deepEqual(chattnotiser({ ...r, last: { b: 25 } }, { uid: 'a', tid: 20 }, {}), []);
+}
+{ // påminnelse: tidigast efter en timme, sedan var tolfte, ny chans efter nästa drag
+  const T = 3600000, r = { ...rum, senast: 100 * T }, l = lasRum(r), f = (nu, forra, x = r) => paminnelse(l, x, forra, 'ABCDE', nu * T);
+  assert.equal(f(100.9), null); assert.equal(f(101).uid, 'b'); assert.equal(f(101).innehall.text, 'A väntar på ditt drag');
+  const forra = { nyckel: f(101).nyckel, tid: 101 * T };
+  assert.equal(f(112.9, forra), null); assert.ok(f(113, forra)); assert.ok(f(102, { nyckel: '2/0', tid: 101 * T })); assert.equal(f(101, null, { ...r, online: { b: true } }), null);
+  assert.equal(paminnelse(lasRum(slut), slut, null, 'ABCDE'), null); assert.equal(paminnelse(null, {}, null, 'ABCDE'), null);
 }
 console.log('notistest klara');

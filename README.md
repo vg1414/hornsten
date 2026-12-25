@@ -10,6 +10,8 @@ Ett brädspel för 2–4 spelare i mobilen. Man bygger ut sin färg hörn mot h�
 - **Flera enheter:** en engångskod gör en annan enhet till samma spelare med samma lista.
 - **Notis när det är din tur:** slås på från startsidan. På iPhone måste spelet ligga på hemskärmen.
 - **Chatt:** en per parti på var sin mobil, med prick för olästa och notis till den som inte har spelet framme.
+- **Påminn:** skickar en notis till den som står på tur men inte har spelet framme. Tidigast en timme efter senaste draget, sedan högst var tolfte timme per parti. Spärren ligger i tjänsten.
+- **Regelfilm:** 50 sekunder, ritad live med spelets egna bitar (`js/film.js`, `film.css`), under Regler.
 - **Samma mobil:** skicka runt mobilen. Partierna sparas var för sig och fungerar utan internet.
 - **Datorspelare** i tre nivåer på valfria platser.
 - Dra biten till brädet eller tryck på den. Rotera, vänd, lägg. Otillåtna lägen förklaras direkt.
@@ -36,5 +38,6 @@ Vanlig HTML, CSS och JavaScript utan byggsteg.
 - `node test/partier.test.cjs <port> <bildmapp>`: partilistan och byte av enhet mot en låtsasserver.
 - `node test/byte.test.cjs <port>`: att två enheter blir samma spelare i riktiga Firebase.
 - `node test/chatt.test.cjs <port>` och `node test/nyaregler.test.cjs <port>`: chatten, enhetsbytet och säkerhetsreglerna i riktiga Firebase.
+- `node test/film.test.cjs [bildmapp]`: regelfilmen, inklusive att allt den visar stämmer med regelmotorn.
 - `node test/firebase.test.cjs <port> <bildmapp>`: spelar ett parti mot riktiga Firebase och provar säkerhetsreglerna.
 - `node test/notiskedja.test.cjs <port>`: provar notiskedjan genom Firebase och tjänsten.
