@@ -13,6 +13,7 @@ Ett brädspel för 2–4 spelare i mobilen. Man bygger ut sin färg hörn mot h�
 - **Chatt:** en per parti på var sin mobil, med prick för olästa och notis till den som inte har spelet framme.
 - **Påminn (klockan bredvid Lägg):** skickar en notis till den som står på tur men inte har spelet framme. Tidigast fem minuter efter senaste draget, sedan högst var femte minut per parti (`PAMINN_PAUS`). Spärren ligger i tjänsten.
 - **Regelfilm:** 50 sekunder, ritad live med spelets egna bitar (`js/film.js`, `film.css`), under Regler.
+- **Bitar kvar:** tryck på ett namn i partiet för att se vad den spelaren har kvar.
 - **Samma mobil:** skicka runt mobilen. Partierna sparas var för sig och fungerar utan internet.
 - **Datorspelare** i tre nivåer på valfria platser.
 - Dra biten till brädet eller tryck på den. Rotera, vänd, lägg. Otillåtna lägen förklaras direkt.

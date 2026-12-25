@@ -162,6 +162,11 @@ details > .info { padding-bottom: 16px; }
 #tillLobby { margin-left: -8px; }
 #lappar { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 5px; }
 .lapp { position: relative; padding: 6px 8px 7px; border-radius: 12px; background: var(--yta); min-width: 0; font-size: 12px; line-height: 1.25; transition: background .3s, opacity .3s; overflow: hidden; }
+.lapp { text-align: left; }
+.lapp:active { transform: scale(.97); }
+.kvarrad { display: flex; align-items: center; gap: 8px; }
+.kvarbitar { display: flex; flex-wrap: wrap; align-items: center; gap: 9px 11px; margin: 10px 0 20px; }
+.kvarbitar:last-child { margin-bottom: 4px; }
 .lapp .n { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--svag); }
 .lapp b { font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--c); }
 .lapp small { font-size: 11px; color: var(--svag); }

@@ -148,7 +148,8 @@ function animera(d, farg) { // biten landar med en liten studs och en ljusglimt
 let forraRutor = [];
 function ritaLappar() {
   $('lappar').replaceChildren(...[0, 1, 2, 3].map((f) => {
-    const d = deltagare(f), k = el('div', 'lapp'), delad = arDelad(f);
+    const d = deltagare(f), k = el('button', 'lapp'), delad = arDelad(f);
+    k.onclick = () => visaKvar(f); k.setAttribute('aria-haspopup', 'dialog');
     k.classList.toggle('delad', delad);
     k.style.setProperty('--c', `var(--f${f})`);
     k.classList.toggle('tur', !p.spel.klar && p.spel.tur === f);
@@ -160,6 +161,26 @@ function ritaLappar() {
   }));
   forraRutor = [0, 1, 2, 3].map((f) => R.fargpoang(p.spel, f).rutor);
 }
+const STORST_FORST = [...R.BITAR.keys()].sort((a, b) => R.BITAR[b].antal - R.BITAR[a].antal || b - a);
+function bitBild(bit, f, r) { // den liggande varianten, så att raderna blir låga
+  const lage = R.BITAR[bit].unika.find((l) => Math.max(...R.BITAR[bit].lagen[l].map((c) => c[1])) <= 2);
+  const form = R.BITAR[bit].lagen[lage], b = Math.max(...form.map((c) => c[0])) + 1, h = Math.max(...form.map((c) => c[1])) + 1, c = el('canvas');
+  c.style.width = b * r + 8 + 'px'; c.style.height = h * r + 8 + 'px';
+  const x = duk(c, b * r + 8, h * r + 8); x.translate(4, 4); ritaBit(x, form, r, f);
+  return [c, lage];
+}
+// Tryck på ett namn: alla bitar den spelaren har kvar, i båda färgerna om ni är två.
+let kvarFarg = null;
+function visaKvar(f) { kvarFarg = f; oppnaArk(el('div', 'kvar')); ritaKvar(); }
+function ritaKvar() { // ritas om när någon lägger medan rutan är öppen
+  const ut = $('arkInnehall').querySelector('.kvar'); if (!ut || $('ark').hidden) return;
+  const farger = p.spel.antalDeltagare === 2 ? [kvarFarg % 2, kvarFarg % 2 + 2] : [kvarFarg], r = Math.min(13, ((ut.clientWidth || 300) - 60) / 32);
+  ut.replaceChildren(el('h3', '', arDelad(kvarFarg) ? 'Den delade färgen' : deltagare(kvarFarg).namn), ...farger.flatMap((f) => {
+    const rad = el('p', 'info kvarrad'), bitar = STORST_FORST.filter((b) => p.spel.kvar[f].has(b)), ruta = el('div', 'kvarbitar');
+    rad.append(prick(f), el('span', '', bitar.length ? `${bitar.length} bitar kvar, ${R.fargpoang(p.spel, f).rutor} rutor${p.spel.fast[f] ? ' · kan inte lägga mer' : ''}` : 'Alla bitar är lagda'));
+    ruta.append(...bitar.map((b) => bitBild(b, f, r)[0])); return [rad, ruta];
+  }));
+}
 function ritaHylla() {
   const f = minFarg(), nyckel = `${p.omgang}/${p.drag.length}/${f}`;
   if (nyckel !== lovligaNyckel || !$('hylla').children.length) {
@@ -167,16 +188,11 @@ function ritaHylla() {
     lovliga = new Set([...p.spel.kvar[f]].filter((b) => R.allaDrag(p.spel, f, { bitar: [b], forsta: true }).length));
     // Alla 21 bitar syns samtidigt och behåller sin plats. En lagd bit lämnar en lucka.
     const bred = innerWidth >= 900, r = Math.min(17, ($('hylla').clientWidth - 16) / (bred ? 5 : 7) / 5.5);
-    $('hylla').replaceChildren(...[...R.BITAR.keys()].sort((a, b) => R.BITAR[b].antal - R.BITAR[a].antal || b - a).map((bit) => {
-      // visa den liggande varianten så att två rader får plats
-      const lage = R.BITAR[bit].unika.find((l) => Math.max(...R.BITAR[bit].lagen[l].map((c) => c[1])) <= 2);
-      const form = R.BITAR[bit].lagen[lage], b = Math.max(...form.map((c) => c[0])) + 1, h = Math.max(...form.map((c) => c[1])) + 1;
+    $('hylla').replaceChildren(...STORST_FORST.map((bit) => {
       if (!p.spel.kvar[f].has(bit)) return el('i');
-      const k = el('button'), c = el('canvas');
+      const k = el('button'), [c, lage] = bitBild(bit, f, r);
       k.dataset.bit = bit; k.dataset.lage = lage; k.setAttribute('aria-label', `Bit med ${R.BITAR[bit].antal} rutor`);
       k.classList.toggle('nej', !lovliga.has(bit));
-      c.style.width = b * r + 8 + 'px'; c.style.height = h * r + 8 + 'px';
-      const x = duk(c, b * r + 8, h * r + 8); x.translate(4, 4); ritaBit(x, form, r, f);
       k.append(c); return k;
     }));
   }
@@ -230,7 +246,7 @@ function ritaStyr() {
 }
 function ritaAllt() {
   if (!p || $('spel').hidden) return;
-  ritaLappar(); ritaHylla(); ritaStyr();
+  ritaLappar(); ritaHylla(); ritaStyr(); ritaKvar();
   $('spel').style.setProperty('--sken', `var(--f${p.spel.tur})`);
   document.title = p.kod && minTur() ? 'Din tur · Hörnsten' : 'Hörnsten';
   // Banderollen visas när turen går över till en person.
