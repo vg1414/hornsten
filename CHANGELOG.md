@@ -34,3 +34,4 @@
 - Efter första draget får den som saknar notiser veta att de finns, en gång.
 - Nya knappar: huvudknapparna ser ut som spelets glasbitar, övriga har en tunn kant.
 - Rutan "Starta ändå" har tydligare val med ikon och förklaring.
+- Menyvalet att låta datorn spela för någon som är borta är borttaget.

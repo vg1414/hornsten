@@ -447,13 +447,6 @@ function fyllMeny() {
   l.onclick = () => { ljudPa = !ljudPa; minne.spara('ljud', ljudPa); fyllMeny(); klang([659]); };
   $('visaResultat').hidden = !p.spel.klar; $('visaResultat').onclick = visaSlut;
   if (p.kod) Notis.ritaVal($('arkInnehall').querySelector('.notisval'));
-  $('ersatt').replaceChildren();
-  if (p.kod && rum.vard === uid && !p.spel.klar) p.deltagare.forEach((d, i) => { // någon tappade nätet för gott
-    if (d.dator || rum.online?.[d.uid]) return;
-    const k = el('button', 'knapp', `Låt datorn spela för ${d.namn}`);
-    k.onclick = async () => { stangArk(); (await anslut()).skriv(p.kod, { [`spel/deltagare/${i}`]: { namn: d.namn, dator: 'medel' } }).then(vack); };
-    $('ersatt').append(k);
-  });
   $('lamna').onclick = tillStart;
 }
 
