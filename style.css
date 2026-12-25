@@ -22,6 +22,7 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width:
   animation: in .35s var(--ut);
 }
 @keyframes in { from { opacity: 0; transform: translateY(8px); } }
+#lobby, #spel { animation-name: tona; } /* bara toning: inget får flytta sig när rummet laddas */
 footer { margin-top: auto; text-align: center; font-size: 11px; color: #7d7b77; padding-top: 8px; }
 header { display: flex; align-items: center; gap: 8px; margin-left: -10px; }
 h1 { font-size: 46px; font-weight: 650; letter-spacing: -.035em; line-height: 1; }
@@ -66,7 +67,6 @@ h3 { font-size: 21px; font-weight: 620; letter-spacing: -.015em; margin-bottom: 
 .knapp.ljus { position: relative; overflow: hidden; }
 .knapp.ljus:not(:disabled)::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 42%, rgba(134,182,255,.55) 48%, rgba(243,176,74,.5) 53%, transparent 60%); transform: translateX(-100%); animation: glans 5s 1.6s infinite; }
 @keyframes glans { 22%, 100% { transform: translateX(100%); } }
-.lista > * { animation: in .4s var(--ut) backwards; }
 
 .notisrad { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 0 6px 0 14px; text-align: left; font-size: 15px; }
 .notisrad svg { width: 20px; height: 20px; flex: none; color: var(--svag); }
@@ -131,6 +131,13 @@ details > .info { padding-bottom: 16px; }
 #hylla canvas { pointer-events: none; }
 #spel footer { padding-top: 4px; font-size: 10px; }
 #flyt { position: fixed; left: 0; top: 0; z-index: 5; pointer-events: none; filter: drop-shadow(0 14px 14px rgba(0,0,0,.45)); }
+
+/* iPhone lägger en glasoskärpa under klockan som når en bit nedanför säkerhetsmarginalen. */
+@media (display-mode: standalone) and (max-width: 899px) {
+  .vy { padding-top: calc(env(safe-area-inset-top) + 26px); }
+  #spel { padding-top: calc(env(safe-area-inset-top) + 6px); }
+  @media (min-height: 720px) { #spel { padding-top: calc(env(safe-area-inset-top) + 26px); } }
+}
 
 @media (min-width: 900px) {
   #spel { display: grid; grid-template: auto 1fr / minmax(0,1fr) 380px; gap: 16px 28px; padding: 24px; max-width: 1280px; }

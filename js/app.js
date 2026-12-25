@@ -13,6 +13,8 @@ const prick = (f) => { const p = el('i', 'prick'); p.style.setProperty('--c', `v
 
 // ---------- Vyer, ark och notis ----------
 function visa(vy) {
+  // Fäll ihop tangentbordet innan vyn byts, annars skjuter iPhone runt sidan när fältet försvinner.
+  document.activeElement?.blur?.(); scrollTo(0, 0);
   document.querySelectorAll('.vy').forEach((v) => { v.hidden = v.id !== vy; });
   stangArk();
   if (vy === 'start') { const r = minne.las('rum'); $('tillbakaRum').hidden = !r; $('tillbakaRum').textContent = `Tillbaka till rum ${r}`; $('fortsatt').hidden = !minne.las('parti'); ritaHjalte(); }
@@ -464,6 +466,7 @@ $('namn').value = minne.las('namn') || '';
 $('tillNat').onclick = () => { $('natInfo').textContent = ''; visa('nat'); };
 async function tillRum(hamtaKod) {
   const namn = $('namn').value.trim();
+  document.activeElement?.blur?.();
   if (!namn) { $('natInfo').textContent = 'Skriv ditt namn först.'; $('namn').focus(); return; }
   minne.spara('namn', namn); $('natInfo').textContent = 'Ansluter …'; $('skapaRum').disabled = $('gaMed').disabled = true;
   try { await oppnaRum(await hamtaKod(namn)); $('natInfo').textContent = ''; }
@@ -479,9 +482,9 @@ $('gaMed').onclick = () => tillRum(async (namn) => {
 });
 async function oppnaRum(k) {
   const n = await anslut(); uid = n.uid; kod = k; history.replaceState(null, '', '#' + k); minne.spara('rum', k); Notis.fornya();
+  visa('lobby'); // före lyssnaren, som kan byta till spelet direkt
   const av = n.lyssna(k, nyttLage), bort = n.narvaro(k);
   slutaLyssna = () => { av(); bort(); };
-  visa('lobby');
 }
 function lamnaRum() { minne.bort('rum'); slutaLyssna?.(); slutaLyssna = null; kod = rum = null; history.replaceState(null, '', location.pathname + location.search); }
 $('lamnaLobby').onclick = async () => {

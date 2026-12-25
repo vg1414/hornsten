@@ -16,3 +16,4 @@
 - Notiser bekräftade på riktig iPhone.
 - En testnotis skickas när man slår på notiser (tidigare kunde det komma två). Därefter visas bara en liten rad där man kan stänga av dem.
 - Notiser slås på och av med en strömbrytare.
+- iPhone: namnen överst ligger under systemets glasoskärpa, och inget flyttar sig när man går med i ett rum eller partiet startar.
