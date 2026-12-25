@@ -12,3 +12,4 @@
 - Knappen "Skicka en testnotis" när notiser är på.
 - Guide för att installera spelet på iPhone, Android och dator. Samma färg på alla val på startsidan.
 - Automatiska notiser när det är ens tur, med knapp på startsidan. Skickas av en avskild tjänst på Oracle-servern, som också lägger datorspelarnas drag när alla stängt appen.
+- Alla filer sparas vid första besöket, så att spel på samma mobil säkert fungerar utan nät. Test: `test/offline.test.cjs`.
