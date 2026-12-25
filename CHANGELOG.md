@@ -51,3 +51,4 @@
 - Påminn är nu en liten klocka bredvid Lägg, nedtonad tills det går att påminna igen.
 - Det går att påminna var femte minut (tidigare en timme och sedan var tolfte).
 - Tryck på ett namn i partiet för att se vilka bitar den spelaren har kvar.
+- Bitarna i rutan "kvar" är grupperade efter storlek.

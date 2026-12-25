@@ -14,7 +14,7 @@ const assert = require('assert/strict'), { chromium } = require(require('os').ho
   await s.locator('.lapp').nth(1).tap(); assert.equal(await s.locator('.kvar h3').textContent(), 'Spelare 2'); assert.equal(await antal(), 19); assert.match(await s.locator('.kvarrad').textContent(), /19 bitar kvar, 79 rutor/); await stang();
   await s.locator('.lapp.delad').tap(); assert.equal(await s.locator('.kvar h3').textContent(), 'Den delade färgen'); await stang();
   await s.tap('#tillLobby'); await s.tap('#tillLokal'); await s.locator('.typ').nth(2).tap(); await s.locator('.typ').nth(2).tap(); await s.locator('.typ').nth(2).tap(); await s.locator('.typ').nth(2).tap(); await s.tap('#startaLokal'); await lagg(); await s.locator('.lapp').nth(2).tap(); // två spelare: båda färgerna
-  assert.equal(await s.locator('.kvar h3').textContent(), 'Spelare 1'); assert.equal(await antal(), 41); await s.waitForTimeout(400); await s.screenshot({ path: `${process.argv[3]}/kvar.png` });
+  assert.equal(await s.locator('.kvar h3').textContent(), 'Spelare 1'); assert.equal(await antal(), 41); assert.equal((await s.locator('.kvarbitar .antal').allTextContents()).join(), '5,4,1–3,5,4,1–3'); await s.waitForTimeout(400); await s.screenshot({ path: `${process.argv[3]}/kvar.png` });
   assert.ok(await s.evaluate(() => { const a = document.getElementById('ark'); return a.scrollWidth <= a.clientWidth; })); await stang();
   assert.deepEqual(fel, []); await b.close(); console.log('Delad färg tydlig');
 })().catch((e) => { console.error(String(e).slice(0, 500)); process.exit(1); });

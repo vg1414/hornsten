@@ -165,7 +165,9 @@ details > .info { padding-bottom: 16px; }
 .lapp { text-align: left; }
 .lapp:active { transform: scale(.97); }
 .kvarrad { display: flex; align-items: center; gap: 8px; }
-.kvarbitar { display: flex; flex-wrap: wrap; align-items: center; gap: 9px 11px; margin: 10px 0 20px; }
+.kvarbitar { display: grid; grid-template-columns: 26px 1fr; gap: 10px 8px; margin: 10px 0 20px; }
+.kvarbitar .antal { font-size: 13px; line-height: 26px; color: var(--svag); font-variant-numeric: tabular-nums; }
+.storlek { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 10px; min-height: 26px; }
 .kvarbitar:last-child { margin-bottom: 4px; }
 .lapp .n { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--svag); }
 .lapp b { font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--c); }

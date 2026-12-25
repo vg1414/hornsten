@@ -174,11 +174,15 @@ let kvarFarg = null;
 function visaKvar(f) { kvarFarg = f; oppnaArk(el('div', 'kvar')); ritaKvar(); }
 function ritaKvar() { // ritas om när någon lägger medan rutan är öppen
   const ut = $('arkInnehall').querySelector('.kvar'); if (!ut || $('ark').hidden) return;
-  const farger = p.spel.antalDeltagare === 2 ? [kvarFarg % 2, kvarFarg % 2 + 2] : [kvarFarg], r = Math.min(13, ((ut.clientWidth || 300) - 60) / 32);
+  const farger = p.spel.antalDeltagare === 2 ? [kvarFarg % 2, kvarFarg % 2 + 2] : [kvarFarg], r = Math.min(13, ((ut.clientWidth || 300) - 90) / 30);
   ut.replaceChildren(el('h3', '', arDelad(kvarFarg) ? 'Den delade färgen' : deltagare(kvarFarg).namn), ...farger.flatMap((f) => {
     const rad = el('p', 'info kvarrad'), bitar = STORST_FORST.filter((b) => p.spel.kvar[f].has(b)), ruta = el('div', 'kvarbitar');
     rad.append(prick(f), el('span', '', bitar.length ? `${bitar.length} bitar kvar, ${R.fargpoang(p.spel, f).rutor} rutor${p.spel.fast[f] ? ' · kan inte lägga mer' : ''}` : 'Alla bitar är lagda'));
-    ruta.append(...bitar.map((b) => bitBild(b, f, r)[0])); return [rad, ruta];
+    for (const [namn, storlekar] of [['5', [5]], ['4', [4]], ['1–3', [3, 2, 1]]]) { // en rad per storlek, störst först
+      const har = bitar.filter((b) => storlekar.includes(R.BITAR[b].antal)); if (!har.length) continue;
+      const grupp = el('div', 'storlek'); grupp.append(...har.map((b) => bitBild(b, f, r)[0])); ruta.append(el('span', 'antal', namn), grupp);
+    }
+    return [rad, ruta];
   }));
 }
 function ritaHylla() {
