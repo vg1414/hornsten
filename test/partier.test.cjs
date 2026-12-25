@@ -15,9 +15,9 @@ const [, , port, ut] = process.argv, bas = `http://localhost:${port}/`;
 
   const a = await ny(), k = await ny(), e = await ny();
   const r1 = await skapa(a, 'Anna'); await a.tap('#lamnaLobby'); await a.waitForTimeout(350);
-  assert.deepEqual(await rader(a), [[`Rum ${r1}`, 'Väntar på spelare', '', false]]);
+  assert.deepEqual(await rader(a), [[`Rum ${r1}`, 'Väntar på spelare', 'nyss', false]]);
   await med(k, 'Kim', r1); await a.bringToFront(); await a.waitForTimeout(350);
-  assert.deepEqual(await rader(a), [['Kim', 'Redo att starta', '', false]], 'listan följer med live');
+  assert.deepEqual(await rader(a), [['Kim', 'Redo att starta', 'nyss', false]], 'listan följer med live');
   await a.tap('.oppna'); await a.tap('#startaNat'); await a.locator('#hylla button').first().waitFor(); await lagg(a); await hem(a);
   let r = await rader(a); console.log(r); assert.equal(r[0][1], 'Kims tur'); assert.equal(r[0][2], 'nyss');
   await lagg(k); await a.bringToFront(); await a.waitForTimeout(350); r = await rader(a); console.log(r); assert.equal(r[0][1], 'Din tur'); assert.ok(r[0][3]);

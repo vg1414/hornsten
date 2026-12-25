@@ -41,3 +41,4 @@
 - Att gå till startsidan medan en bit landar ger inte längre ett fel i bakgrunden.
 - Adminsidan visar inte längre tomma rum som "Kunde inte läsas".
 - Adminsidan: "Framme just nu" heter nu "Spelar just nu".
+- Partilistan visar hur länge en utmaning eller ett rum har väntat.

@@ -18,6 +18,8 @@ const [, , port, ut] = process.argv, bas = `http://localhost:${port}/?testnat`;
   const d = await ny(); await d.tap('#tillNat'); await bild(d, 'utm-nat'); await d.tap('#nat [data-till=start]');
   const l1 = await utmana(d, 'David', 2); console.log(l1); assert.match(l1.text, /^David utmanar dig/); assert.match(l1.url, /#[A-Z]{5}-utmaning$/); await bild(d, 'utm-lobby'); await d.tap('#lamnaLobby'); await vanta(d);
   assert.equal(await d.locator('.parti .lage').textContent(), 'Väntar på svar');
+  { const kodD = l1.url.match(/#([A-Z]{5})/)[1], tid = () => d.locator('.parti .tid').textContent(); assert.equal(await tid(), 'nyss'); // hur länge den har väntat
+    await d.evaluate((k) => { const r = JSON.parse(localStorage.getItem('rum' + k)); r.skapad -= 3 * 3600000; localStorage.setItem('rum' + k, JSON.stringify(r)); }, kodD); await d.reload(); await vanta(d); assert.equal(await tid(), '3 tim'); await bild(d, 'utm-vantar'); }
   const k = await ny(l1.url); await k.locator('#utmanadRubrik:has-text("David utmanar dig")').waitFor(); await bild(k, 'utm-mottagare'); await k.tap('#anta'); assert.match(await k.locator('#utmanadInfo').textContent(), /namn/);
   await k.fill('#utmanadNamn', 'Kim'); await k.tap('#anta'); await vanta(k); assert.match(await k.locator('#lobbyInfo').textContent(), /David börjar/); await rubrik(l1.url, 'Alla platser är tagna');
   await d.bringToFront(); await vanta(d); assert.match(await d.locator('.parti.min').textContent(), /Kim.*Alla är med/); await d.tap('.oppna'); await d.locator('#status:has-text("Din tur")').waitFor(); await k.locator('#status:has-text("David spelar")').waitFor();
