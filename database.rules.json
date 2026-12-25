@@ -1,8 +1,10 @@
 {
   "rules": {
     "rum": {
+      ".read": "auth != null && auth.uid === 'g8hLm8bcH6gJSDufstfb1ByDVwA2'",
       "$kod": {
         ".read": "auth != null",
+        ".write": "auth != null && auth.uid === 'g8hLm8bcH6gJSDufstfb1ByDVwA2' && !newData.exists()",
         "vard": {
           ".write": "auth != null && !data.exists() && newData.val() === auth.uid",
           ".validate": "$kod.matches(/^[A-HJ-NP-Z]{5}$/)"

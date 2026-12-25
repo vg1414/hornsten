@@ -25,7 +25,7 @@ Vanlig HTML, CSS och JavaScript utan byggsteg.
 - Firebase Realtime Database sparar bara deltagare och listan med drag. Varje mobil räknar själv fram brädet.
 - `database.rules.json` klistras in i Firebase, `js/firebase-config.js` fylls i med projektets värden.
 - `test/ikoner.cjs` ritar ikonerna.
-- `tjanst/`: notiser när det är ens tur. Körs på Oracle-servern i `/opt/hornsten` som systemd-tjänsten `hornsten`, avskild från Bokis och kc-notify (minnestak 120 MB, lägst prioritet). Lyssnar på Firebase, inget är öppet utåt. Lägger också datorspelarnas drag när alla mobiler är stängda. Logg: `journalctl -u hornsten`. Ta bort: `sudo systemctl disable --now hornsten`.
+- `tjanst/`: notiser när det är ens tur. Körs på Oracle-servern i `/opt/hornsten` som systemd-tjänsten `hornsten`, avskild från Bokis och kc-notify (minnestak 120 MB, lägst prioritet). Lyssnar på Firebase, inget är öppet utåt. Lägger också datorspelarnas drag när alla mobiler är stängda. Städar var sjätte timme: färdiga partier och aldrig startade rum raderas efter ett dygn utan aktivitet, övergivna partier efter 14 dygn. Logg: `journalctl -u hornsten`. Ta bort: `sudo systemctl disable --now hornsten`.
 
 ## Test
 - `npm test`: reglerna mot ett oberoende facit.

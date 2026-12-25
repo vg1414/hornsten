@@ -18,3 +18,12 @@ export function notistext(l, kod) {
   }
   return { titel: 'Din tur i Hörnsten', text: l.senast ? `${kort(l.senast.namn)} har lagt sin bit` : 'Partiet har börjat, du lägger först', kod };
 }
+
+const DYGN = 24 * 3600000;
+// Rum som ska raderas: färdiga partier och rum som aldrig startades efter ett dygn utan
+// aktivitet, övergivna partier efter 14 dygn. Aldrig medan någon har spelet framme.
+export function skaBort(rum, stilla) {
+  if (Object.keys(rum?.online || {}).length || stilla < DYGN) return false;
+  if (stilla >= 14 * DYGN) return true;
+  try { const l = lasRum(rum); return !l || l.spel.klar; } catch { return true; } // trasigt rum
+}

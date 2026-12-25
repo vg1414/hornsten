@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import { kryptera, tillaten } from '../tjanst/webbpush.js';
-import { lasRum, notistext } from '../tjanst/lage.js';
+import { lasRum, notistext, skaBort } from '../tjanst/lage.js';
 // Mottagarens sida: avkryptera enligt RFC 8291 och jämför.
 const e = crypto.createECDH('prime256v1'), pub = e.generateKeys(), auth = crypto.randomBytes(16);
 const k = kryptera('Hej å', { p256dh: pub.toString('base64url'), auth: auth.toString('base64url') });
@@ -13,4 +13,13 @@ assert.ok(tillaten('https://web.push.apple.com/abc') && tillaten('https://fcm.go
 for (const u of ['http://fcm.googleapis.com/x', 'https://192.168.1.1/', 'https://push.apple.com.ond.se/', 'https://hemmaserver:8080/', 'https://a@web.push.apple.com/']) assert.ok(!tillaten(u), u);
 const rum = { spel: { omgang: 2, deltagare: [{ namn: 'A', uid: 'a' }, { namn: 'B', uid: 'b' }] }, drag: { 2: ['0,0,0,0'] } };
 assert.equal(lasRum(rum).tur.uid, 'b'); assert.equal(notistext(lasRum(rum), 'ABCDE').text, 'A har lagt sin bit');
+const D = 24 * 3600000, slut = { spel: rum.spel, drag: { 2: [] } };
+{ // spela ett parti till slut
+  const { valjDrag } = await import('../js/dator.js'), R = await import('../js/regler.js'), s = R.nyttSpel(2);
+  while (!s.klar) { const d = valjDrag(s, 'latt'); slut.drag[2].push(R.dragTillText(d)); R.utfor(s, d); }
+}
+console.log('ett färdigt parti:', JSON.stringify(slut).length + 300, 'tecken');
+assert.deepEqual([skaBort(slut, D - 1), skaBort(slut, D), skaBort({ ...slut, online: { a: true } }, 20 * D)], [false, true, false]); // färdigt
+assert.deepEqual([skaBort(rum, 13 * D), skaBort(rum, 14 * D)], [false, true]); // pågående
+assert.deepEqual([skaBort({ vard: 'a' }, D - 1), skaBort({ vard: 'a' }, D)], [false, true]); // aldrig startat
 console.log('notistest klara');

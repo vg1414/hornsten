@@ -1,6 +1,7 @@
 // Körs på Oracle-servern som en egen, avskild tjänst (se tjanst/hornsten.service). Lyssnar på Firebase (bara utgående trafik) och
 //  1. skickar notis till den som står på tur men inte har spelet framme,
-//  2. lägger datorspelarnas drag om ingen mobil gör det.
+//  2. lägger datorspelarnas drag om ingen mobil gör det,
+//  3. raderar rum som inte används längre.
 // Stannar programmet fungerar spelet ändå, men utan notiser.
 import fs from 'node:fs';
 import os from 'node:os';
@@ -8,7 +9,7 @@ import config from '../js/firebase-config.js';
 import { valjDrag } from '../js/dator.js';
 import { dragTillText } from '../js/regler.js';
 import { skicka, nyaNycklar } from './webbpush.js';
-import { lasRum, notistext } from './lage.js';
+import { lasRum, notistext, skaBort } from './lage.js';
 
 const FIL = (process.env.STATE_DIRECTORY || os.homedir() + '/.config/hornsten') + '/notis.json', SIDA = 'https://vg1414.github.io/hornsten/';
 const vanta = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -30,8 +31,8 @@ async function logga() { // tjänsten har ett eget anonymt konto som reglerna k�
   giltigTill = Date.now() + 50 * 60000;
   return token;
 }
-async function db(metod, vag, data) {
-  const s = await fetch(`${config.databaseURL}/${vag}.json?auth=${await logga()}`, { method: metod, body: data === undefined ? undefined : JSON.stringify(data), signal: AbortSignal.timeout(15000) });
+async function db(metod, vag, data, extra = '') {
+  const s = await fetch(`${config.databaseURL}/${vag}.json?auth=${await logga()}${extra}`, { method: metod, body: data === undefined ? undefined : JSON.stringify(data), signal: AbortSignal.timeout(15000) });
   if (!s.ok) throw new Error(`${metod} ${vag.split('/')[0]}: ${s.status}`);
   return s.json();
 }
@@ -48,6 +49,7 @@ const igang = new Map(); // kod → senaste signalen, så att en äldre körning
 async function skot(kod, signal) {
   if (!/^[A-HJ-NP-Z]{5}$/.test(kod) || igang.get(kod) === signal) return;
   igang.set(kod, signal);
+  h.aktiv = { ...h.aktiv, [kod]: Date.now() };
   const aktuell = () => igang.get(kod) === signal;
   try {
     let nyckel = null;
@@ -117,6 +119,21 @@ async function lyssna(gren, nytt) {
 
 await logga(); spara();
 console.log('konto', h.uid, 'publik nyckel', h.vapid.publik); // inget av detta är hemligt
+// Går igenom rummen var sjätte timme. Tiden räknas från senaste signalen, eller från första
+// gången rummet syns här.
+async function stada() {
+  const koder = Object.keys((await db('GET', 'rum', undefined, '&shallow=true')) || {}), nu = Date.now(), gammal = h.aktiv || {};
+  h.aktiv = Object.fromEntries(koder.map((k) => [k, gammal[k] || nu]));
+  let bort = 0;
+  for (const kod of koder) {
+    if (nu - h.aktiv[kod] < 24 * 3600000) continue; // läs inte rum som ändå ska vara kvar
+    if (!skaBort(await db('GET', `rum/${kod}`), nu - h.aktiv[kod])) continue;
+    await db('DELETE', `rum/${kod}`); delete h.aktiv[kod]; bort++;
+  }
+  spara(); console.log('städning:', koder.length, 'rum,', bort, 'raderade');
+}
+(async () => { for (;;) { await stada().catch((e) => console.log('städning', e.message)); await vanta(6 * 3600000); } })();
+
 async function halligang(gren, nytt) {
   for (let paus = 2000; ;) {
     const t = Date.now();

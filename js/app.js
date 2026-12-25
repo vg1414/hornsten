@@ -467,7 +467,7 @@ async function tillRum(hamtaKod) {
   if (!namn) { $('natInfo').textContent = 'Skriv ditt namn först.'; $('namn').focus(); return; }
   minne.spara('namn', namn); $('natInfo').textContent = 'Ansluter …'; $('skapaRum').disabled = $('gaMed').disabled = true;
   try { await oppnaRum(await hamtaKod(namn)); $('natInfo').textContent = ''; }
-  catch (e) { $('natInfo').textContent = /PERMISSION|network|fetch/i.test(e.message) ? 'Ingen kontakt med servern. Försök igen.' : e.message; }
+  catch (e) { if (/inget rum/.test(e.message)) minne.bort('rum'); $('natInfo').textContent = /PERMISSION|network|fetch/i.test(e.message) ? 'Ingen kontakt med servern. Försök igen.' : e.message; }
   $('skapaRum').disabled = $('gaMed').disabled = false;
 }
 $('tillbakaRum').onclick = () => { $('kod').value = minne.las('rum'); visa('nat'); $('gaMed').click(); };
