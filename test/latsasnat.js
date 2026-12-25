@@ -1,6 +1,7 @@
 // Låtsasserver för test: flikar i samma webbläsare delar rum via localStorage.
 // Laddas bara med ?testnat i adressen.
-export default function () {
+export default async function () {
+  if (sessionStorage.seg) await new Promise((r) => setTimeout(r, +sessionStorage.seg)); // låtsas att nätet är segt
   const uid = (sessionStorage.uid ??= 'u' + Math.random().toString(36).slice(2));
   const kanal = new BroadcastChannel('hornsten'), lyssnare = new Set();
   const las = (kod) => JSON.parse(localStorage.getItem('rum' + kod));
@@ -9,6 +10,7 @@ export default function () {
   addEventListener('storage', meddela); // lagringen kan komma fram efter meddelandet
   return {
     uid,
+    vakna() {},
     async lagg(kod, vag, text) { return this.skriv(kod, { [vag]: text, senast: Date.now() }); },
     signal() {}, async paminn(kod) { localStorage.setItem('paminnd', (localStorage.getItem('paminnd') || '') + kod + ' '); }, async senast(kod) { return this.skriv(kod, { senast: Date.now() }); }, async sparaPush() {},
     async mina(kod, tid) { const m = las('mina' + uid) || {}; if (tid) m[kod] = tid; else delete m[kod]; localStorage.setItem('rummina' + uid, JSON.stringify(m)); kanal.postMessage(1); setTimeout(meddela); },

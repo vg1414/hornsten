@@ -9,7 +9,7 @@ import { chattOppen } from './chatt.js';
 import { andraRum, lasRummen, sparaLokalt } from './partilista.js';
 import { ritaHjalte } from './bilder.js';
 import { SYNK, anslut } from './nat.js';
-import { farPaminna, nyaDrag } from './partier.js';
+import { farPaminna, nyaDrag, radNyckel, rumsRad } from './partier.js';
 import { valjDrag } from './dator.js';
 import { FARG, duk, ritaBit, ritaSkimmer } from './glas.js';
 import { segerregn, splitter, stilla } from './effekter.js';
@@ -364,7 +364,12 @@ function visaSlut() {
   const hem = el('button', 'knapp bred', 'Till startsidan'); hem.onclick = tillStart;
   ut.append(k, hem); oppnaArk(ut);
 }
-function tillStart() { if (p.kod) stangRum(); clearTimeout(datorTid); p = null; visa('start'); }
+function tillStart() {
+  if (p.kod) { // listan ska visa samma läge som partiet man nyss lämnade
+    if (rum?.spel?.deltagare) andraRum(p.kod, { rad: rumsRad(rum, uid, p.kod), nyckel: radNyckel(rum) });
+    stangRum();
+  }
+  clearTimeout(datorTid); p = null; visa('start'); }
 function fyllMeny() {
   $('menyRubrik').textContent = p.kod ? `Rum ${p.kod}` : 'Meny';
   const l = $('ljud'); l.setAttribute('aria-pressed', ljudPa); l.querySelector('use').setAttribute('href', ljudPa ? '#i-ljud' : '#i-tyst');

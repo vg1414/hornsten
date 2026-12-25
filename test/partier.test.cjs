@@ -50,6 +50,13 @@ const [, , port, ut] = process.argv, bas = `http://localhost:${port}/`;
     await a.tap('.oppna'); await a.waitForTimeout(350); assert.equal(await a.locator('.lapp .lampa').count(), 2); assert.equal(await a.locator('.lapp:has-text("Anna") .lampa').count(), 0); await a.screenshot({ path: `${ut}/lampa-spel.png` });
     await hem(k); await a.bringToFront(); await a.waitForTimeout(350); assert.equal(await a.locator('.lapp .lampa').count(), 0); await hem(a);
   }
+  { // En gammal sparad rad får aldrig påstå att det är min tur: den gäller först när servern har svarat
+    const fuska = () => a.evaluate((x) => { const l = JSON.parse(localStorage.getItem('hs-rumlista')); l[x].rad = { ...l[x].rad, min: true, lage: 'Din tur' }; l[x].nyckel = 'gammal'; localStorage.setItem('hs-rumlista', JSON.stringify(l)); }, r1);
+    await a.tap('.oppna'); if (/^Din tur/.test(await a.locator('#status').textContent())) await lagg(a); await fuska(); await hem(a); assert.equal((await rader(a))[0][1], 'Kims tur', 'läget följer med från partiet');
+    await fuska(); await a.evaluate(() => { sessionStorage.seg = 1500; }); await a.reload(); await a.locator('.parti').waitFor(); assert.deepEqual((await rader(a))[0].slice(1, 4).filter((_, i) => i !== 1), ['Hämtar …', false]);
+    await a.locator('.lage:has-text("Kims tur")').waitFor({ timeout: 5000 }); await a.evaluate(() => { delete sessionStorage.seg; });
+    await k.bringToFront(); await k.tap('.oppna'); await lagg(k); await hem(k); await a.bringToFront(); await a.waitForTimeout(350); assert.equal((await rader(a))[0][1], 'Din tur');
+  }
   // Andra partiet samtidigt, fyra spelare med långa namn
   const r2 = await skapa(e, 'Alexander Joha'); await med(k, 'Kim', r2); await med(a, 'Anna', r2);
   await e.bringToFront(); await e.locator('text=Lägg till dator').first().tap(); await e.waitForTimeout(350); await e.tap('#startaNat'); await e.waitForTimeout(400); await a.waitForTimeout(350); await hem(a);

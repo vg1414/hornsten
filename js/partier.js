@@ -50,6 +50,9 @@ export function folkI(rum) {
 // Testernas spelare heter något på §. De räknas inte på adminsidan och städas bort snabbt.
 export const arTest = (rum) => { const s = Object.values(rum?.spelare || {}); return s.length > 0 && s.every((q) => String(q?.namn).startsWith('§')); };
 
+// Märker vilket läge en rad gäller, så att den räknas om när något har hänt.
+export const radNyckel = (r) => JSON.stringify([3, r.spel, Object.keys(r.drag?.[r.spel?.omgang] || {}).length, r.spel?.deltagare ? 0 : [r.spelare, r.bottar]]);
+
 export function rumsRad(rum, uid, kod) {
   const l = R.lasRum(rum);
   if (l) return sammanfatta(l.deltagare, l.spel, l.deltagare.findIndex((d) => d.uid === uid));

@@ -4,8 +4,8 @@ import { $, el, lampa, minne } from './bas.js';
 import { notis, oppnaArk, stangArk, visa } from './skal.js';
 import { borja, deltagare, p, ritaStyr } from './spelplan.js';
 import { kod, oppnaRum } from './rum.js';
-import { SYNK, anslut } from './nat.js';
-import { lokalRad, rumsRad, sedan } from './partier.js';
+import { SYNK, anslut, vakna } from './nat.js';
+import { lokalRad, radNyckel, rumsRad, sedan } from './partier.js';
 
 // Rummen sparas som { KOD: { tid, rad, nyckel, synkad } }. Raden sparas också, så att listan syns direkt.
 if (minne.las('rum')) { minne.spara('rumlista', { [minne.las('rum')]: { tid: Date.now() } }); minne.bort('rum'); } // från äldre version
@@ -25,7 +25,8 @@ function sparaLokalt() {
 let foljNr = 0, slutaFoljaAlla = null, fornyad = false, visaAlla = false, ritad = '';
 const rumData = {};
 let foljs = false;
-function slutaFolja() { foljNr++; foljs = false; for (const k of Object.keys(rumData)) delete rumData[k].online; slutaFoljaAlla?.(); slutaFoljaAlla = null; }
+const farska = new Set(); // rum som servern har svarat om sedan listan öppnades
+function slutaFolja() { foljNr++; foljs = false; farska.clear(); for (const k of Object.keys(rumData)) delete rumData[k].online; slutaFoljaAlla?.(); slutaFoljaAlla = null; }
 // Medan startsidan syns följs alla rum, så att ställning och tur ändras av sig själva.
 async function foljPartier() {
   if (!Object.keys(lasRummen()).length && !(SYNK && minne.las('namn'))) return;
@@ -48,8 +49,8 @@ async function foljPartier() {
     if (forut !== JSON.stringify(r.online)) ritaPartier();
     if (r.skapad && r.skapad !== lasRummen()[k].skapad) { andraRum(k, { skapad: r.skapad }); ritaPartier(); }
     if (r.senast && r.senast !== lasRummen()[k].senast) { andraRum(k, { senast: r.senast }); ritaPartier(); }
-    const nyckel = JSON.stringify([3, r.spel, Object.keys(r.drag?.[r.spel?.omgang] || {}).length, r.spel?.deltagare ? 0 : [r.spelare, r.bottar]]);
-    if (lasRummen()[k].nyckel === nyckel) return;
+    const nyckel = radNyckel(r), nyss = !farska.has(k); farska.add(k);
+    if (lasRummen()[k].nyckel === nyckel) { if (nyss) ritaPartier(); return; }
     try { andraRum(k, { nyckel, rad: rumsRad(r, n.uid, k), tid: Date.now() }); } catch { return; }
     ritaPartier();
     });
@@ -65,7 +66,14 @@ async function foljPartier() {
   slutaFoljaAlla = () => { foljda.forEach((av) => av()); if (minaAv) minaAv(); };
 }
 setInterval(() => { if (!$('start').hidden) ritaPartier(); if (p?.kod && !$('spel').hidden) ritaStyr(); }, 30000); // håller tiderna aktuella
-addEventListener('online', () => { if (!$('start').hidden) { slutaFolja(); foljPartier(); } });
+const foljOm = () => { if (!$('start').hidden) { slutaFolja(); ritaPartier(); foljPartier(); } };
+addEventListener('online', foljOm);
+let somnade = 0;
+document.addEventListener('visibilitychange', () => { // appen har legat i bakgrunden
+  if (document.visibilityState !== 'visible') { somnade = Date.now(); return; }
+  if (somnade && Date.now() - somnade > 5000) { vakna().catch(() => {}); foljOm(); }
+  somnade = 0;
+});
 
 // Lamporna gäller bara medan rummen följs, aldrig det som är sparat sedan förra gången.
 const online = ({ kod: k, rad }) => (k && foljs && rad.folk ? rad.folk.map((d) => !!(d.uid && rumData[k]?.online?.[d.uid])) : []);
@@ -83,17 +91,17 @@ function ritaPartier() {
   const alla = [
     ...Object.entries(lasRummen()).map(([k, v]) => ({ kod: k, tid: v.senast || v.tid, drag: v.rad?.startat && v.senast, vantat: v.rad && !v.rad.startat && !v.rad.min && !v.rad.slut && v.skapad, olast: !!v.olast, rad: v.rad || { namn: `Rum ${k}`, lage: 'Hämtar …' } })),
     ...lasLokala().map((s) => ({ lokalt: s, tid: s.tid, drag: s.tid, rad: s.rad || { namn: 'Samma mobil: ' + s.deltagare.map((d) => d.namn).join(', '), lage: 'Fortsätt' } })),
-  ].sort((a, b) => grupp(a) - grupp(b) || !!b.rad.min - !!a.rad.min || b.tid - a.tid);
-  const nyckel = JSON.stringify([visaAlla, alla.map((q) => [q.kod || q.lokalt.id, q.rad, q.olast, tidText(q), online(q)])]);
+  ].map((q) => (q.kod && q.rad.startat && !q.rad.slut && !farska.has(q.kod) ? { ...q, vantarSvar: true } : q)).sort((a, b) => grupp(a) - grupp(b) || !!b.rad.min - !!a.rad.min || b.tid - a.tid);
+  const nyckel = JSON.stringify([visaAlla, alla.map((q) => [q.kod || q.lokalt.id, q.rad, q.olast, tidText(q), online(q), q.vantarSvar])]);
   $('partier').hidden = !alla.length; $('start').classList.toggle('harPartier', !!alla.length);
   if (nyckel === ritad) return; // rita inte om i onödan, då kan ett tryck gå förlorat
   ritad = nyckel;
   const visas = visaAlla || alla.length <= 4 ? alla : alla.slice(0, 3);
   const flera = grupp(alla[0] || { rad: {} }) !== grupp(alla.at(-1) || { rad: {} });
   $('partiLista').replaceChildren(...visas.flatMap((q, i) => {
-    const { kod: k, lokalt, rad, olast, drag, vantat } = q;
-    const ruta = el('div', 'parti' + (rad.min ? ' min' : '') + (rad.slut ? ' slut' : '')), oppna = el('button', 'oppna'), under = el('span', 'under');
-    under.append(el('span', 'lage', rad.lage), el('span', 'tid', tidText({ drag, vantat }))); oppna.append(namnrad(q), under);
+    const { kod: k, lokalt, rad, olast, drag, vantat, vantarSvar } = q;
+    const ruta = el('div', 'parti' + (rad.min && !vantarSvar ? ' min' : '') + (rad.slut ? ' slut' : '')), oppna = el('button', 'oppna'), under = el('span', 'under');
+    under.append(el('span', 'lage', !vantarSvar ? rad.lage : navigator.onLine ? 'Hämtar …' : 'Inget nät'), el('span', 'tid', tidText({ drag, vantat }))); oppna.append(namnrad(q), under);
     if (olast) { ruta.classList.add('nytt'); oppna.setAttribute('aria-label', `${rad.namn}, ${rad.lage}, nytt meddelande`); }
     oppna.onclick = () => (k ? oppnaFranLista(k, oppna) : oppnaLokalt(lokalt));
     const bort = el('button', 'ikon'); bort.setAttribute('aria-label', `Ta bort partiet mot ${rad.namn}`); bort.innerHTML = '<svg><use href="#i-kryss"/></svg>';

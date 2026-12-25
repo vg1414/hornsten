@@ -11,7 +11,8 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
-  e.respondWith(fetch(e.request).then((svar) => {
+  // no-cache: fråga alltid servern om filen är ändrad, annars kan gamla och nya filer blandas efter en publicering.
+  e.respondWith(fetch(e.request, e.request.mode === 'navigate' ? undefined : { cache: 'no-cache' }).then((svar) => {
     if (svar.ok) { const k = svar.clone(); e.waitUntil(caches.open(CACHE).then((c) => c.put(e.request, k))); }
     return svar;
   }).catch(() => caches.match(e.request, { ignoreSearch: true })));

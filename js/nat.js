@@ -22,6 +22,8 @@ async function firebase() {
     lagg: (kod, vag, text) => D.update(rum(kod), { [vag]: text, senast: D.serverTimestamp() }),
     las: async (kod) => (await D.get(rum(kod))).val(),
     lyssna: (kod, cb) => D.onValue(rum(kod), (s) => cb(s.val())),
+    // Efter att mobilen sovit kan uppkopplingen vara död utan att det märks. Då börjar vi om direkt.
+    vakna: () => { D.goOffline(db); D.goOnline(db); },
     // Väcker tjänsten som skickar notiser. Spelet fungerar även om den inte svarar.
     signal: (kod) => NOTISER && D.set(D.ref(db, 'signal/' + kod), Date.now()).catch(() => {}),
     // Samma väg som signal, men ett negativt tal betyder påminnelse. Tjänsten håller spärren.
@@ -78,6 +80,8 @@ export async function bytSpelare(A, auth, apiKey, uid, refreshToken) {
     stsTokenManager: { refreshToken, accessToken: '', expirationTime: 0 },
   }));
 }
+
+export const vakna = async () => { if (lager) (await lager).vakna(); }; // bara om vi redan har anslutit
 
 export async function anslut() {
   lager ??= (new URLSearchParams(location.search).has('testnat')
