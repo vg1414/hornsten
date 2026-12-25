@@ -194,11 +194,12 @@ function paminnVem() {
   return d.dator || rum.online?.[d.uid] ? null : d;
 }
 const paminnTid = () => paminnNar(rum.senast, lasRummen()[p.kod]?.paminnd, dragNyckel());
+const omTid = (ms) => { const min = Math.ceil(ms / 60000); return min < 60 ? `${min} min` : `${Math.ceil(min / 60)} tim`; };
 const redanPamind = () => lasRummen()[p.kod]?.paminnd?.nyckel === dragNyckel() && paminnTid() > Date.now();
 $('paminn').onclick = async () => {
   const d = paminnVem(), k = p.kod, nyckel = dragNyckel(); if (!d) return ritaStyr();
-  const min = Math.ceil((paminnTid() - Date.now()) / 60000), om = min < 60 ? `${min} min` : `${Math.ceil(min / 60)} tim`;
-  if (min > 0) return notis(redanPamind() ? `${d.namn} är påmind. Du kan påminna igen om ${om}` : `Du kan påminna ${d.namn} om ${om}`);
+  const kvar = paminnTid() - Date.now(), om = omTid(kvar);
+  if (kvar > 0) return notis(redanPamind() ? `${d.namn} är påmind. Du kan påminna igen om ${om}` : `Du kan påminna ${d.namn} om ${om}`);
   $('paminn').disabled = true;
   try { await (await anslut()).paminn(k); andraRum(k, { paminnd: { nyckel, tid: Date.now() } }); notis(`Påminnelse skickad till ${d.namn}`); }
   catch { notis('Ingen kontakt med servern. Försök igen.'); }
@@ -215,8 +216,13 @@ function ritaStyr() {
   } else text = arDelad(p.spel.tur) ? `${deltagare().namn} lägger den delade färgen` : `${deltagare().namn} spelar ${FARG[p.spel.tur].namn.toLowerCase()}`;
   $('spel').classList.toggle('delar', arDelad(f) && !p.spel.klar);
   $('status').textContent = text; $('status').classList.toggle('min', min || !!aktiv);
-  $('paminn').hidden = !paminnVem();
-  if (!$('paminn').hidden) { $('paminn').classList.toggle('vantar', paminnTid() > Date.now()); $('paminnText').textContent = redanPamind() ? 'Påmind' : 'Påminn'; }
+  const vantas = !vald && !dra && paminnVem(), kvar = vantas && paminnTid() - Date.now();
+  $('paminn').hidden = !vantas; $('lagg').hidden = !!vantas;
+  if (vantas) {
+    $('paminn').classList.toggle('vantar', kvar > 0); $('paminn').style.setProperty('--c', `var(--f${p.spel.tur})`);
+    $('paminnText').textContent = redanPamind() ? 'Påmind' : 'Påminn';
+    $('paminnNar').textContent = kvar > 0 ? `${redanPamind() ? 'igen ' : ''}om ${omTid(kvar)}` : vantas.namn;
+  }
   for (const id of ['avbryt', 'rotera', 'vand']) $(id).disabled = !vald;
   const redo = !!vald && !fel && min;
   $('lagg').disabled = !redo && !p.spel.klar; $('lagg').classList.toggle('redo', redo || p.spel.klar);

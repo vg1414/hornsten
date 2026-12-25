@@ -3,10 +3,11 @@ import * as R from './regler.js';
 
 const genitiv = (namn) => (/[sxz]$/i.test(namn) ? namn : namn + (/\d$/.test(namn) ? ':s' : 's'));
 
-// Påminnelse till den som står på tur: tidigast en timme efter senaste draget, sedan var tolfte timme.
+// Påminnelse till den som står på tur: tidigast fem minuter efter senaste draget, sedan var femte minut.
 // forra = { nyckel, tid } för den senaste påminnelsen, nyckel = vilket drag den gällde. Används även av tjänsten.
+export const PAMINN_PAUS = 5 * 60000;
 export function paminnNar(senast, forra, nyckel) { // tidigaste tidpunkten
-  return Math.max((senast || 0) + 3600000, forra?.nyckel === nyckel ? forra.tid + 12 * 3600000 : 0);
+  return Math.max((senast || 0) + PAMINN_PAUS, forra?.nyckel === nyckel ? forra.tid + PAMINN_PAUS : 0);
 }
 export const farPaminna = (senast, forra, nyckel, nu = Date.now()) => nu >= paminnNar(senast, forra, nyckel);
 

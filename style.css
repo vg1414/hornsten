@@ -181,13 +181,15 @@ details > .info { padding-bottom: 16px; }
 #brade canvas { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; touch-action: none; }
 .styr { width: 100%; max-width: 620px; margin: 0 auto; }
 #status { text-align: center; font-size: 14px; min-height: 21px; color: var(--svag); padding: 0 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.statusrad { display: flex; justify-content: center; align-items: center; min-width: 0; }
-#status { min-width: 0; }
-#paminn { position: relative; flex: none; display: flex; align-items: center; gap: 5px; height: 29px; margin: -4px 12px -4px -2px; padding: 0 11px 0 8px; border-radius: 15px; background: var(--yta2); font-size: 13px; font-weight: 570; box-shadow: inset 0 1px 0 rgba(255,255,255,.09); }
-#paminn::after { content: ""; position: absolute; inset: -8px -6px; } /* större tryckyta */
-#paminn svg { width: 16px; height: 16px; }
-#paminn:disabled { opacity: .5; }
-#paminn.vantar { color: var(--svag); background: none; box-shadow: inset 0 0 0 1px var(--linje); }
+/* Tar Lägg-knappens plats medan man väntar på någon */
+#paminn { display: flex; align-items: center; justify-content: center; gap: 10px; min-width: 0; padding: 0 10px; text-align: left; line-height: 1.2; background: color-mix(in srgb, var(--c) 17%, var(--yta)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 48%, transparent); }
+#paminn svg { width: 21px; height: 21px; flex: none; color: var(--c); }
+#paminn span { min-width: 0; }
+#paminn b, #paminn small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#paminn b { font-size: 15px; font-weight: 600; }
+#paminn small { font-size: 12px; font-weight: 400; color: var(--svag); }
+#paminn.vantar { background: none; box-shadow: inset 0 0 0 1px var(--linje); }
+#paminn.vantar b, #paminn.vantar svg { color: var(--svag); }
 #status.min { color: var(--text); font-weight: 560; }
 .verktyg { display: flex; gap: 8px; padding: 5px 10px 7px; }
 .verktyg .ikon { width: 52px; height: 48px; background: var(--yta2); box-shadow: inset 0 1px 0 rgba(255,255,255,.09); }

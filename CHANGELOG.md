@@ -48,3 +48,5 @@
 - Partilistan kan inte längre visa en gammal "Din tur": läget tas från partiet man lämnar och bekräftas av servern. Snabbare återanslutning när appen vaknar.
 - Tillbakapil uppe till vänster i partiet, så att man inte behöver gå via menyn till startsidan.
 - Påminn-knappen syns hela tiden när man väntar på någon som är borta, och berättar när det går att påminna.
+- Påminn-knappen har flyttat till Lägg-knappens plats medan man väntar, och visar direkt när den går att använda.
+- Det går att påminna var femte minut (tidigare en timme och sedan var tolfte).

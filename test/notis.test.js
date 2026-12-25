@@ -27,11 +27,11 @@ assert.deepEqual([skaBort({ vard: 'a' }, D - 1), skaBort({ vard: 'a' }, D)], [fa
   assert.deepEqual(chattnotiser(r, m, {}), ['b']); assert.deepEqual(chattnotiser(r, { uid: 'a', tid: 20 }, { b: 10 }), []);
   assert.deepEqual(chattnotiser({ ...r, last: { b: 15 } }, { uid: 'a', tid: 20 }, { b: 10 }), ['b']); assert.deepEqual(chattnotiser({ ...r, last: { b: 25 } }, { uid: 'a', tid: 20 }, {}), []);
 }
-{ // påminnelse: tidigast efter en timme, sedan var tolfte, ny chans efter nästa drag
-  const T = 3600000, r = { ...rum, senast: 100 * T }, l = lasRum(r), f = (nu, forra, x = r) => paminnelse(l, x, forra, 'ABCDE', nu * T);
-  assert.equal(f(100.9), null); assert.equal(f(101).uid, 'b'); assert.equal(f(101).innehall.text, 'A väntar på ditt drag');
-  const forra = { nyckel: f(101).nyckel, tid: 101 * T };
-  assert.equal(f(112.9, forra), null); assert.ok(f(113, forra)); assert.ok(f(102, { nyckel: '2/0', tid: 101 * T })); assert.equal(f(101, null, { ...r, online: { b: true } }), null);
+{ // påminnelse: tidigast efter fem minuter, sedan var femte, ny räkning efter nästa drag
+  const M = 60000, r = { ...rum, senast: 100 * M }, l = lasRum(r), f = (nu, forra, x = r) => paminnelse(l, x, forra, 'ABCDE', nu * M);
+  assert.equal(f(104.9), null); assert.equal(f(105).uid, 'b'); assert.equal(f(105).innehall.text, 'A väntar på ditt drag');
+  const forra = { nyckel: f(105).nyckel, tid: 105 * M };
+  assert.equal(f(109.9, forra), null); assert.ok(f(110, forra)); assert.ok(f(106, { nyckel: '2/0', tid: 105 * M })); assert.equal(f(105, null, { ...r, online: { b: true } }), null);
   assert.equal(paminnelse(lasRum(slut), slut, null, 'ABCDE'), null); assert.equal(paminnelse(null, {}, null, 'ABCDE'), null);
 }
 { // utmaning: notis först när alla platser är fyllda, och obesvarade ligger kvar en vecka
