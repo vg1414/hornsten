@@ -55,6 +55,7 @@ export function bygg(rum, nu = Date.now()) {
   const delar = { pagar: [], vantar: [], slut: [], trasiga: [] }, online = new Set(), spelare = new Set();
   for (const [kod, r] of Object.entries(rum || {})) {
     if (arTest(r)) continue;
+    if (r && typeof r === 'object' && !r.spel && !lista(r.spelare).length) continue; // alla har gått ur, städas bort av tjänsten
     try {
       if (!r || typeof r !== 'object') throw new Error('inte ett rum');
       for (const [u, v] of Object.entries(r.online && typeof r.online === 'object' ? r.online : {})) if (v === true) online.add(u);

@@ -39,3 +39,4 @@
 - Påminn-knappen kan inte längre blinka till precis efter ett drag: draget och tiden sparas i samma steg.
 - Adminsidan hoppar över testpartier.
 - Att gå till startsidan medan en bit landar ger inte längre ett fel i bakgrunden.
+- Adminsidan visar inte längre tomma rum som "Kunde inte läsas".
