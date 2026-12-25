@@ -30,8 +30,9 @@ function minFarg() { // färgen vars bitar visas i hyllan: min nästa färg som 
 
 function borja(deltagare, drag = [], extra = {}) {
   clearTimeout(datorTid); datorNyckel = '';
-  p = { deltagare, spel: R.nyttSpel(deltagare.length), drag: [], farger: [], vem: [], ...extra };
-  vald = dra = null; visatSlut = false;
+  p = { deltagare, spel: R.nyttSpel(deltagare.length, !!extra.snabbt), drag: [], farger: [], vem: [], ...extra };
+  vald = dra = null; visatSlut = false; lovligaNyckel = ''; // annars kan hyllan visa förra partiets bitar
+  $('spel').classList.toggle('snabbt', !!p.snabbt);
   for (const t of drag) { p.vem.push(R.agare(p.spel, p.spel.tur)); p.farger.push(R.utfor(p.spel, R.textTillDrag(t))); p.drag.push(t); }
   $('chattKnapp').hidden = !(p.kod && SYNK); $('regelKnapp').hidden = !$('chattKnapp').hidden;
   visa('spel');
@@ -74,18 +75,18 @@ function skotDator() {
 // ---------- Rita ----------
 let sida = 0, ruta = 0, bctx, lctx, anim = null;
 function matt() {
-  sida = $('brade').clientWidth; ruta = (sida - 8) / 20;
+  sida = $('brade').clientWidth; ruta = (sida - 8) / p.spel.storlek;
   bctx = duk($('botten'), sida, sida); lctx = duk($('lager'), sida, sida);
   bctx.translate(4, 4); lctx.translate(4, 4);
 }
 function ritaBotten(utan) {
   bctx.clearRect(-4, -4, sida, sida);
-  for (let y = 0; y < 20; y++) for (let x = 0; x < 20; x++) {
+  for (let y = 0; y < p.spel.storlek; y++) for (let x = 0; x < p.spel.storlek; x++) {
     const g = bctx.createLinearGradient(0, y * ruta, 0, (y + 1) * ruta);
     g.addColorStop(0, '#191a1e'); g.addColorStop(1, '#25262b');
     bctx.fillStyle = g; bctx.beginPath(); bctx.roundRect(x * ruta + ruta * 0.05, y * ruta + ruta * 0.05, ruta * 0.9, ruta * 0.9, ruta * 0.18); bctx.fill();
   }
-  R.STARTHORN.forEach(([x, y], f) => { // färgens hörn
+  p.spel.starthorn.forEach(([x, y], f) => { // färgens hörn
     bctx.strokeStyle = `rgb(${FARG[f].bas})`; bctx.lineWidth = 1.4;
     bctx.beginPath(); bctx.roundRect((x + 0.16) * ruta, (y + 0.16) * ruta, ruta * 0.68, ruta * 0.68, ruta * 0.16); bctx.stroke();
   });
@@ -190,9 +191,9 @@ function ritaHylla() {
   if (nyckel !== lovligaNyckel || !$('hylla').children.length) {
     lovligaNyckel = nyckel;
     lovliga = new Set([...p.spel.kvar[f]].filter((b) => R.allaDrag(p.spel, f, { bitar: [b], forsta: true }).length));
-    // Alla 21 bitar syns samtidigt och behåller sin plats. En lagd bit lämnar en lucka.
-    const bred = innerWidth >= 900, r = Math.min(17, ($('hylla').clientWidth - 16) / (bred ? 5 : 7) / 5.5);
-    $('hylla').replaceChildren(...STORST_FORST.map((bit) => {
+    // Alla bitar syns samtidigt och behåller sin plats. En lagd bit lämnar en lucka. Snabbt spel har plats för större.
+    const bred = innerWidth >= 900, w = $('hylla').clientWidth - 16, r = p.snabbt ? Math.min(bred ? 19 : 16, w / (bred ? 4 : 6) / 4.7) : Math.min(17, w / (bred ? 5 : 7) / 5.5);
+    $('hylla').replaceChildren(...STORST_FORST.filter((bit) => p.spel.bitar.includes(bit)).map((bit) => {
       if (!p.spel.kvar[f].has(bit)) return el('i');
       const k = el('button'), [c, lage] = bitBild(bit, f, r);
       k.dataset.bit = bit; k.dataset.lage = lage; k.setAttribute('aria-label', `Bit med ${R.BITAR[bit].antal} rutor`);
@@ -282,7 +283,7 @@ const ritaVal = () => { ritaLager(); ritaStyr(); ritaHylla(); };
 const mitt = (form) => [(Math.max(...form.map((c) => c[0])) + 1) / 2, (Math.max(...form.map((c) => c[1])) + 1) / 2];
 function klampa(v) {
   const [mx, my] = mitt(R.BITAR[v.bit].lagen[v.lage]);
-  v.x = Math.max(0, Math.min(20 - mx * 2, v.x)); v.y = Math.max(0, Math.min(20 - my * 2, v.y));
+  v.x = Math.max(0, Math.min(p.spel.storlek - mx * 2, v.x)); v.y = Math.max(0, Math.min(p.spel.storlek - my * 2, v.y));
   return v;
 }
 function byt(nyttLage) { // rotera/vänd runt bitens mitt
@@ -299,7 +300,7 @@ const vand = () => vald && byt((vald.lage ^ 4) & 4 | ((4 - (vald.lage & 3)) & 3)
 function tryckBit(bit, lage) { // tryck i hyllan: ställ biten på en plats där den får ligga
   const farg = minFarg(), alla = R.allaDrag(p.spel, farg, { bitar: [bit] });
   if (!alla.length) return notis('Biten får inte plats just nu');
-  const langt = (d) => Math.hypot(d.x - 9, d.y - 9) + (d.lage === lage ? 0 : 40);
+  const langt = (d) => Math.hypot(d.x - p.spel.storlek / 2 + 1, d.y - p.spel.storlek / 2 + 1) + (d.lage === lage ? 0 : 40);
   vald = { ...alla.reduce((a, b) => (langt(b) < langt(a) ? b : a)), farg };
   klang([740], 0.025); ritaVal();
 }
@@ -388,8 +389,8 @@ function visaSlut() {
   const nasta = [...p.deltagare.slice(1), p.deltagare[0]];
   if (p.kod && rum.vard !== uid) { k.disabled = true; k.textContent = 'Väntar på att värden startar igen'; }
   k.onclick = async () => {
-    if (!p.kod) return borja(nasta, [], { omgang: p.omgang + 1, id: Date.now() });
-    (await anslut()).skriv(p.kod, { spel: { omgang: p.omgang + 1, deltagare: nasta } }).then(vack).catch(() => notis('Kunde inte starta. Försök igen.'));
+    if (!p.kod) return borja(nasta, [], { omgang: p.omgang + 1, id: Date.now(), snabbt: p.snabbt });
+    (await anslut()).skriv(p.kod, { spel: { omgang: p.omgang + 1, deltagare: nasta, ...(p.snabbt ? { snabbt: true } : {}) } }).then(vack).catch(() => notis('Kunde inte starta. Försök igen.'));
   };
   const hem = el('button', 'knapp bred', 'Till startsidan'); hem.onclick = tillStart;
   ut.append(k, hem); oppnaArk(ut);

@@ -24,7 +24,19 @@ const datorNamn = (lista) => { const n = {}; return lista.map((d) => (d.dator ? 
 $('tillLokal').onclick = () => visa('lokal');
 $('startaLokal').onclick = () => {
   minne.spara('platser', platser);
-  borja(datorNamn(platser.map((q, i) => (q.typ === 'tom' ? null : q.typ === 'person' ? { namn: q.namn.trim() || `Spelare ${i + 1}` } : { dator: q.typ })).filter(Boolean)), [], { omgang: 1, id: Date.now() });
+  borja(datorNamn(platser.map((q, i) => (q.typ === 'tom' ? null : q.typ === 'person' ? { namn: q.namn.trim() || `Spelare ${i + 1}` } : { dator: q.typ })).filter(Boolean)), [], { omgang: 1, id: Date.now(), snabbt });
 };
 
-export { antalText, datorNamn, platser, ritaPlatser };
+// Vanligt eller snabbt. Valet är gemensamt för samma mobil och var sin mobil, och sparas till nästa gång.
+let snabbt = !!minne.las('snabbt');
+function ritaSpeltyp() {
+  document.querySelectorAll('.speltyp').forEach((ruta) => {
+    const text = el('span', '', 'Spel'), val = el('div', 'segment');
+    text.append(el('small', '', snabbt ? '11 bitar, halva tiden' : '21 bitar, stort bräde')); val.setAttribute('role', 'group'); val.setAttribute('aria-label', 'Spel');
+    val.append(...['Vanligt', 'Snabbt'].map((namn, i) => { const k = el('button', '', namn); k.setAttribute('aria-pressed', snabbt === !!i); k.onclick = () => { snabbt = !!i; minne.spara('snabbt', snabbt); ritaSpeltyp(); }; return k; }));
+    ruta.replaceChildren(text, val);
+  });
+}
+ritaSpeltyp();
+
+export { snabbt, antalText, datorNamn, platser, ritaPlatser };

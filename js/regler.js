@@ -6,6 +6,10 @@ export const FARGER = 4;
 // Hörnen i turordning, medsols från övre vänstra.
 export const STARTHORN = [[0, 0], [19, 0], [19, 19], [0, 19]];
 
+// Snabbt spel: mindre bräde och de bitar som ger mest spel. Provat fram med tusentals partier mellan datorspelare:
+// ungefär hälften så många drag, lika trångt, och den som börjar har inte större fördel än i det vanliga.
+const SNABBA_BITAR = [0, 1, 3, 5, 6, 8, 11, 13, 17, 18, 19], SNABB_STORLEK = 14;
+
 // Alla former av 1–5 rutor som hänger ihop kant mot kant: 1+1+2+5+12 = 21 st, 89 rutor.
 const FORMER = [
   '#', '##', '###', '##/#.', '####', '###/#..', '###/.#.', '##/##', '.##/##.',
@@ -42,15 +46,17 @@ export const cellerFor = ({ bit, lage, x, y }) => BITAR[bit].lagen[lage].map(([c
 
 const SIDOR = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 const DIAGONALER = [[1, 1], [1, -1], [-1, 1], [-1, -1]];
-const inne = (x, y) => x >= 0 && y >= 0 && x < STORLEK && y < STORLEK;
-const ar = (spel, x, y, farg) => inne(x, y) && spel.brade[y * STORLEK + x] === farg;
+const inne = (spel, x, y) => x >= 0 && y >= 0 && x < spel.storlek && y < spel.storlek;
+const ar = (spel, x, y, farg) => inne(spel, x, y) && spel.brade[y * spel.storlek + x] === farg;
 
-export function nyttSpel(antalDeltagare) {
+export function nyttSpel(antalDeltagare, snabbt = false) {
   if (![2, 3, 4].includes(antalDeltagare)) throw new Error('2–4 deltagare');
+  const storlek = snabbt ? SNABB_STORLEK : STORLEK, bitar = snabbt ? SNABBA_BITAR : [...BITAR.keys()];
   return {
-    antalDeltagare,
-    brade: new Int8Array(STORLEK * STORLEK).fill(-1),
-    kvar: Array.from({ length: FARGER }, () => new Set(BITAR.keys())),
+    antalDeltagare, storlek, bitar,
+    starthorn: STARTHORN.map((h) => h.map((v) => (v ? storlek - 1 : 0))),
+    brade: new Int8Array(storlek * storlek).fill(-1),
+    kvar: Array.from({ length: FARGER }, () => new Set(bitar)),
     sistaBit: [null, null, null, null],
     fast: [false, false, false, false], // färgen kan inte lägga mer
     tur: 0,
@@ -72,10 +78,10 @@ export function agare(spel, farg) {
 
 // null = tillåtet, annars orsaken till att det inte går.
 export function hinder(spel, farg, celler) {
-  if (celler.some(([x, y]) => !inne(x, y))) return 'utanfor';
-  if (celler.some(([x, y]) => spel.brade[y * STORLEK + x] !== -1)) return 'upptaget';
-  if (spel.kvar[farg].size === BITAR.length) {
-    const [hx, hy] = STARTHORN[farg];
+  if (celler.some(([x, y]) => !inne(spel, x, y))) return 'utanfor';
+  if (celler.some(([x, y]) => spel.brade[y * spel.storlek + x] !== -1)) return 'upptaget';
+  if (spel.kvar[farg].size === spel.bitar.length) {
+    const [hx, hy] = spel.starthorn[farg];
     return celler.some(([x, y]) => x === hx && y === hy) ? null : 'start';
   }
   if (celler.some(([x, y]) => SIDOR.some(([dx, dy]) => ar(spel, x + dx, y + dy, farg)))) return 'kant';
@@ -84,10 +90,10 @@ export function hinder(spel, farg, celler) {
 
 // Tomma rutor som snuddar egen färg hörn mot hörn men inte kant mot kant.
 export function horn(spel, farg) {
-  if (spel.kvar[farg].size === BITAR.length) return [STARTHORN[farg]];
+  if (spel.kvar[farg].size === spel.bitar.length) return [spel.starthorn[farg]];
   const ut = [];
-  for (let y = 0; y < STORLEK; y++) for (let x = 0; x < STORLEK; x++) {
-    if (spel.brade[y * STORLEK + x] === -1 && !hinder(spel, farg, [[x, y]])) ut.push([x, y]);
+  for (let y = 0; y < spel.storlek; y++) for (let x = 0; x < spel.storlek; x++) {
+    if (spel.brade[y * spel.storlek + x] === -1 && !hinder(spel, farg, [[x, y]])) ut.push([x, y]);
   }
   return ut;
 }
@@ -116,7 +122,7 @@ export const kanLagga = (spel, farg) => allaDrag(spel, farg, { forsta: true }).l
 
 // Lägger biten utan att räkna ut vems tur det blir (används av datorspelaren).
 export function placera(spel, farg, drag) {
-  for (const [x, y] of cellerFor(drag)) spel.brade[y * STORLEK + x] = farg;
+  for (const [x, y] of cellerFor(drag)) spel.brade[y * spel.storlek + x] = farg;
   spel.kvar[farg].delete(drag.bit);
   spel.sistaBit[farg] = drag.bit;
 }
@@ -163,7 +169,7 @@ export const textTillDrag = (t) => { const [bit, lage, x, y] = t.split(',').map(
 // Läser ett rum från databasen: brädet, deltagarna och vems tur det är.
 export function lasRum(rum) {
   if (!rum?.spel?.deltagare) return null;
-  const deltagare = Object.values(rum.spel.deltagare), omgang = rum.spel.omgang, spel = nyttSpel(deltagare.length);
+  const deltagare = Object.values(rum.spel.deltagare), omgang = rum.spel.omgang, spel = nyttSpel(deltagare.length, !!rum.spel.snabbt);
   const drag = rum.drag?.[omgang] || {};
   let nr = 0, senast = null;
   for (; drag[nr]; nr++) { senast = deltagare[agare(spel, spel.tur)]; utfor(spel, textTillDrag(drag[nr])); }

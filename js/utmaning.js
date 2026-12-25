@@ -21,8 +21,8 @@ function ritaUtmaning(utm) {
     const r = el('div', 'plats' + (folk[i] ? '' : ' tom')); r.append(el('span', 'n', folk[i] ? folk[i][1].namn + (folk[i][0] === uid ? ' (du)' : '') : 'Väntar på svar')); return r;
   }));
   $('delaKod').hidden = true; $('skickaUtm').hidden = !vard || !kvar || !!utm.avbruten; $('startaNat').classList.remove('ljus');
-  $('lobbyInfo').textContent = utm.avbruten ? 'Utmaningen är tillbakadragen.' : !kvar ? (vard ? 'Alla är med, partiet startar …' : `Alla är med. ${rum.spelare[rum.vard]?.namn || 'Utmanaren'} börjar.`)
-    : vard ? 'Partiet startar när alla har svarat. Du kan stänga sidan så länge.' : `Du är med! Väntar på ${kvar} till. Du kan stänga sidan så länge.`;
+  $('lobbyInfo').textContent = (rum.spel.snabbt && !utm.avbruten ? 'Snabbt spel. ' : '') + (utm.avbruten ? 'Utmaningen är tillbakadragen.' : !kvar ? (vard ? 'Alla är med, partiet startar …' : `Alla är med. ${rum.spelare[rum.vard]?.namn || 'Utmanaren'} börjar.`)
+    : vard ? 'Partiet startar när alla har svarat. Du kan stänga sidan så länge.' : `Du är med! Väntar på ${kvar} till. Du kan stänga sidan så länge.`);
   $('startaNat').hidden = !vard || !kvar || !!utm.avbruten; $('startaNat').disabled = false; $('startaNat').textContent = 'Starta ändå';
   $('startaNat').onclick = startaAnda;
   if (vard && !kvar && !utm.avbruten && startar !== kod) { startar = kod; startaNat(folk, [], { utmaning: utm }).then((gick) => { if (!gick) startar = null; }); }
@@ -53,7 +53,7 @@ async function visaUtmanad(k) {
     if (r.spel?.deltagare || folkI(r).length >= (u?.antal || 4)) return stopp('Alla platser är tagna');
     $('utmanadRubrik').textContent = `${r.spelare?.[r.vard]?.namn || 'Någon'} utmanar dig`;
     const andra = folkI(r).filter(([id]) => id !== r.vard).map(([, s]) => s.namn);
-    $('utmanadVilka').textContent = u?.antal > 2 ? `Ni blir ${u.antal} spelare.${andra.length ? ' Redan med: ' + andra.join(', ') + '.' : ''}` : 'Ett brädspel där man bygger hörn mot hörn. Inget att installera.';
+    $('utmanadVilka').textContent = (r.spel?.snabbt ? 'Snabbt spel. ' : '') + (u?.antal > 2 ? `Ni blir ${u.antal} spelare.${andra.length ? ' Redan med: ' + andra.join(', ') + '.' : ''}` : 'Ett brädspel där man bygger hörn mot hörn. Inget att installera.');
     $('anta').disabled = false;
   } catch { $('utmanadInfo').textContent = 'Ingen kontakt med servern. Ladda om sidan och försök igen.'; }
   $('anta').onclick = async () => {

@@ -7,7 +7,7 @@ const http = require('http'), fs = require('fs'), path = require('path'), os = r
 const rot = path.join(__dirname, '..'), typ = process.argv[2] || 'snabb', ut = fs.mkdtempSync(path.join(os.tmpdir(), 'hornsten-'));
 // Regeltestet spelar hundratals partier och behövs bara när reglerna eller datorspelaren ändrats.
 const regler = typ === 'allt' || /js\/(regler|dator)\.js/.test(require('child_process').execSync('git status --porcelain', { cwd: rot }) + '');
-const SNABB = [...(regler ? ['regler.test.js'] : []), 'notis.test.js', 'webb.test.cjs 360', 'webb.test.cjs dator', 'partier.test.cjs', 'utmaning.test.cjs', 'delad.test.cjs', 'skimmer.test.cjs'];
+const SNABB = [...(regler ? ['regler.test.js'] : []), 'notis.test.js', 'webb.test.cjs 360', 'webb.test.cjs dator', 'partier.test.cjs', 'utmaning.test.cjs', 'delad.test.cjs', 'skimmer.test.cjs', 'snabbt.test.cjs'];
 const ALLT = {  snabb: SNABB, allt: [...SNABB, 'webb.test.cjs 390', 'webb.test.cjs 375', 'webb.test.cjs nat', 'offline.test.cjs', 'admin.test.cjs', 'film.test.cjs'],
   firebase: ['nyaregler.test.cjs', 'byte.test.cjs', 'chatt.test.cjs', 'utmaning-firebase.test.cjs', 'hopp.test.cjs', 'notiskedja.test.cjs', 'firebase.test.cjs'] };
 const LISTA = ALLT[typ] || [...ALLT.allt, 'regler.test.js', ...ALLT.firebase].filter((t, i, l) => t.includes(typ) && l.indexOf(t) === i);

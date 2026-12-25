@@ -34,7 +34,7 @@ export function tolka(kod, rum, nu = Date.now()) {
   const l = R.lasRum(rum);
   if (l) {
     const namn = l.deltagare.map((d) => ({ text: String(d.namn) + (d.dator ? ' (dator)' : ''), framme: framme(d.uid) }));
-    const rad = { kod, namn, drag: l.nr, senast, skapad, uids: l.deltagare.filter((d) => d.uid && !d.dator).map((d) => d.uid) };
+    const rad = { kod, namn, snabbt: !!rum.spel.snabbt, drag: l.nr, senast, skapad, uids: l.deltagare.filter((d) => d.uid && !d.dator).map((d) => d.uid) };
     if (l.spel.klar) {
       const v = R.resultat(l.spel).filter((r) => r.plats === 1).map((r) => l.deltagare[r.deltagare].namn);
       return { ...rad, del: 'slut', lage: v.length > 1 ? 'Delad seger: ' + v.join(', ') : `${v[0]} vann` };
@@ -42,13 +42,13 @@ export function tolka(kod, rum, nu = Date.now()) {
     return { ...rad, del: 'pagar', lage: `${genitiv(String(l.tur.namn))} tur` };
   }
   const utm = rum.spel?.utmaning;
-  if (rum.spel && !utm) throw new Error('trasigt spel');
+  if (rum.spel && !utm && !rum.spel.snabbt) throw new Error('trasigt spel');
   const sp = Object.entries(rum.spelare && typeof rum.spelare === 'object' ? rum.spelare : {});
   const namn = sp.map(([uid, s]) => ({ text: String(s?.namn ?? '?'), framme: framme(uid) }));
   const bottar = Array.isArray(rum.bottar) ? rum.bottar.length : lista(rum.bottar).length;
   if (bottar) namn.push({ text: bottar === 1 ? '1 dator' : `${bottar} datorer`, framme: false });
   if (!namn.length) throw new Error('tomt rum');
-  return { kod, del: 'vantar', namn, lage: utm ? (utm.avbruten ? 'Tillbakadragen utmaning' : `Utmaning, ${sp.length} av ${utm.antal} är med`) : sp.length + bottar < 2 ? 'Väntar på spelare' : 'Väntar på start', drag: null, senast: null, skapad, uids: sp.map(([u]) => u) };
+  return { kod, del: 'vantar', namn, snabbt: !!rum.spel?.snabbt, lage: utm ? (utm.avbruten ? 'Tillbakadragen utmaning' : `Utmaning, ${sp.length} av ${utm.antal} är med`) : sp.length + bottar < 2 ? 'Väntar på spelare' : 'Väntar på start', drag: null, senast: null, skapad, uids: sp.map(([u]) => u) };
 }
 
 export function bygg(rum, nu = Date.now()) {
@@ -82,7 +82,7 @@ function radEl(r, nu) {
   under.append(el('span', 'lage', r.lage));
   if (r.senast != null) under.append(el('span', 'tid', sedan(r.senast, nu)));
   else if (r.del === 'vantar' && r.skapad != null) under.append(el('span', 'tid', 'skapad ' + sedan(r.skapad, nu)));
-  const liten = el('div', 'liten', [r.drag != null ? `${r.drag} drag` : '', r.kod].filter(Boolean).join(' · '));
+  const liten = el('div', 'liten', [r.snabbt && 'Snabbt', r.drag != null ? `${r.drag} drag` : '', r.kod].filter(Boolean).join(' · '));
   i.append(n, under, liten); rad.append(i);
   return rad;
 }

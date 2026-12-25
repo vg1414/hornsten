@@ -3,7 +3,7 @@ import * as Notis from './notis.js';
 import { $, NIVA, el, minne } from './bas.js';
 import { notis, oppnaArk, visa } from './skal.js';
 import { borja, deltagare, p, ritaAllt, utforDrag } from './spelplan.js';
-import { antalText, datorNamn } from './lokal.js';
+import { antalText, datorNamn, snabbt } from './lokal.js';
 import { ritaUtmaning } from './utmaning.js';
 import { nollstallChatt, nyChatt, ritaPrick } from './chatt.js';
 import { andraRum, glomRum } from './partilista.js';
@@ -23,13 +23,13 @@ async function tillRum(hamtaKod) {
   catch (e) { if (/inget rum/.test(e.message)) glomRum($('kod').value.trim().toUpperCase()); $('natInfo').textContent = /PERMISSION|network|fetch/i.test(e.message) ? 'Ingen kontakt med servern. Försök igen.' : e.message; }
   $('utmana').disabled = $('skapaRum').disabled = $('gaMed').disabled = false;
 }
-$('skapaRum').onclick = () => tillRum((namn) => skapaRum(namn));
+$('skapaRum').onclick = () => tillRum((namn) => skapaRum(namn, 0, snabbt));
 let utmanAntal = 2;
 document.querySelectorAll('#utmanAntal button').forEach((b) => { b.onclick = () => {
   utmanAntal = +b.textContent; document.querySelectorAll('#utmanAntal button').forEach((q) => q.setAttribute('aria-pressed', q === b));
 }; });
 $('utmana').onclick = async () => {
-  await tillRum((namn) => skapaRum(namn, utmanAntal));
+  await tillRum((namn) => skapaRum(namn, utmanAntal, snabbt));
   if (kod && !$('lobby').hidden) bjudIn(true); // en del webbläsare kräver ett nytt tryck, då finns rutan med koden
 };
 $('gaMed').onclick = () => tillRum(async (namn) => {
@@ -57,7 +57,7 @@ function nyttLage(r) { // körs varje gång något i rummet ändras
   const lista = Object.values(r.spel.deltagare), drag = [];
   for (let i = 0; r.drag?.[r.spel.omgang]?.[i]; i++) drag.push(r.drag[r.spel.omgang][i]);
   if (!p || p.kod !== kod || p.omgang !== r.spel.omgang) {
-    try { borja(lista, drag, { kod, omgang: r.spel.omgang }); if (SYNK && oppnaChattI === kod) oppnaArk('chatt'); oppnaChattI = null; } catch { notis('Partiet kunde inte läsas in'); }
+    try { borja(lista, drag, { kod, omgang: r.spel.omgang, snabbt: !!r.spel.snabbt }); if (SYNK && oppnaChattI === kod) oppnaArk('chatt'); oppnaChattI = null; } catch { notis('Partiet kunde inte läsas in'); }
     return;
   }
   p.deltagare = lista;
@@ -86,13 +86,13 @@ function ritaLobby() {
     rader.push(r);
   }
   $('lobbyLista').replaceChildren(...rader);
-  $('lobbyInfo').textContent = vard ? antalText(Math.min(4, n)) : 'Väntar på att den som skapade rummet startar.';
+  $('lobbyInfo').textContent = (rum.spel?.snabbt ? 'Snabbt spel. ' : '') + (vard ? antalText(Math.min(4, n)) : 'Väntar på att den som skapade rummet startar.');
   $('startaNat').hidden = !vard; $('startaNat').disabled = n < 2 || n > 4;
   $('startaNat').onclick = () => startaNat(folk, bottar);
 }
 async function startaNat(folk, bottar, extra = {}) {
   const deltagare = datorNamn([...folk.map(([id, s]) => ({ namn: s.namn, uid: id })), ...bottar.map((dator) => ({ dator }))]);
-  try { await (await anslut()).skriv(kod, { spel: { omgang: 1, deltagare, ...extra } }); vack(); return true; } catch { notis('Kunde inte starta. Försök igen.'); return false; }
+  try { await (await anslut()).skriv(kod, { spel: { omgang: 1, deltagare, ...(rum?.spel?.snabbt ? { snabbt: true } : {}), ...extra } }); vack(); return true; } catch { notis('Kunde inte starta. Försök igen.'); return false; }
 }
 
 async function dela(text, url) { // mobilens egen delningsruta, annars kopieras texten

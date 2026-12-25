@@ -19,7 +19,7 @@ function andraRum(k, andring) {
 function glomRum(k) { if (!lasRummen()[k]) return; andraRum(k, null); if (SYNK) anslut().then((n) => n.mina(k, null)).catch(() => {}); }
 function sparaLokalt() {
   const andra = lasLokala().filter((s) => s.id !== p.id);
-  minne.spara('partier', p.spel.klar ? andra : [{ id: p.id, tid: Date.now(), omgang: p.omgang, deltagare: p.deltagare, drag: p.drag, rad: lokalRad(p.deltagare, p.spel) }, ...andra]);
+  minne.spara('partier', p.spel.klar ? andra : [{ id: p.id, tid: Date.now(), omgang: p.omgang, snabbt: p.snabbt, deltagare: p.deltagare, drag: p.drag, rad: lokalRad(p.deltagare, p.spel) }, ...andra]);
 }
 
 let foljNr = 0, slutaFoljaAlla = null, fornyad = false, visaAlla = false, ritad = '';
@@ -101,7 +101,7 @@ function ritaPartier() {
   $('partiLista').replaceChildren(...visas.flatMap((q, i) => {
     const { kod: k, lokalt, rad, olast, drag, vantat, vantarSvar } = q;
     const ruta = el('div', 'parti' + (rad.min && !vantarSvar ? ' min' : '') + (rad.slut ? ' slut' : '')), oppna = el('button', 'oppna'), under = el('span', 'under');
-    under.append(el('span', 'lage', !vantarSvar ? rad.lage : navigator.onLine ? 'Hämtar …' : 'Inget nät'), el('span', 'tid', tidText({ drag, vantat }))); oppna.append(namnrad(q), under);
+    under.append(el('span', 'lage', !vantarSvar ? rad.lage : navigator.onLine ? 'Hämtar …' : 'Inget nät'), el('span', 'tid', [rad.snabbt && 'Snabbt', tidText({ drag, vantat })].filter(Boolean).join(' · '))); oppna.append(namnrad(q), under);
     if (olast) { ruta.classList.add('nytt'); oppna.setAttribute('aria-label', `${rad.namn}, ${rad.lage}, nytt meddelande`); }
     oppna.onclick = () => (k ? oppnaFranLista(k, oppna) : oppnaLokalt(lokalt));
     const bort = el('button', 'ikon'); bort.setAttribute('aria-label', `Ta bort partiet mot ${rad.namn}`); bort.innerHTML = '<svg><use href="#i-kryss"/></svg>';
@@ -112,7 +112,7 @@ function ritaPartier() {
   if (visas.length < alla.length) { const m = el('button', 'lank', `Visa alla ${alla.length} st`); m.onclick = () => { visaAlla = true; ritaPartier(); }; $('partiLista').append(m); }
 }
 function oppnaLokalt(s) {
-  try { borja(s.deltagare, s.drag, { omgang: s.omgang, id: s.id }); } catch { notis('Partiet kunde inte läsas in'); visa('start'); }
+  try { borja(s.deltagare, s.drag, { omgang: s.omgang, id: s.id, snabbt: s.snabbt }); } catch { notis('Partiet kunde inte läsas in'); visa('start'); }
 }
 async function oppnaFranLista(k, knapp) {
   knapp.disabled = true;

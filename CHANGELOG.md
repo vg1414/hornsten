@@ -53,3 +53,7 @@
 - Tryck på ett namn i partiet för att se vilka bitar den spelaren har kvar.
 - Bitarna i rutan "kvar" är grupperade efter storlek.
 - Mer luft mellan tillbakapilen och namnen.
+
+## 2026-12-26
+- Snabbt spel: välj Vanligt eller Snabbt när du startar, på samma mobil eller var sin mobil. Mindre bräde (14 × 14) och 11 bitar per färg.
+- Rättat: öppnade man två partier med lika många drag efter varandra kunde hyllan visa fel bitar.

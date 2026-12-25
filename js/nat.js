@@ -92,13 +92,13 @@ export async function anslut() {
 const TECKEN = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // utan I och O, som liknar siffror
 const nyKod = (langd = 5) => Array.from(crypto.getRandomValues(new Uint32Array(langd)), (n) => TECKEN[n % TECKEN.length]).join('');
 
-export async function skapaRum(namn, utmana = 0) { // utmana: antal spelare om rummet är en utmaning
+export async function skapaRum(namn, utmana = 0, snabbt = false) { // utmana: antal spelare om rummet är en utmaning
   const n = await anslut();
   for (let i = 0; ; i++) {
     const kod = nyKod();
     try {
       await n.skriv(kod, { vard: n.uid, skapad: Date.now(), [`spelare/${n.uid}`]: { namn, tid: Date.now() } });
-      if (utmana) await n.skriv(kod, { spel: { utmaning: { antal: utmana } } });
+      if (utmana || snabbt) await n.skriv(kod, { spel: { ...(snabbt ? { snabbt } : {}), ...(utmana ? { utmaning: { antal: utmana } } : {}) } });
       return kod;
     } catch (e) { if (i > 2) throw e; } // koden var upptagen, prova en ny
   }

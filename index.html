@@ -36,6 +36,7 @@
 <main id="lokal" class="vy" hidden>
   <header><button class="ikon" data-till="start" aria-label="Tillbaka"><svg><use href="#i-bak"/></svg></button><h2>Samma mobil</h2></header>
   <div id="platser" class="lista"></div>
+  <div class="utmanrad speltyp"></div>
   <p id="lokalInfo" class="info"></p>
   <button id="startaLokal" class="knapp ljus">Starta</button>
   <footer>Made by: David Hefner</footer>
@@ -44,6 +45,7 @@
 <main id="nat" class="vy" hidden>
   <header><button class="ikon" data-till="start" aria-label="Tillbaka"><svg><use href="#i-bak"/></svg></button><h2>Var sin mobil</h2></header>
   <label class="falt">Ditt namn<input id="namn" maxlength="14" autocomplete="off" placeholder="T.ex. Kim"></label>
+  <div class="utmanrad speltyp"></div>
   <div class="utmanrad"><span id="utmanText">Antal spelare</span><div id="utmanAntal" class="segment" role="group" aria-labelledby="utmanText"><button aria-pressed="true">2</button><button aria-pressed="false">3</button><button aria-pressed="false">4</button></div></div>
   <button id="utmana" class="knapp ljus">Utmana någon</button>
   <p class="info">Skicka en länk. De andra svarar när de vill, utan att installera något.</p>
@@ -119,7 +121,7 @@
   <h3>Så spelar man</h3>
   <button id="filmKnapp" class="knapp ljus bred"><svg aria-hidden="true"><use href="#i-spela"/></svg>Se filmen, 50 sekunder</button>
   <ol class="regler">
-    <li>Varje färg har 21 bitar. Den första biten ska täcka färgens eget hörn på brädet.</li>
+    <li>Varje färg har 21 bitar (11 i snabbt spel). Den första biten ska täcka färgens eget hörn på brädet.</li>
     <li>Varje ny bit måste snudda en egen bit <b>hörn mot hörn</b>.</li>
     <li>Egna bitar får aldrig ligga <b>kant mot kant</b>. Andras bitar får du ligga hur du vill mot.</li>
     <li>Lagda bitar ligger kvar. Kan du lägga måste du göra det, annars står du över.</li>
@@ -127,6 +129,7 @@
   </ol>
   <canvas id="regelbild"></canvas>
   <p class="info"><b>Två spelare</b> har två färger var och lägger ihop poängen. <b>Tre spelare</b> har en färg var och turas om med den fjärde, som inte räknas.</p>
+  <p class="info"><b>Snabbt spel</b> har 14 × 14 rutor och 11 bitar per färg. Reglerna är desamma, men det tar ungefär halva tiden.</p>
   <p class="info">Dra en bit till brädet eller tryck på den. Flytta, rotera och vänd tills det passar och tryck på Lägg.</p>
 </template>
 <template id="t-hem">

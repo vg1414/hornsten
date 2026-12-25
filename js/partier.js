@@ -25,7 +25,7 @@ export function sedan(tid, nu = Date.now()) {
 
 // jag = min plats i listan över deltagare, eller -1 när flera delar på mobilen.
 export function sammanfatta(deltagare, spel, jag) {
-  const rad = { namn: deltagare.filter((_, i) => i !== jag).map((d) => d.namn).join(', '), folk: deltagare.flatMap((d, i) => (i === jag ? [] : [{ namn: d.namn, uid: d.uid || null }])), startat: true, min: false, slut: spel.klar };
+  const rad = { namn: deltagare.filter((_, i) => i !== jag).map((d) => d.namn).join(', '), folk: deltagare.flatMap((d, i) => (i === jag ? [] : [{ namn: d.namn, uid: d.uid || null }])), startat: true, min: false, slut: spel.klar, snabbt: spel.storlek < R.STORLEK };
   if (spel.klar) {
     const v = R.resultat(spel).filter((r) => r.plats === 1).map((r) => r.deltagare);
     rad.lage = v.length > 1 ? 'Slut, delad seger' : v[0] === jag ? 'Slut, du vann' : `Slut, ${deltagare[v[0]].namn} vann`;
@@ -61,11 +61,11 @@ export function rumsRad(rum, uid, kod) {
   const u = rum.spel?.utmaning;
   if (u) {
     const folk = folkI(rum), kvar = u.antal - folk.length, min = rum.vard === uid;
-    const rad = { namn: folk.filter(([id]) => id !== uid).map(([, s]) => s.namn).join(', ') || 'Utmaning', folk: folk.flatMap(([id, s]) => (id === uid ? [] : [{ namn: s.namn, uid: id }])), startat: false, min: false, slut: false, utmanare: min };
+    const rad = { namn: folk.filter(([id]) => id !== uid).map(([, s]) => s.namn).join(', ') || 'Utmaning', folk: folk.flatMap(([id, s]) => (id === uid ? [] : [{ namn: s.namn, uid: id }])), startat: false, min: false, slut: false, utmanare: min, snabbt: !!rum.spel.snabbt };
     if (u.avbruten) return { ...rad, slut: true, lage: 'Utmaningen är tillbakadragen' };
     if (!kvar) return { ...rad, min, lage: min ? 'Alla är med, tryck och börja' : 'Väntar på start' };
     return { ...rad, lage: folk.length < 2 ? 'Väntar på svar' : `Väntar på ${kvar} till` };
   }
   const folk = Object.entries(rum.spelare).flatMap(([id, s]) => (id === uid ? [] : [{ namn: s.namn, uid: id }])), andra = folk.map((d) => d.namn), antal = 1 + andra.length + Object.keys(rum.bottar || {}).length;
-  return { namn: andra.join(', ') || `Rum ${kod}`, folk, startat: false, min: false, slut: false, lage: antal < 2 ? 'Väntar på spelare' : rum.vard === uid ? 'Redo att starta' : 'Väntar på start' };
+  return { namn: andra.join(', ') || `Rum ${kod}`, folk, startat: false, min: false, slut: false, snabbt: !!rum.spel?.snabbt, lage: antal < 2 ? 'Väntar på spelare' : rum.vard === uid ? 'Redo att starta' : 'Väntar på start' };
 }
