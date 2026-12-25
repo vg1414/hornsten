@@ -144,6 +144,7 @@ h3 { font-size: 21px; font-weight: 620; letter-spacing: -.015em; margin-bottom: 
 .res .d div { display: flex; align-items: center; gap: 8px; }
 .res .prick { width: 10px; height: 10px; border-radius: 3px; }
 .res + .knapp { margin-top: 12px; }
+#ark .bred + .bred { margin-top: 10px; }
 .bred { width: 100%; }
 
 #notis { position: fixed; z-index: 20; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 215px); transform: translate(-50%, 12px); max-width: 88vw; padding: 10px 16px; border-radius: 13px; background: #f1efea; color: #1b1c1f; font-size: 14px; opacity: 0; pointer-events: none; transition: .25s var(--ut); }

@@ -36,7 +36,9 @@ const [, , port, ut] = process.argv, bas = `http://localhost:${port}/`;
       await s.reload(); await s.tap('#fortsatt'); assert.equal(await antal(s), 26);
       for (let i = 0; i < 80 && (await s.locator('#lagg').textContent()) === 'Lägg'; i++) { await lagg(s); await s.waitForTimeout(20); }
       await s.waitForTimeout(1900); await bild(s, 'slut-390'); assert.match(await s.locator('#ark h3').textContent(), /vann|seger/);
-      await s.locator('#ark .knapp').tap(); assert.equal(await s.locator('#hylla button').count(), 21);
+      await s.locator('#ark .knapp').first().tap(); assert.equal(await s.locator('#hylla button').count(), 21);
+      for (let i = 0; i < 90 && (await s.locator('#lagg').textContent()) === 'Lägg'; i++) { await lagg(s); await s.waitForTimeout(20); }
+      await s.waitForTimeout(1500); await s.tap('text=Till startsidan'); assert.ok(await s.locator('#start').isVisible() && await s.locator('#ark').isHidden() && await s.locator('#fortsatt').isHidden());
     }
     await ctx.close();
   }
@@ -68,7 +70,8 @@ const [, , port, ut] = process.argv, bas = `http://localhost:${port}/`;
     const t = []; for (const s of sidor) t.push(await s.locator('#lappar').textContent());
     console.log('nätparti', (await lage()).length, 'drag', t[0]); assert.equal(new Set(t).size, 1); assert.match(await a.locator('#lagg').textContent(), /resultat/);
     await a.bringToFront(); await a.locator('#ark .knapp.ljus').tap(); await a.waitForTimeout(400);
-    assert.equal(await sidor[1].locator('#hylla button').count(), 21); await ctx.close();
+    assert.equal(await sidor[1].locator('#hylla button').count(), 21);
+    await a.tap('[data-ark=meny]'); await a.tap('#lamna'); assert.ok(await a.locator('#start').isVisible() && await a.locator('#tillbakaRum').isHidden()); await ctx.close();
   }
   { const ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2 }), s = await ny(ctx); await s.click('#tillLokal');
     await s.locator('.typ').nth(1).click(); await s.click('#startaLokal');

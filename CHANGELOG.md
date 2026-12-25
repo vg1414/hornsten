@@ -8,3 +8,4 @@
 - Ny ikon (ett H av tre glasbitar) och delningsbild. Mer liv: tryckvåg, splitter och ljusglimt när en bit läggs, turbanderoll, färgat sken runt brädet, segerregn och ljussvep på startsidan.
 - Regler har fått en egen knapp på startsidan och ett frågetecken i spelet. Knapp för att gå tillbaka till sitt rum.
 - Knappen "Säg till" skickar ett meddelande med länken till den som står på tur men inte har spelet framme. Ingen server och ingen kvot. Automatiska notiser via Pi:n eller Cloudflare valdes bort.
+- Knappen "Till startsidan" i resultatrutan.

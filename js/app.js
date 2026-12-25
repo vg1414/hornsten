@@ -395,8 +395,10 @@ function visaSlut() {
     if (!p.kod) return borja(nasta, [], { omgang: p.omgang + 1 });
     (await anslut()).skriv(p.kod, { spel: { omgang: p.omgang + 1, deltagare: nasta } }).catch(() => notis('Kunde inte starta. Försök igen.'));
   };
-  ut.append(k); oppnaArk(ut);
+  const hem = el('button', 'knapp bred', 'Till startsidan'); hem.onclick = tillStart;
+  ut.append(k, hem); oppnaArk(ut);
 }
+function tillStart() { if (p.kod) lamnaRum(); clearTimeout(datorTid); p = null; visa('start'); }
 function fyllMeny() {
   $('menyRubrik').textContent = p.kod ? `Rum ${p.kod}` : 'Meny';
   const l = $('ljud'); l.textContent = ljudPa ? 'Stäng av ljudet' : 'Sätt på ljudet';
@@ -409,7 +411,7 @@ function fyllMeny() {
     k.onclick = async () => { stangArk(); (await anslut()).skriv(p.kod, { [`spel/deltagare/${i}`]: { namn: d.namn, dator: 'medel' } }); };
     $('ersatt').append(k);
   });
-  $('lamna').onclick = () => { if (p.kod) lamnaRum(); clearTimeout(datorTid); p = null; visa('start'); };
+  $('lamna').onclick = tillStart;
 }
 
 // ---------- Samma mobil ----------
