@@ -11,7 +11,7 @@ Ett brädspel för 2–4 spelare i mobilen. Man bygger ut sin färg hörn mot h�
 - **Utmana någon:** välj 2–4 spelare och skicka en länk. Mottagarna behöver inte ha spelet. Partiet startar när alla har svarat, eller med datorspelare på de tomma platserna. Obesvarade ligger kvar i sju dygn. Lagras som `spel/utmaning` i rummet.
 - **Notis när det är din tur:** slås på från startsidan. På iPhone måste spelet ligga på hemskärmen.
 - **Chatt:** en per parti på var sin mobil, med prick för olästa och notis till den som inte har spelet framme.
-- **Påminn:** skickar en notis till den som står på tur men inte har spelet framme. Tidigast fem minuter efter senaste draget, sedan högst var femte minut per parti (`PAMINN_PAUS`). Spärren ligger i tjänsten.
+- **Påminn (klockan bredvid Lägg):** skickar en notis till den som står på tur men inte har spelet framme. Tidigast fem minuter efter senaste draget, sedan högst var femte minut per parti (`PAMINN_PAUS`). Spärren ligger i tjänsten.
 - **Regelfilm:** 50 sekunder, ritad live med spelets egna bitar (`js/film.js`, `film.css`), under Regler.
 - **Samma mobil:** skicka runt mobilen. Partierna sparas var för sig och fungerar utan internet.
 - **Datorspelare** i tre nivåer på valfria platser.

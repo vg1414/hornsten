@@ -216,12 +216,11 @@ function ritaStyr() {
   } else text = arDelad(p.spel.tur) ? `${deltagare().namn} lägger den delade färgen` : `${deltagare().namn} spelar ${FARG[p.spel.tur].namn.toLowerCase()}`;
   $('spel').classList.toggle('delar', arDelad(f) && !p.spel.klar);
   $('status').textContent = text; $('status').classList.toggle('min', min || !!aktiv);
-  const vantas = !vald && !dra && paminnVem(), kvar = vantas && paminnTid() - Date.now();
-  $('paminn').hidden = !vantas; $('lagg').hidden = !!vantas;
+  const vantas = paminnVem();
+  $('paminn').hidden = !vantas;
   if (vantas) {
-    $('paminn').classList.toggle('vantar', kvar > 0); $('paminn').style.setProperty('--c', `var(--f${p.spel.tur})`);
-    $('paminnText').textContent = redanPamind() ? 'Påmind' : 'Påminn';
-    $('paminnNar').textContent = kvar > 0 ? `${redanPamind() ? 'igen ' : ''}om ${omTid(kvar)}` : vantas.namn;
+    $('paminn').classList.toggle('vantar', paminnTid() > Date.now()); $('paminn').style.setProperty('--c', `var(--f${p.spel.tur})`);
+    $('paminn').setAttribute('aria-label', `Påminn ${vantas.namn}`);
   }
   for (const id of ['avbryt', 'rotera', 'vand']) $(id).disabled = !vald;
   const redo = !!vald && !fel && min;
