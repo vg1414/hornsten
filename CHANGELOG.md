@@ -25,3 +25,4 @@
 - Förberett men avstängt: chatt per parti med prick för olästa och notiser. I partier på var sin mobil tar pratbubblan frågetecknets plats, reglerna finns kvar i menyn.
 - Partilistan visar hur länge sedan det senaste draget lades i stället för poängen.
 - Fristående adminsida (`admin.html`) som visar partier och spelare. Kräver att enheten är godkänd i Firebase, och läser inga chattar.
+- Chatten, tiden sedan senaste draget, adminsidan och samma spelare på flera enheter är påslagna: reglerna ligger i Firebase och tjänsten på Oracle är uppdaterad.

@@ -7,9 +7,9 @@ Ett brädspel för 2–4 spelare i mobilen. Man bygger ut sin färg hörn mot h�
 ## Funktioner
 - **Var sin mobil:** skapa ett rum, dela länken eller koden. Tappar någon nätet kommer den tillbaka till samma parti.
 - **Dina partier:** flera partier samtidigt, i en lista på startsidan med motståndare, vems tur det är och hur länge sedan det senaste draget lades. Uppdateras av sig själv.
-- **Flera enheter:** en engångskod gör en annan enhet till samma spelare med samma lista (slås på med `SYNK` i `js/nat.js` när reglerna för `mina`, `flytt` och `chatt` ligger i Firebase).
+- **Flera enheter:** en engångskod gör en annan enhet till samma spelare med samma lista.
 - **Notis när det är din tur:** slås på från startsidan. På iPhone måste spelet ligga på hemskärmen.
-- **Chatt:** en per parti på var sin mobil, med prick för olästa och notis till den som inte har spelet framme (slås på med samma `SYNK`).
+- **Chatt:** en per parti på var sin mobil, med prick för olästa och notis till den som inte har spelet framme.
 - **Samma mobil:** skicka runt mobilen. Partierna sparas var för sig och fungerar utan internet.
 - **Datorspelare** i tre nivåer på valfria platser.
 - Dra biten till brädet eller tryck på den. Rotera, vänd, lägg. Otillåtna lägen förklaras direkt.
@@ -35,5 +35,6 @@ Vanlig HTML, CSS och JavaScript utan byggsteg.
 - `node test/webb.test.cjs <port> <bildmapp>`: spelar appen i Chromium, även var sin mobil mot en låtsasserver.
 - `node test/partier.test.cjs <port> <bildmapp>`: partilistan och byte av enhet mot en låtsasserver.
 - `node test/byte.test.cjs <port>`: att två enheter blir samma spelare i riktiga Firebase.
+- `node test/chatt.test.cjs <port>` och `node test/nyaregler.test.cjs <port>`: chatten, enhetsbytet och säkerhetsreglerna i riktiga Firebase.
 - `node test/firebase.test.cjs <port> <bildmapp>`: spelar ett parti mot riktiga Firebase och provar säkerhetsreglerna.
 - `node test/notiskedja.test.cjs <port>`: provar notiskedjan genom Firebase och tjänsten.

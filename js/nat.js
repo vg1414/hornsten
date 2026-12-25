@@ -5,7 +5,7 @@ let lager;
 // Slås på när reglerna i Firebase är uppdaterade för notiser.
 export const NOTISER = true;
 // Slås på när reglerna för mina, flytt och chatt ligger i Firebase: chatten, tiden för senaste draget, och listan som följer med mellan enheter.
-export const SYNK = false || new URLSearchParams(location.search).has('testnat');
+export const SYNK = true;
 
 async function firebase() {
   const config = (await import('./firebase-config.js')).default;
@@ -48,8 +48,8 @@ async function firebase() {
       if (!v) throw new Error('Koden stämmer inte eller har gått ut.');
       if (v.uid === uid) throw new Error('Koden kommer från den här enheten. Skriv in den på den andra.');
       await D.remove(D.ref(db, 'push/' + uid)).catch(() => {}); // annars får den gamla spelaren notiser hit
+      await D.remove(D.ref(db, 'flytt/' + k)); // före bytet: efter utloggningen nekas raderingen och koden skulle gå att använda igen
       await bytSpelare(A, auth, config.apiKey, v.uid, v.token);
-      await D.remove(D.ref(db, 'flytt/' + k)).catch(() => {});
       return v.namn;
     },
     // Säger till servern att markera oss som borta om uppkopplingen bryts.
