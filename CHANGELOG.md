@@ -58,3 +58,4 @@
 - Snabbt spel: välj Vanligt eller Snabbt när du startar, på samma mobil eller var sin mobil. Mindre bräde (14 × 14) och 11 bitar per färg.
 - Rättat: öppnade man två partier med lika många drag efter varandra kunde hyllan visa fel bitar.
 - Appen uppdaterar sig själv till senaste versionen när den öppnas eller vaknar, utan att störa ett pågående drag.
+- Provat på riktigt: en öppen sida märker nästa publicering och laddar om sig själv.
