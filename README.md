@@ -8,6 +8,7 @@ Ett brädspel för 2–4 spelare i mobilen. Man bygger ut sin färg hörn mot h�
 - **Var sin mobil:** skapa ett rum, dela länken eller koden. Tappar någon nätet kommer den tillbaka till samma parti.
 - **Dina partier:** flera partier samtidigt, i en lista på startsidan med motståndare, vems tur det är och hur länge sedan det senaste draget lades. Uppdateras av sig själv.
 - **Flera enheter:** en engångskod gör en annan enhet till samma spelare med samma lista.
+- **Utmana någon:** välj 2–4 spelare och skicka en länk. Mottagarna behöver inte ha spelet. Partiet startar när alla har svarat, eller med datorspelare på de tomma platserna. Obesvarade ligger kvar i sju dygn. Lagras som `spel/utmaning` i rummet.
 - **Notis när det är din tur:** slås på från startsidan. På iPhone måste spelet ligga på hemskärmen.
 - **Chatt:** en per parti på var sin mobil, med prick för olästa och notis till den som inte har spelet framme.
 - **Påminn:** skickar en notis till den som står på tur men inte har spelet framme. Tidigast en timme efter senaste draget, sedan högst var tolfte timme per parti. Spärren ligger i tjänsten.
@@ -37,7 +38,8 @@ Vanlig HTML, CSS och JavaScript utan byggsteg.
 - `node test/webb.test.cjs <port> <bildmapp>`: spelar appen i Chromium, även var sin mobil mot en låtsasserver.
 - `node test/partier.test.cjs <port> <bildmapp>`: partilistan och byte av enhet mot en låtsasserver.
 - `node test/byte.test.cjs <port>`: att två enheter blir samma spelare i riktiga Firebase.
-- `node test/chatt.test.cjs <port>` och `node test/nyaregler.test.cjs <port>`: chatten, enhetsbytet och säkerhetsreglerna i riktiga Firebase.
+- `node test/chatt.test.cjs <port>`, `node test/utmaning-firebase.test.cjs <port>` och `node test/nyaregler.test.cjs <port>`: chatten, enhetsbytet, utmaningar och säkerhetsreglerna i riktiga Firebase.
+- `node test/utmaning.test.cjs <port> <bildmapp>` och `node test/delad.test.cjs <port> <bildmapp>`: utmaningar, och den delade färgen vid tre spelare.
 - `node test/film.test.cjs [bildmapp]`: regelfilmen, inklusive att allt den visar stämmer med regelmotorn.
 - `node test/firebase.test.cjs <port> <bildmapp>`: spelar ett parti mot riktiga Firebase och provar säkerhetsreglerna.
 - `node test/notiskedja.test.cjs <port>`: provar notiskedjan genom Firebase och tjänsten.

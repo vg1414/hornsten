@@ -24,7 +24,6 @@
 .film-ikon:active, .film-knapp:active { transform: scale(.97); }
 .film-ikon:disabled { opacity: .35; }
 .film-ikon[data-gor=spela] { width: 72px; }
-.film-knapp { flex: 1; min-width: 0; height: 52px; padding: 0 10px; border-radius: 15px; font-weight: 570; white-space: nowrap; background: var(--yta2, #2b2c31); box-shadow: inset 0 1px 0 rgba(255,255,255,.09), 0 1px 2px rgba(0,0,0,.3); transition: transform .15s; }
-.film-knapp.ljus { background: #f1efea; color: #1b1c1f; }
+.film-knapp { flex: 1; min-width: 0; height: 52px; padding: 0 10px; border-radius: 14px; font-weight: 570; white-space: nowrap; background: rgba(255,255,255,.055); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); transition: transform .15s; }
 .film:not(.slut) .film-knapp, .film.slut [data-gor=spela], .film.slut [data-gor=nasta], .film.stilla [data-gor=spela] { display: none; }
 @media (max-width: 350px) { .film-text { font-size: 16px; } }

@@ -2,7 +2,7 @@
 const assert = require('assert/strict'), { chromium } = require(require('os').homedir() + '/.local/lib/pw/node_modules/playwright-core');
 (async () => {
   const b = await chromium.launch({ executablePath: '/usr/bin/chromium' }), fel = [];
-  const ny = async (hash = '') => { const c = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }), s = await c.newPage(); s.on('pageerror', (e) => fel.push(e.stack)); await s.goto(`http://localhost:${process.argv[2]}/${hash}`); return s; };
+  const ny = async (hash = '') => { const c = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }); await c.addInitScript(() => localStorage.setItem('hs-notistips', 'true')); const s = await c.newPage(); s.on('pageerror', (e) => fel.push(e.stack)); await s.goto(`http://localhost:${process.argv[2]}/${hash}`); return s; };
   const x = await ny(); await x.tap('#tillNat'); await x.fill('#namn', 'Xena'); await x.tap('#skapaRum'); await x.locator('#lobbyLista .plats').first().waitFor();
   const kod = await x.locator('#visaKod').textContent(), y = await ny('#' + kod); await y.fill('#namn', 'Ylva'); await y.tap('#gaMed');
   await x.locator('#lobbyLista .plats:has-text("Ylva")').waitFor(); await x.tap('#startaNat'); await y.locator('#hylla button').first().waitFor();

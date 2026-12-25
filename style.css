@@ -36,17 +36,25 @@ h3 { font-size: 21px; font-weight: 620; letter-spacing: -.015em; margin-bottom: 
 #start .knappar { margin-top: 12px; }
 
 .knapp {
-  min-height: 52px; padding: 0 20px; border-radius: 15px; font-weight: 570; background: var(--yta2);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.09), 0 1px 2px rgba(0,0,0,.3), 0 6px 16px rgba(0,0,0,.18);
-  transition: transform .15s var(--ut), opacity .2s, background .25s, color .25s;
+  min-height: 52px; padding: 0 20px; border-radius: 14px; font-weight: 570; background: rgba(255,255,255,.055);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.14), inset 0 1px 0 rgba(255,255,255,.06);
+  transition: transform .15s var(--ut), opacity .2s, background .25s, color .25s, box-shadow .25s;
 }
+/* Glasbit: samma material som spelets bitar. --k är färgen. */
+.val, .knapp.ljus, .film-knapp.film-knapp.ljus, .verktyg .knapp.redo {
+  position: relative; overflow: hidden; color: #14161c; font-weight: 640;
+  background: linear-gradient(120deg, rgba(255,255,255,.26) 0 30%, transparent 30.4%), linear-gradient(135deg, color-mix(in srgb, var(--k) 74%, #fff), var(--k) 45%, color-mix(in srgb, var(--k) 84%, #000));
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--k) 60%, #fff), inset 0 2px 0 1px rgba(255,255,255,.4), inset 0 -8px 18px -6px rgba(0,0,0,.22), 0 0 22px -5px color-mix(in srgb, var(--k) 55%, transparent), 0 8px 18px -8px rgba(0,0,0,.6);
+}
+.knapp.ljus, .film-knapp.ljus, .val { --k: var(--f0); }
+#tillLokal, #startaLokal { --k: var(--f1); }
+#filmKnapp, #startaNat { --k: var(--f3); }
 .knapp:active, .ikon:active, .kodruta:active { transform: scale(.97); }
 .knapp:disabled { opacity: .38; }
-.knapp.ljus { background: #f1efea; color: #1b1c1f; }
 .val { display: flex; align-items: center; gap: 14px; padding: 7px 16px 7px 10px; text-align: left; }
-.val small { display: block; font-size: 13px; font-weight: 400; color: var(--svag); }
+.val small { display: block; font-size: 13px; font-weight: 450; color: rgba(20,22,28,.76); }
 .valbild { width: 87px; height: 55px; flex: none; }
-.valbild .varv { color: var(--svag); }
+.valbild .varv { color: #14161c; }
 .lank { min-height: 44px; color: var(--svag); }
 .ikon { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 13px; flex: none; transition: transform .15s var(--ut), opacity .2s; }
 
@@ -93,13 +101,19 @@ h3 { font-size: 21px; font-weight: 620; letter-spacing: -.015em; margin-bottom: 
 #kod, .kodfalt { text-transform: uppercase; letter-spacing: .14em; }
 #kod::placeholder, .kodfalt::placeholder { text-transform: none; letter-spacing: 0; }
 .rad { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+.utmanrad { display: flex; align-items: center; justify-content: space-between; font-size: 14px; color: var(--svag); margin-top: 4px; }
+.segment { display: flex; padding: 3px; border-radius: 13px; background: var(--yta); box-shadow: inset 0 0 0 1px var(--linje); }
+.segment button { width: 54px; height: 44px; border-radius: 10px; font-size: 16px; color: var(--svag); transition: background .2s, color .2s; }
+.segment button[aria-pressed=true] { background: #45474f; color: var(--text); font-weight: 600; }
+#utmanad { justify-content: flex-start; padding-top: calc(env(safe-area-inset-top) + 12dvh); }
+#utmanad h1 { font-size: 38px; line-height: 1.08; overflow-wrap: anywhere; }
+#utmanad .knappar { gap: 14px; }
 .eller { color: var(--svag); font-size: 14px; margin: 8px 0 -6px; }
 .kodruta { padding: 20px; border-radius: 20px; background: var(--yta); box-shadow: inset 0 0 0 1px var(--linje); transition: transform .15s var(--ut); }
 .kodruta span { display: block; font-size: 40px; font-weight: 600; letter-spacing: .16em; margin-right: -.16em; }
 .kodruta small { color: var(--svag); font-size: 14px; }
 
-.knapp.ljus { position: relative; overflow: hidden; }
-.knapp.ljus:not(:disabled)::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 42%, rgba(134,182,255,.55) 48%, rgba(243,176,74,.5) 53%, transparent 60%); transform: translateX(-100%); animation: glans 5s 1.6s infinite; }
+.knapp.ljus:not(:disabled)::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 42%, rgba(255,255,255,.5) 50%, transparent 60%); transform: translateX(-100%); animation: glans 5s 1.6s infinite; }
 @keyframes glans { 22%, 100% { transform: translateX(100%); } }
 
 .notisrad { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 0 6px 0 14px; text-align: left; font-size: 15px; }
@@ -146,6 +160,12 @@ details > .info { padding-bottom: 16px; }
 .lapp.tur { background: color-mix(in srgb, var(--c) 20%, var(--yta)); }
 .lapp.tur .n { color: var(--text); }
 .lapp.tur::after { transform: none; }
+.lapp.delad { background: repeating-linear-gradient(-45deg, rgba(255,255,255,.05) 0 5px, transparent 5px 10px), var(--yta); }
+.lapp.delad.tur { background: repeating-linear-gradient(-45deg, rgba(255,255,255,.07) 0 5px, transparent 5px 10px), color-mix(in srgb, var(--c) 20%, var(--yta)); }
+.lapp.delad small { color: var(--c); font-size: 10.5px; line-height: 21px; letter-spacing: -.03em; white-space: nowrap; }
+.lapp.delad b { display: none; }
+#spel.delar #hylla { background: repeating-linear-gradient(-45deg, rgba(255,255,255,.035) 0 9px, transparent 9px 18px), rgba(0,0,0,.18); }
+#banderoll small { display: block; font-size: 15px; font-weight: 500; letter-spacing: 0; opacity: .85; }
 .lapp.fast, .lapp.borta { opacity: .5; }
 .bradyta { flex: 1; min-height: 0; display: grid; place-items: center; container-type: size; }
 #brade { position: relative; width: min(100cqw - 8px, 100cqh); aspect-ratio: 1; border-radius: 12px; background: #101114; box-shadow: 0 0 0 1px color-mix(in srgb, var(--sken) 50%, transparent), 0 0 34px color-mix(in srgb, var(--sken) 26%, transparent), 0 18px 40px rgba(0,0,0,.4); }
@@ -163,7 +183,7 @@ details > .info { padding-bottom: 16px; }
 .verktyg .ikon { width: 52px; height: 48px; background: var(--yta2); box-shadow: inset 0 1px 0 rgba(255,255,255,.09); }
 .verktyg button:disabled { opacity: .35; }
 .verktyg .knapp { flex: 1; min-height: 48px; }
-.verktyg .knapp.redo { background: var(--c); color: #17181b; box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 0 22px color-mix(in srgb, var(--c) 50%, transparent); }
+.verktyg .knapp.redo { --k: var(--c); }
 #hylla { height: 138px; display: grid; grid-template: repeat(3, 1fr) / repeat(7, 1fr); padding: 4px 8px; touch-action: none; background: rgba(0,0,0,.18); border-block: 1px solid var(--linje); }
 #hylla button { display: grid; place-items: center; min-width: 0; padding: 0; touch-action: none; transition: opacity .25s, transform .2s var(--ut); }
 #hylla button.nej { opacity: .22; }
@@ -214,6 +234,7 @@ details > .info { padding-bottom: 16px; }
 .res .d div { display: flex; align-items: center; gap: 8px; }
 .res .prick { width: 10px; height: 10px; border-radius: 3px; }
 .res + .knapp { margin-top: 12px; }
+#ark .notisval + .bred { margin-top: 10px; }
 #ark .bred + .bred { margin-top: 10px; }
 .bred { width: 100%; }
 

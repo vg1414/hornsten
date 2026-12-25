@@ -29,3 +29,7 @@
 - Knappen "Påminn" skickar en notis till den som dröjer med sitt drag, med spärr mot för många.
 - Var sin mobil och Samma mobil har fått bilder och en kort förklaring på startsidan.
 - Regelfilm: knappen "Se filmen" under Regler förklarar reglerna i rörliga bilder.
+- Utmana någon: en länk för 2, 3 eller 4 spelare som mottagaren öppnar utan att installera något. Notis till utmanaren när alla har svarat.
+- Den fjärde färgen vid tre spelare märks ut som delad och utan poäng varje gång den läggs.
+- Efter första draget får den som saknar notiser veta att de finns, en gång.
+- Nya knappar: huvudknapparna ser ut som spelets glasbitar, övriga har en tunn kant.

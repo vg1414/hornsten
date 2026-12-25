@@ -4,7 +4,7 @@ import { FARG, ritaBit, ritaMotiv, duk } from './glas.js';
 import { splitter, segerregn, stilla } from './effekter.js';
 import * as Notis from './notis.js';
 import { anslut, skapaRum, gaMed, SYNK } from './nat.js';
-import { lokalRad, rumsRad, sedan, farPaminna } from './partier.js';
+import { lokalRad, rumsRad, sedan, farPaminna, folkI } from './partier.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tagg, klass, text) => { const e = document.createElement(tagg); if (klass) e.className = klass; if (text != null) e.textContent = text; return e; };
@@ -22,7 +22,7 @@ function visa(vy) {
   if (vy === 'start') { ritaPartier(); foljPartier(); ritaHjalte(); }
   if (vy === 'enhet') ritaEnhet();
   if (vy === 'lokal') ritaPlatser();
-  if (!['spel', 'lokal', 'enhet'].includes(vy)) Notis.ritaVal($(vy).querySelector('.notisval'));
+  if (!['spel', 'lokal', 'enhet', 'utmanad'].includes(vy)) Notis.ritaVal($(vy).querySelector('.notisval'));
   if (vy !== 'spel') document.title = 'Hörnsten';
   if (vy === 'spel') { matt(); ritaAllt(); }
 }
@@ -104,6 +104,8 @@ let p = null, vald = null, dra = null, uid = null, rum = null, datorTid = null, 
 let lovliga = new Set(), lovligaNyckel = '';
 
 const deltagare = (f = p.spel.tur) => p.deltagare[R.agare(p.spel, f)];
+// Tre spelare turas om med den fjärde färgen, som inte räknas. Det ska synas varje gång den läggs.
+const arDelad = (f) => p.spel.antalDeltagare === 3 && f === 3;
 const styrJag = (f) => { const d = deltagare(f); return !d.dator && (!p.kod || d.uid === uid); };
 const minTur = () => !p.spel.klar && styrJag(p.spel.tur);
 function minFarg() { // färgen vars bitar visas i hyllan: min nästa färg som kan spela
@@ -134,7 +136,7 @@ async function lagg(drag) {
   if (p.kod) {
     vald = null;
     const n = await anslut();
-    try { await n.skriv(p.kod, { [`drag/${p.omgang}/${p.drag.length}`]: text }); n.signal(p.kod); n.senast(p.kod); }
+    try { await n.skriv(p.kod, { [`drag/${p.omgang}/${p.drag.length}`]: text }); n.signal(p.kod); n.senast(p.kod); tipsaOmNotiser(); }
     catch { if (p && !p.drag.includes(text)) notis('Draget kom inte fram. Försök igen.'); }
     return;
   }
@@ -223,12 +225,13 @@ function animera(d, farg) { // biten landar med en liten studs och en ljusglimt
 let forraRutor = [];
 function ritaLappar() {
   $('lappar').replaceChildren(...[0, 1, 2, 3].map((f) => {
-    const d = deltagare(f), k = el('div', 'lapp'), delad = p.spel.antalDeltagare === 3 && f === 3;
+    const d = deltagare(f), k = el('div', 'lapp'), delad = arDelad(f);
+    k.classList.toggle('delad', delad);
     k.style.setProperty('--c', `var(--f${f})`);
     k.classList.toggle('tur', !p.spel.klar && p.spel.tur === f);
     k.classList.toggle('fast', p.spel.fast[f]);
     k.classList.toggle('borta', !!(p.kod && d.uid && !rum.online?.[d.uid]));
-    k.append(el('span', 'n', delad ? `Delad: ${d.namn}` : d.namn), el('b', forraRutor[f] > R.fargpoang(p.spel, f).rutor ? 'hopp' : '', R.fargpoang(p.spel, f).rutor), el('small', '', p.spel.fast[f] ? ' klar' : ' kvar'));
+    k.append(el('span', 'n', delad ? 'Delad färg' : d.namn), el('b', forraRutor[f] > R.fargpoang(p.spel, f).rutor ? 'hopp' : '', delad ? '' : R.fargpoang(p.spel, f).rutor), el('small', '', delad ? 'räknas inte' : p.spel.fast[f] ? ' klar' : ' kvar'));
     return k;
   }));
   forraRutor = [0, 1, 2, 3].map((f) => R.fargpoang(p.spel, f).rutor);
@@ -280,15 +283,16 @@ function ritaStyr() {
   else if (aktiv && fel) text = ORSAK[fel];
   else if (min) {
     const flera = p.deltagare.filter((d) => !d.dator).length > 1 && !p.kod;
-    text = `${flera ? 'Tur: ' + deltagare().namn : 'Din tur'} · ${FARG[f].namn}`;
-  } else text = `${deltagare().namn} spelar ${FARG[p.spel.tur].namn.toLowerCase()}`;
+    text = `${flera ? 'Tur: ' + deltagare().namn : 'Din tur'} · ${arDelad(f) ? 'delad färg, räknas inte' : FARG[f].namn}`;
+  } else text = arDelad(p.spel.tur) ? `${deltagare().namn} lägger den delade färgen` : `${deltagare().namn} spelar ${FARG[p.spel.tur].namn.toLowerCase()}`;
+  $('spel').classList.toggle('delar', arDelad(f) && !p.spel.klar);
   $('status').textContent = text; $('status').classList.toggle('min', min || !!aktiv);
   $('paminn').hidden = !paminnVem();
   for (const id of ['avbryt', 'rotera', 'vand']) $(id).disabled = !vald;
   const redo = !!vald && !fel && min;
   $('lagg').disabled = !redo && !p.spel.klar; $('lagg').classList.toggle('redo', redo || p.spel.klar);
   $('lagg').style.setProperty('--c', p.spel.klar ? '#f1efea' : `var(--f${f})`);
-  $('lagg').textContent = p.spel.klar ? 'Visa resultatet' : 'Lägg';
+  $('lagg').textContent = p.spel.klar ? 'Visa resultatet' : arDelad(f) ? 'Lägg delad' : 'Lägg';
 }
 function ritaAllt() {
   if (!p || $('spel').hidden) return;
@@ -299,7 +303,7 @@ function ritaAllt() {
   const vem = p.spel.klar || deltagare().dator || (p.kod && !minTur()) ? '' : `${p.omgang}/${p.drag.length}`;
   if (vem && vem !== banderNyckel) {
     const b = $('banderoll'), flera = !p.kod && p.deltagare.filter((d) => !d.dator).length > 1;
-    b.textContent = flera ? deltagare().namn : 'Din tur'; b.style.setProperty('--c', `var(--f${p.spel.tur})`);
+    b.replaceChildren(flera ? deltagare().namn : 'Din tur'); if (arDelad(p.spel.tur)) b.append(el('small', '', 'Delad färg · ger inga poäng')); b.style.setProperty('--c', `var(--f${p.spel.tur})`);
     b.classList.remove('syns'); void b.offsetWidth; b.classList.add('syns');
   }
   banderNyckel = vem; pulsera();
@@ -487,12 +491,20 @@ async function tillRum(hamtaKod) {
   const namn = $('namn').value.trim();
   document.activeElement?.blur?.();
   if (!namn) { $('natInfo').textContent = 'Skriv ditt namn först.'; $('namn').focus(); return; }
-  minne.spara('namn', namn); $('natInfo').textContent = 'Ansluter …'; $('skapaRum').disabled = $('gaMed').disabled = true;
+  minne.spara('namn', namn); $('natInfo').textContent = 'Ansluter …'; $('utmana').disabled = $('skapaRum').disabled = $('gaMed').disabled = true;
   try { await oppnaRum(await hamtaKod(namn)); $('natInfo').textContent = ''; }
   catch (e) { if (/inget rum/.test(e.message)) glomRum($('kod').value.trim().toUpperCase()); $('natInfo').textContent = /PERMISSION|network|fetch/i.test(e.message) ? 'Ingen kontakt med servern. Försök igen.' : e.message; }
-  $('skapaRum').disabled = $('gaMed').disabled = false;
+  $('utmana').disabled = $('skapaRum').disabled = $('gaMed').disabled = false;
 }
-$('skapaRum').onclick = () => tillRum(skapaRum);
+$('skapaRum').onclick = () => tillRum((namn) => skapaRum(namn));
+let utmanAntal = 2;
+document.querySelectorAll('#utmanAntal button').forEach((b) => { b.onclick = () => {
+  utmanAntal = +b.textContent; document.querySelectorAll('#utmanAntal button').forEach((q) => q.setAttribute('aria-pressed', q === b));
+}; });
+$('utmana').onclick = async () => {
+  await tillRum((namn) => skapaRum(namn, utmanAntal));
+  if (kod && !$('lobby').hidden) bjudIn(true); // en del webbläsare kräver ett nytt tryck, då finns rutan med koden
+};
 $('gaMed').onclick = () => tillRum(async (namn) => {
   const k = $('kod').value.trim().toUpperCase();
   if (!/^[A-HJ-NP-Z]{5}$/.test(k)) throw new Error('Koden har fem bokstäver.');
@@ -513,7 +525,7 @@ $('lamnaLobby').onclick = () => { stangRum(); visa('start'); };
 function nyttLage(r) { // körs varje gång något i rummet ändras
   if (!r || !kod) return;
   rum = r; ritaPrick();
-  if (!r.spel) return ritaLobby();
+  if (!r.spel?.deltagare) return ritaLobby();
   if (!r.spelare?.[uid]) { glomRum(kod); stangRum(); visa('start'); return notis('Du är inte med i rummet längre'); }
   const lista = Object.values(r.spel.deltagare), drag = [];
   for (let i = 0; r.drag?.[r.spel.omgang]?.[i]; i++) drag.push(r.drag[r.spel.omgang][i]);
@@ -528,6 +540,10 @@ function nyttLage(r) { // körs varje gång något i rummet ändras
 function ritaLobby() {
   if ($('lobby').hidden) visa('lobby');
   $('visaKod').textContent = kod;
+  const utm = rum.spel?.utmaning;
+  $('lobbyRubrik').textContent = utm ? 'Utmaning' : 'Rummet';
+  if (utm) return ritaUtmaning(utm);
+  $('delaKod').hidden = false; $('skickaUtm').hidden = true; $('startaNat').textContent = 'Starta'; $('startaNat').classList.add('ljus');
   const vard = rum.vard === uid, bottar = Object.values(rum.bottar || {});
   const folk = Object.entries(rum.spelare || {}).sort((a, b) => a[1].tid - b[1].tid).slice(0, 4), n = folk.length + bottar.length;
   const satt = async (b) => (await anslut()).skriv(kod, { bottar: b.length ? b : null });
@@ -545,17 +561,83 @@ function ritaLobby() {
   $('lobbyLista').replaceChildren(...rader);
   $('lobbyInfo').textContent = vard ? antalText(Math.min(4, n)) : 'Väntar på att den som skapade rummet startar.';
   $('startaNat').hidden = !vard; $('startaNat').disabled = n < 2 || n > 4;
-  $('startaNat').onclick = async () => {
-    const lista = datorNamn([...folk.map(([id, s]) => ({ namn: s.namn, uid: id })), ...bottar.map((dator) => ({ dator }))]);
-    (await anslut()).skriv(kod, { spel: { omgang: 1, deltagare: lista } }).then(vack).catch(() => notis('Kunde inte starta. Försök igen.'));
+  $('startaNat').onclick = () => startaNat(folk, bottar);
+}
+async function startaNat(folk, bottar, extra = {}) {
+  const deltagare = datorNamn([...folk.map(([id, s]) => ({ namn: s.namn, uid: id })), ...bottar.map((dator) => ({ dator }))]);
+  try { await (await anslut()).skriv(kod, { spel: { omgang: 1, deltagare, ...extra } }); vack(); return true; } catch { notis('Kunde inte starta. Försök igen.'); return false; }
+}
+
+// ---------- Utmaning ----------
+// Ett rum med bestämt antal platser. Är alla fyllda startar partiet så fort utmanaren har rummet öppet.
+let startar = null;
+function ritaUtmaning(utm) {
+  const folk = folkI(rum), vard = rum.vard === uid, kvar = utm.antal - folk.length;
+  if (!vard && !folk.some(([id]) => id === uid)) { // två svarade samtidigt på den sista platsen
+    const k = kod; anslut().then((n) => n.skriv(k, { [`spelare/${n.uid}`]: null })).catch(() => {});
+    glomRum(k); stangRum(); visa('start'); return notis('Alla platser är tagna');
+  }
+  $('lobbyLista').replaceChildren(...Array.from({ length: utm.antal }, (_, i) => {
+    const r = el('div', 'plats' + (folk[i] ? '' : ' tom')); r.append(el('span', 'n', folk[i] ? folk[i][1].namn + (folk[i][0] === uid ? ' (du)' : '') : 'Väntar på svar')); return r;
+  }));
+  $('delaKod').hidden = true; $('skickaUtm').hidden = !vard || !kvar || !!utm.avbruten; $('startaNat').classList.remove('ljus');
+  $('lobbyInfo').textContent = utm.avbruten ? 'Utmaningen är tillbakadragen.' : !kvar ? (vard ? 'Alla är med, partiet startar …' : `Alla är med. ${rum.spelare[rum.vard]?.namn || 'Utmanaren'} börjar.`)
+    : vard ? 'Partiet startar när alla har svarat. Du kan stänga sidan så länge.' : `Du är med! Väntar på ${kvar} till. Du kan stänga sidan så länge.`;
+  $('startaNat').hidden = !vard || !kvar || !!utm.avbruten; $('startaNat').disabled = false; $('startaNat').textContent = 'Starta ändå';
+  $('startaNat').onclick = startaAnda;
+  if (vard && !kvar && !utm.avbruten && startar !== kod) { startar = kod; startaNat(folk, [], { utmaning: utm }).then((gick) => { if (!gick) startar = null; }); }
+}
+function startaAnda() {
+  const ut = el('div'), utm = rum.spel.utmaning, folk = folkI(rum), kvar = utm.antal - folk.length;
+  const val = (text, bottar) => { const k = el('button', 'knapp bred', text); k.onclick = () => { stangArk(); if (rum?.spel?.utmaning && !rum.spel.deltagare) startaNat(folkI(rum), bottar, { utmaning: utm }); }; return k; };
+  ut.append(el('h3', '', 'Starta ändå?'), el('p', 'info', 'De som inte har svarat kan inte gå med efteråt.'));
+  if (folk.length > 1) ut.append(val(`Spela med er ${folk.length} som är med`, []));
+  ut.append(val(kvar === 1 ? 'Låt datorn ta den tomma platsen' : `Låt datorn ta de ${kvar} tomma platserna`, Array(kvar).fill('medel')));
+  const nej = el('button', 'knapp bred', 'Vänta på svar'); nej.onclick = stangArk; ut.append(nej); oppnaArk(ut);
+}
+// Den som öppnar en utmaningslänk ser vem som utmanar innan den går med.
+async function visaUtmanad(k) {
+  visa('utmanad'); $('utmanadNamn').value = minne.las('namn') || ''; $('utmanadInfo').textContent = ''; $('anta').disabled = true;
+  const stopp = (text) => { $('utmanadRubrik').textContent = text; $('utmanadForm').hidden = true; };
+  try {
+    const n = await anslut(), r = await n.las(k), u = r?.spel?.utmaning;
+    if (r?.spelare?.[n.uid]) return await oppnaRum(k, r);
+    if (!r?.vard) return stopp('Utmaningen finns inte längre');
+    if (u?.avbruten) return stopp('Utmaningen är tillbakadragen');
+    if (r.spel?.deltagare || folkI(r).length >= (u?.antal || 4)) return stopp('Alla platser är tagna');
+    $('utmanadRubrik').textContent = `${r.spelare?.[r.vard]?.namn || 'Någon'} utmanar dig`;
+    const andra = folkI(r).filter(([id]) => id !== r.vard).map(([, s]) => s.namn);
+    $('utmanadVilka').textContent = u?.antal > 2 ? `Ni blir ${u.antal} spelare.${andra.length ? ' Redan med: ' + andra.join(', ') + '.' : ''}` : 'Ett brädspel där man bygger hörn mot hörn. Inget att installera.';
+    $('anta').disabled = false;
+  } catch { $('utmanadInfo').textContent = 'Ingen kontakt med servern. Ladda om sidan och försök igen.'; }
+  $('anta').onclick = async () => {
+    const namn = $('utmanadNamn').value.trim(); if (!namn) { $('utmanadInfo').textContent = 'Skriv ditt namn först.'; return $('utmanadNamn').focus(); }
+    minne.spara('namn', namn); $('namn').value = namn; $('anta').disabled = true; $('utmanadInfo').textContent = 'Ansluter …';
+    try { await gaMed(k, namn); await oppnaRum(k); } catch (e) { if (/^(Alla|Utmaningen)/.test(e.message)) stopp(e.message.replace(/\.$/, '')); $('utmanadInfo').textContent = /^(Alla|Utmaningen|Det finns)/.test(e.message) ? '' : 'Ingen kontakt med servern. Försök igen.'; $('anta').disabled = false; }
   };
 }
-async function dela(text) { // mobilens egen delningsruta, annars kopieras texten
-  const url = location.href;
+// En gång, efter första draget: den som inte har notiser får veta att de finns.
+function tipsaOmNotiser() {
+  if (minne.las('notistips') || !['av', 'installera'].includes(Notis.lage())) return;
+  minne.spara('notistips', true);
+  setTimeout(() => {
+    if (!p?.kod || p.spel.klar || $('spel').hidden || !$('ark').hidden) return;
+    const ut = el('div'), val = el('div', 'notisval'), ok = el('button', 'knapp bred', 'Klar');
+    ut.append(el('h3', '', 'Få veta när det är din tur'), el('p', 'info', 'Då kan du stänga spelet så länge.' + (Notis.iphone && !Notis.installerad ? ' På iPhone behöver spelet ligga på hemskärmen först.' : '')), val, ok);
+    ok.onclick = stangArk; Notis.ritaVal(val); oppnaArk(ut);
+  }, 1500);
+}
+async function dela(text, url) { // mobilens egen delningsruta, annars kopieras texten
   if (navigator.share) return navigator.share({ title: 'Hörnsten', text, url }).catch(() => {});
   try { await navigator.clipboard.writeText(`${text} ${url}`); notis('Kopierat, klistra in i ett meddelande'); } catch { prompt('Kopiera länken', url); }
 }
-$('delaKod').onclick = () => dela(`Spela Hörnsten med mig! Rumskod ${kod}`);
+function bjudIn(sjalv) {
+  const bas = location.href.split('#')[0];
+  if (!rum?.spel?.utmaning && !sjalv) return dela(`Spela Hörnsten med mig! Rumskod ${kod}`, `${bas}#${kod}`);
+  if (sjalv && !navigator.share) return; // på datorn kopieras länken först när man trycker
+  dela(`${minne.las('namn')} utmanar dig i Hörnsten! Tryck här för att spela:`, `${bas}#${kod}-utmaning`);
+}
+$('delaKod').onclick = $('skickaUtm').onclick = () => bjudIn();
 
 // ---------- Chatt ----------
 // chatt: de 50 senaste [{ id, uid, text, tid }]. Vad man har läst sparas i rummet, så att det gäller på alla ens enheter.
@@ -642,7 +724,7 @@ async function foljPartier() {
     if (!r?.spelare?.[n.uid]) { delete rumData[k]; glomRum(k); return ritaPartier(); } // raderat rum, eller inte med längre
     rumData[k] = r; markera(k);
     if (r.senast && r.senast !== lasRummen()[k].senast) { andraRum(k, { senast: r.senast }); ritaPartier(); }
-    const nyckel = JSON.stringify([2, r.spel, Object.keys(r.drag?.[r.spel?.omgang] || {}).length, r.spel ? 0 : [r.spelare, r.bottar]]);
+    const nyckel = JSON.stringify([2, r.spel, Object.keys(r.drag?.[r.spel?.omgang] || {}).length, r.spel?.deltagare ? 0 : [r.spelare, r.bottar]]);
     if (lasRummen()[k].nyckel === nyckel) return;
     try { andraRum(k, { nyckel, rad: rumsRad(r, n.uid, k), tid: Date.now() }); } catch { return; }
     ritaPartier();
@@ -694,15 +776,15 @@ async function oppnaFranLista(k, knapp) {
   } catch { notis('Ingen kontakt med servern. Försök igen.'); } finally { knapp.disabled = false; }
 }
 function fragaBort(k, lokalt, rad) {
-  const ut = el('div'), startat = !!rad.startat;
-  ut.append(el('h3', '', k && !startat ? 'Lämna rummet?' : 'Ta bort partiet?'), el('p', 'info',
-    lokalt ? 'Partiet raderas och går inte att få tillbaka.' : !startat ? 'Du går ur rummet. De andra kan starta utan dig.'
+  const ut = el('div'), startat = !!rad.startat, min = rad.utmanare && !rad.slut;
+  ut.append(el('h3', '', min ? 'Dra tillbaka utmaningen?' : k && !startat ? 'Lämna rummet?' : 'Ta bort partiet?'), el('p', 'info',
+    lokalt ? 'Partiet raderas och går inte att få tillbaka.' : min ? 'Länken du skickade slutar fungera.' : !startat ? 'Du går ur rummet. De andra kan starta utan dig.'
       : rad.slut ? 'Det försvinner bara ur din lista.' : `Det försvinner bara ur din lista. De andra väntar fortfarande på dig. Rumskoden ${k} tar dig tillbaka.`));
-  const ja = el('button', 'knapp ljus bred', k && !startat ? 'Lämna' : 'Ta bort'), nej = el('button', 'knapp bred', 'Avbryt');
+  const ja = el('button', 'knapp ljus bred', min ? 'Dra tillbaka' : k && !startat ? 'Lämna' : 'Ta bort'), nej = el('button', 'knapp bred', 'Avbryt');
   nej.onclick = stangArk;
   ja.onclick = () => {
     if (lokalt) minne.spara('partier', lasLokala().filter((s) => s.id !== lokalt.id));
-    else { glomRum(k); if (!startat) anslut().then((n) => n.skriv(k, { [`spelare/${n.uid}`]: null })).catch(() => {}); }
+    else { glomRum(k); if (!startat) anslut().then((n) => n.skriv(k, { [`spelare/${n.uid}`]: null, ...(min ? { spel: { utmaning: { antal: 4, avbruten: true } } } : {}) })).catch(() => {}); }
     stangArk(); ritaPartier();
   };
   ut.append(ja, nej); oppnaArk(ut);
@@ -768,7 +850,8 @@ function ritaRegelbild() {
 
 // ---------- Start ----------
 const viaChatt = /^#[A-Z]{5}-chatt$/i.test(location.hash); // tryck på en chattnotis
-if (viaChatt || /^#[A-Z]{5}$/i.test(location.hash)) { // inbjudningslänk, eller tillbaka till ett pågående rum
+if (/^#[A-Z]{5}-utmaning$/i.test(location.hash)) visaUtmanad(location.hash.slice(1, 6).toUpperCase());
+else if (viaChatt || /^#[A-Z]{5}$/i.test(location.hash)) { // inbjudningslänk, eller tillbaka till ett pågående rum
   const k = location.hash.slice(1, 6).toUpperCase(); oppnaChattI = viaChatt ? k : null; $('kod').value = k; visa('nat');
   if ($('namn').value) $('gaMed').click(); else $('natInfo').textContent = 'Skriv ditt namn och tryck på Gå med.';
 } else visa('start');

@@ -5,7 +5,7 @@ const [, , port, ut] = process.argv, bas = `http://localhost:${port}/`;
 (async () => {
   const b = await chromium.launch({ executablePath: '/usr/bin/chromium' });
   const fel = [], ny = async (ctx, u = '') => { const s = await ctx.newPage(); s.on('pageerror', (e) => fel.push(e.stack)); s.on('console', (m) => m.type() === 'error' && fel.push(m.text())); await s.goto(bas + u); return s; };
-  const mobil = (w, h) => b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
+  const mobil = async (w, h) => { const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }); await c.addInitScript(() => localStorage.setItem('hs-notistips', 'true')); return c; };
   const bild = (s, n) => s.screenshot({ path: `${ut}/${n}.png` });
   const passar = async (s, n) => { const o = await s.evaluate(() => [document.documentElement.scrollWidth - innerWidth, document.documentElement.scrollHeight - innerHeight]); assert.ok(o[0] <= 0, n + ' sidled ' + o); return o; };
   const lagg = async (s) => { // tryck på första möjliga biten och lägg den
@@ -39,7 +39,7 @@ const [, , port, ut] = process.argv, bas = `http://localhost:${port}/`;
       await s.waitForTimeout(1900); await bild(s, 'slut-390'); assert.match(await s.locator('#ark h3').textContent(), /vann|seger/);
       await s.locator('#ark .knapp').first().tap(); assert.equal(await s.locator('#hylla button').count(), 21);
       for (let i = 0; i < 90 && (await s.locator('#lagg').textContent()) === 'Lägg'; i++) { await lagg(s); await s.waitForTimeout(20); }
-      await s.waitForTimeout(1500); await s.tap('text=Till startsidan'); assert.ok(await s.locator('#start').isVisible() && await s.locator('#ark').isHidden() && await s.locator('#partier').isHidden());
+      await s.waitForTimeout(1500); await s.tap('#ark >> text=Till startsidan'); assert.ok(await s.locator('#start').isVisible() && await s.locator('#ark').isHidden() && await s.locator('#partier').isHidden());
     }
     await ctx.close();
   }

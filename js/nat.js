@@ -86,12 +86,13 @@ export async function anslut() {
 const TECKEN = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // utan I och O, som liknar siffror
 const nyKod = (langd = 5) => Array.from(crypto.getRandomValues(new Uint32Array(langd)), (n) => TECKEN[n % TECKEN.length]).join('');
 
-export async function skapaRum(namn) {
+export async function skapaRum(namn, utmana = 0) { // utmana: antal spelare om rummet är en utmaning
   const n = await anslut();
   for (let i = 0; ; i++) {
     const kod = nyKod();
     try {
       await n.skriv(kod, { vard: n.uid, skapad: Date.now(), [`spelare/${n.uid}`]: { namn, tid: Date.now() } });
+      if (utmana) await n.skriv(kod, { spel: { utmaning: { antal: utmana } } });
       return kod;
     } catch (e) { if (i > 2) throw e; } // koden var upptagen, prova en ny
   }
@@ -101,7 +102,11 @@ export async function gaMed(kod, namn) {
   const n = await anslut(), rum = await n.las(kod);
   if (!rum?.vard) throw new Error('Det finns inget rum med den koden.');
   if (rum.spelare?.[n.uid]) return;
-  if (rum.spel) throw new Error('Partiet har redan börjat. Är du med i det? Öppna spelet där du gick med, till exempel från hemskärmen.');
-  if (Object.keys(rum.spelare || {}).length + (rum.bottar?.length || 0) >= 4) throw new Error('Rummet är fullt.');
+  const u = rum.spel?.utmaning, antal = Object.keys(rum.spelare || {}).length;
+  if (u?.avbruten) throw new Error('Utmaningen är tillbakadragen.');
+  if (u && (rum.spel.deltagare || antal >= u.antal)) throw new Error('Alla platser är tagna.');
+  if (rum.spel?.deltagare) throw new Error('Partiet har redan börjat. Är du med i det? Öppna spelet där du gick med, till exempel från hemskärmen.');
+  if (antal + (rum.bottar?.length || 0) >= 4) throw new Error('Rummet är fullt.');
   await n.skriv(kod, { [`spelare/${n.uid}`]: { namn, tid: Date.now() } });
+  if (u) n.signal(kod); // utmanaren får en notis när alla är med
 }

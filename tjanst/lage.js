@@ -1,6 +1,6 @@
 // Räknar ut vems tur det är i ett rum, ur samma draglista som mobilerna använder.
 import * as R from '../js/regler.js';
-import { farPaminna } from '../js/partier.js';
+import { farPaminna, folkI } from '../js/partier.js';
 
 export const lasRum = R.lasRum;
 
@@ -11,6 +11,16 @@ export function notistext(l, kod) {
     return { titel: 'Partiet är slut', text: v.length > 1 ? `Delad seger: ${v.join(' och ')}` : `${v[0]} vann`, kod };
   }
   return { titel: 'Din tur i Hörnsten', text: l.senast ? `${kort(l.senast.namn)} har lagt sin bit` : 'Partiet har börjat, du lägger först', kod };
+}
+
+// Alla har antagit utmaningen, men utmanaren har inte startat partiet än.
+export function utmaningsnotis(rum, kod) {
+  const u = rum?.spel?.utmaning;
+  if (!u || u.avbruten || rum.spel.deltagare || !rum.spelare?.[rum.vard]) return null;
+  const folk = folkI(rum);
+  if (folk.length < u.antal) return null;
+  const andra = folk.filter(([id]) => id !== rum.vard).map(([, s]) => kort(s.namn));
+  return { titel: 'Hörnsten', text: andra.length === 1 ? `${andra[0]} antog din utmaning. Du börjar!` : 'Alla har antagit din utmaning. Du börjar!', kod };
 }
 
 // Påminnelse till den som står på tur. Ger null om den inte får skickas just nu.
@@ -37,5 +47,7 @@ const DYGN = 24 * 3600000;
 export function skaBort(rum, stilla) {
   if (Object.keys(rum?.online || {}).length || stilla < DYGN) return false;
   if (stilla >= 14 * DYGN) return true;
+  const u = rum?.spel?.utmaning;
+  if (u && !u.avbruten && !rum.spel.deltagare) return stilla >= 7 * DYGN; // obesvarad utmaning
   try { const l = lasRum(rum); return !l || l.spel.klar; } catch { return true; } // trasigt rum
 }

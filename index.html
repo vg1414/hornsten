@@ -44,12 +44,28 @@
 <main id="nat" class="vy" hidden>
   <header><button class="ikon" data-till="start" aria-label="Tillbaka"><svg><use href="#i-bak"/></svg></button><h2>Var sin mobil</h2></header>
   <label class="falt">Ditt namn<input id="namn" maxlength="14" autocomplete="off" placeholder="T.ex. Kim"></label>
-  <button id="skapaRum" class="knapp ljus">Skapa ett rum</button>
-  <div class="eller">eller gå med</div>
+  <div class="utmanrad"><span id="utmanText">Antal spelare</span><div id="utmanAntal" class="segment" role="group" aria-labelledby="utmanText"><button aria-pressed="true">2</button><button aria-pressed="false">3</button><button aria-pressed="false">4</button></div></div>
+  <button id="utmana" class="knapp ljus">Utmana någon</button>
+  <p class="info">Skicka en länk. De andra svarar när de vill, utan att installera något.</p>
+  <div class="eller">eller spela direkt</div>
+  <button id="skapaRum" class="knapp">Skapa ett rum</button>
   <div class="rad"><input id="kod" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Rumskod" aria-label="Rumskod"><button id="gaMed" class="knapp">Gå med</button></div>
   <p id="natInfo" class="info" role="status"></p>
   <button id="tillEnhet" class="lank" data-till="enhet" hidden>Spelar du redan på en annan enhet?</button>
   <div class="notisval" hidden></div>
+  <footer>Made by: David Hefner</footer>
+</main>
+
+<main id="utmanad" class="vy" hidden>
+  <h1 id="utmanadRubrik">Du är utmanad!</h1>
+  <div id="utmanadForm" class="knappar">
+    <p id="utmanadVilka" class="ingress"></p>
+    <label class="falt">Ditt namn<input id="utmanadNamn" maxlength="14" autocomplete="off" placeholder="T.ex. Kim"></label>
+    <button id="anta" class="knapp ljus">Anta utmaningen</button>
+    <button class="knapp" data-ark="regler">Se hur man spelar</button>
+  </div>
+  <p id="utmanadInfo" class="info" role="status"></p>
+  <button class="lank" data-till="start">Till startsidan</button>
   <footer>Made by: David Hefner</footer>
 </main>
 
@@ -66,9 +82,10 @@
 </main>
 
 <main id="lobby" class="vy" hidden>
-  <header><button class="ikon" id="lamnaLobby" aria-label="Tillbaka"><svg><use href="#i-bak"/></svg></button><h2>Rummet</h2></header>
+  <header><button class="ikon" id="lamnaLobby" aria-label="Tillbaka"><svg><use href="#i-bak"/></svg></button><h2 id="lobbyRubrik">Rummet</h2></header>
   <button id="delaKod" class="kodruta"><span id="visaKod"></span><small>Tryck för att bjuda in</small></button>
   <div id="lobbyLista" class="lista"></div>
+  <button id="skickaUtm" class="knapp ljus" hidden>Skicka utmaningen</button>
   <p id="lobbyInfo" class="info"></p>
   <div class="notisval" hidden></div>
   <button id="startaNat" class="knapp ljus">Starta</button>

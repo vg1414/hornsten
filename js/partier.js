@@ -35,9 +35,22 @@ export function lokalRad(deltagare, spel) {
   return { ...rad, namn: 'Samma mobil: ' + rad.namn };
 }
 
+// De som har en plats i rummet, den som skapade det först. En utmaning har lika många platser som skaparen valde.
+export function folkI(rum) {
+  return Object.entries(rum.spelare || {}).sort((a, b) => (b[0] === rum.vard) - (a[0] === rum.vard) || a[1].tid - b[1].tid).slice(0, rum.spel?.utmaning?.antal || 4);
+}
+
 export function rumsRad(rum, uid, kod) {
   const l = R.lasRum(rum);
   if (l) return sammanfatta(l.deltagare, l.spel, l.deltagare.findIndex((d) => d.uid === uid));
+  const u = rum.spel?.utmaning;
+  if (u) {
+    const folk = folkI(rum), kvar = u.antal - folk.length, min = rum.vard === uid;
+    const rad = { namn: folk.filter(([id]) => id !== uid).map(([, s]) => s.namn).join(', ') || 'Utmaning', startat: false, min: false, slut: false, utmanare: min };
+    if (u.avbruten) return { ...rad, slut: true, lage: 'Utmaningen är tillbakadragen' };
+    if (!kvar) return { ...rad, min, lage: min ? 'Alla är med, tryck och börja' : 'Väntar på start' };
+    return { ...rad, lage: folk.length < 2 ? 'Väntar på svar' : `Väntar på ${kvar} till` };
+  }
   const andra = Object.entries(rum.spelare).filter(([id]) => id !== uid).map(([, s]) => s.namn), antal = 1 + andra.length + Object.keys(rum.bottar || {}).length;
   return { namn: andra.join(', ') || `Rum ${kod}`, startat: false, min: false, slut: false, lage: antal < 2 ? 'Väntar på spelare' : rum.vard === uid ? 'Redo att starta' : 'Väntar på start' };
 }

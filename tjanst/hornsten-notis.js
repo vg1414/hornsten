@@ -10,7 +10,7 @@ import config from '../js/firebase-config.js';
 import { valjDrag } from '../js/dator.js';
 import { dragTillText } from '../js/regler.js';
 import { skicka, nyaNycklar } from './webbpush.js';
-import { lasRum, notistext, skaBort, chattnotiser, paminnelse } from './lage.js';
+import { lasRum, notistext, skaBort, chattnotiser, paminnelse, utmaningsnotis } from './lage.js';
 
 const FIL = (process.env.STATE_DIRECTORY || os.homedir() + '/.config/hornsten') + '/notis.json', SIDA = 'https://vg1414.github.io/hornsten/';
 const vanta = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -57,6 +57,12 @@ async function skot(kod, signal) {
     let nyckel = null;
     for (let varv = 0; varv < 90 && aktuell(); varv++) {
       const rum = await db('GET', `rum/${kod}`), l = lasRum(rum);
+      if (!l && utmaningsnotis(rum, kod)) {
+        if (rum.online?.[rum.vard]) await vanta(20000); // har utmanaren rummet öppet startar det själv
+        const r2 = await db('GET', `rum/${kod}`), q = aktuell() && utmaningsnotis(r2, kod);
+        if (q) await notis(r2.vard, q, `${kod} utmaning`);
+        break;
+      }
       if (!l || !aktuell()) break;
       if (l.tur?.dator) {
         const nu = `${l.omgang}/${l.nr}`;

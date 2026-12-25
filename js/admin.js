@@ -41,13 +41,14 @@ export function tolka(kod, rum, nu = Date.now()) {
     }
     return { ...rad, del: 'pagar', lage: `${genitiv(String(l.tur.namn))} tur` };
   }
-  if (rum.spel) throw new Error('trasigt spel');
+  const utm = rum.spel?.utmaning;
+  if (rum.spel && !utm) throw new Error('trasigt spel');
   const sp = Object.entries(rum.spelare && typeof rum.spelare === 'object' ? rum.spelare : {});
   const namn = sp.map(([uid, s]) => ({ text: String(s?.namn ?? '?'), framme: framme(uid) }));
   const bottar = Array.isArray(rum.bottar) ? rum.bottar.length : lista(rum.bottar).length;
   if (bottar) namn.push({ text: bottar === 1 ? '1 dator' : `${bottar} datorer`, framme: false });
   if (!namn.length) throw new Error('tomt rum');
-  return { kod, del: 'vantar', namn, lage: sp.length + bottar < 2 ? 'Väntar på spelare' : 'Väntar på start', drag: null, senast: null, skapad, uids: sp.map(([u]) => u) };
+  return { kod, del: 'vantar', namn, lage: utm ? (utm.avbruten ? 'Tillbakadragen utmaning' : `Utmaning, ${sp.length} av ${utm.antal} är med`) : sp.length + bottar < 2 ? 'Väntar på spelare' : 'Väntar på start', drag: null, senast: null, skapad, uids: sp.map(([u]) => u) };
 }
 
 export function bygg(rum, nu = Date.now()) {
