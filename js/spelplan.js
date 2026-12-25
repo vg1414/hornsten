@@ -156,7 +156,7 @@ function ritaLappar() {
     k.classList.toggle('fast', p.spel.fast[f]);
     const n = el('span', 'n', delad ? 'Delad' : d.namn);
     if (!delad && p.kod && d.uid && d.uid !== uid && rum.online?.[d.uid]) n.prepend(lampa());
-    k.append(n, el('b', forraRutor[f] > R.fargpoang(p.spel, f).rutor ? 'hopp' : '', delad ? '' : R.fargpoang(p.spel, f).rutor), el('small', '', delad ? 'räknas inte' : p.spel.fast[f] ? ' klar' : ' kvar'));
+    k.append(n, el('b', forraRutor[f] > R.fargpoang(p.spel, f).rutor ? 'hopp' : '', delad ? '' : R.fargpoang(p.spel, f).rutor), el('small', '', delad ? 'räknas ej' : p.spel.fast[f] ? ' klar' : ' kvar'));
     return k;
   }));
   forraRutor = [0, 1, 2, 3].map((f) => R.fargpoang(p.spel, f).rutor);

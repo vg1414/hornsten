@@ -159,7 +159,7 @@ details > .info { padding-bottom: 16px; }
 #spel { height: 100dvh; min-height: 0; max-width: none; padding: calc(env(safe-area-inset-top) + 6px) 0 calc(env(safe-area-inset-bottom) + 4px); gap: 6px; overflow: hidden; touch-action: none; }
 .topp { display: flex; align-items: center; padding: 0 4px 0 8px; width: 100%; max-width: 620px; margin: 0 auto; }
 .topp .ikon { width: 38px; }
-#tillLobby { margin-left: -8px; }
+#tillLobby { margin: 0 4px 0 -8px; }
 #lappar { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 5px; }
 .lapp { position: relative; padding: 6px 8px 7px; border-radius: 12px; background: var(--yta); min-width: 0; font-size: 12px; line-height: 1.25; transition: background .3s, opacity .3s; overflow: hidden; }
 .lapp { text-align: left; }
@@ -222,7 +222,7 @@ details > .info { padding-bottom: 16px; }
   #hylla { height: auto; flex: 0 1 440px; grid-template: repeat(5, 1fr) / repeat(5, 1fr); padding: 14px 8px; border: 0; border-radius: 16px; }
 }
 
-@media (max-width: 480px) { .lapp { padding-inline: 6px; } .lapp .n { font-size: 11px; letter-spacing: -.03em; } .topp { padding-right: 0; } .topp .ikon { width: 32px; } #tillLobby { width: 28px !important; margin-left: -6px; } #lappar { gap: 4px; } }
+@media (max-width: 480px) { .lapp { padding-inline: 6px; } .lapp .n { font-size: 11px; letter-spacing: -.03em; } .topp { padding-right: 0; } .topp .ikon { width: 32px; } #tillLobby { width: 30px !important; margin: 0 4px 0 -8px; } #tillLobby svg { margin-left: -5px; } #lappar { gap: 4px; } }
 
 /* Bottenark */
 #skugga { position: fixed; inset: 0; z-index: 10; background: rgba(8,8,10,.6); animation: tona .25s; touch-action: none; }
