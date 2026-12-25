@@ -30,7 +30,7 @@ const rot = path.join(__dirname, '..', 'js');
   };
   const b = await chromium.launch({ executablePath: '/usr/bin/chromium' }), fel = [];
   const sida = async (bredd, d, o = {}) => {
-    const c = await b.newContext({ viewport: { width: bredd, height: bredd > 700 ? 900 : 844 }, deviceScaleFactor: bredd > 700 ? 1 : 2 });
+    const c = await b.newContext({ reducedMotion: 'reduce', viewport: { width: bredd, height: bredd > 700 ? 900 : 844 }, deviceScaleFactor: bredd > 700 ? 1 : 2 });
     const p = await c.newPage(); p.on('pageerror', (e) => fel.push(e.stack)); p.on('console', (m) => m.type() === 'error' && fel.push(m.text()));
     await p.addInitScript((x) => { window.__admin = x; }, { rum: d, ...o });
     await p.goto(bas); await p.locator('#innehall:not([hidden]), #nekad:not([hidden])').waitFor(); return p;

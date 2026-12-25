@@ -1,11 +1,11 @@
-// Spelar appen på riktigt i Chromium. Kör: node test/webb.test.cjs <port> <bildmapp>
+// Spelar appen på riktigt i Chromium. Kör: node test/webb.test.cjs <port> <bildmapp> [390|375|360|nat|dator]
 const os = require('os'), assert = require('assert/strict');
 const { chromium } = require(os.homedir() + '/.local/lib/pw/node_modules/playwright-core');
-const [, , port, ut] = process.argv, bas = `http://localhost:${port}/`;
+const [, , port, ut, del] = process.argv, bas = `http://localhost:${port}/`;
 (async () => {
   const b = await chromium.launch({ executablePath: '/usr/bin/chromium' });
   const fel = [], ny = async (ctx, u = '') => { const s = await ctx.newPage(); s.on('pageerror', (e) => fel.push(e.stack)); s.on('console', (m) => m.type() === 'error' && fel.push(m.text())); await s.goto(bas + u); return s; };
-  const mobil = async (w, h) => { const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }); await c.addInitScript(() => localStorage.setItem('hs-notistips', 'true')); return c; };
+  const mobil = async (w, h, lugn) => { const c = await b.newContext({ reducedMotion: lugn ? 'reduce' : 'no-preference', viewport: { width: w, height: h }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }); await c.addInitScript(() => localStorage.setItem('hs-notistips', 'true')); return c; };
   const bild = (s, n) => s.screenshot({ path: `${ut}/${n}.png` });
   const passar = async (s, n) => { const o = await s.evaluate(() => [document.documentElement.scrollWidth - innerWidth, document.documentElement.scrollHeight - innerHeight]); assert.ok(o[0] <= 0, n + ' sidled ' + o); return o; };
   const lagg = async (s) => { // tryck på första möjliga biten och lägg den
@@ -13,7 +13,7 @@ const [, , port, ut] = process.argv, bas = `http://localhost:${port}/`;
   };
   const antal = (s) => s.evaluate(() => JSON.parse(localStorage['hs-partier'] || '[]')[0]?.drag.length ?? 0);
 
-  for (const [w, h] of [[390, 844], [375, 667], [360, 640]]) {
+  for (const [w, h] of [[390, 844], [375, 667], [360, 640]].filter(([w]) => !del || del === String(w))) {
     const ctx = await mobil(w, h), s = await ny(ctx); await s.waitForTimeout(1600);
     console.log(w, 'start spill', await passar(s, 'start')); await bild(s, `start-${w}`);
     await s.tap('#start [data-ark=regler]'); await s.waitForTimeout(500); await bild(s, `regler-${w}`);
@@ -44,8 +44,8 @@ const [, , port, ut] = process.argv, bas = `http://localhost:${port}/`;
     await ctx.close();
   }
 
-  { // var sin mobil: tre personer + en dator, mot låtsasservern
-    const ctx = await mobil(390, 844), sidor = [];
+  if (!del || del === 'nat') { // var sin mobil: tre personer + en dator, mot låtsasservern
+    const ctx = await mobil(390, 844, true), sidor = [];
     const a = await ny(ctx, '?testnat'); await a.tap('#tillNat'); await a.fill('#namn', 'Anna'); await a.tap('#skapaRum');
     await a.locator('#lobbyLista .plats').first().waitFor(); const kod = await a.locator('#visaKod').textContent(); sidor.push(a);
     for (const n of ['Bosse', 'Cim']) { const s = await ny(ctx, '?testnat'); await s.tap('#tillNat'); await s.fill('#namn', n); await s.fill('#kod', kod.toLowerCase()); await s.tap('#gaMed'); await s.locator('#lobbyLista .plats').first().waitFor(); sidor.push(s); }
@@ -74,7 +74,7 @@ const [, , port, ut] = process.argv, bas = `http://localhost:${port}/`;
     assert.equal(await sidor[1].locator('#hylla button').count(), 21);
     await a.tap('[data-ark=meny]'); await a.tap('#lamna'); assert.ok(await a.locator('#start').isVisible() && await a.locator('#partiLista .parti').count() === 1); await ctx.close();
   }
-  { const ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2 }), s = await ny(ctx); await s.click('#tillLokal');
+  if (!del || del === 'dator') { const ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2 }), s = await ny(ctx); await s.click('#tillLokal');
     await s.locator('.typ').nth(1).click(); await s.click('#startaLokal');
     for (let i = 0; i < 7; i++) { await s.locator('#status:has-text("Din tur")').waitFor(); await s.locator('#hylla button:not(.nej)').first().click(); await s.keyboard.press('Enter'); await s.waitForTimeout(200); }
     await s.locator('#status:has-text("Din tur")').waitFor(); await s.waitForTimeout(500); await passar(s, 'dator'); await bild(s, 'dator'); }

@@ -11,7 +11,7 @@ const assert = require('assert/strict'), { chromium } = require(require('os').ho
     try { if (metod === 'las') await D.get(r); else await D.set(r, byt(varde)); return true; } catch (e) { if (/permission/i.test(e.message + e.code)) return false; throw e; }
   }, op);
   const a = await ny(), k = await ny(), u = await ny();
-  const kod = await a.evaluate(async () => (await import('/js/nat.js')).skapaRum('Test A')); await k.evaluate(async (x) => (await import('/js/nat.js')).gaMed(x, 'Test K'), kod);
+  const kod = await a.evaluate(async () => (await import('/js/nat.js')).skapaRum('§Test A')); await k.evaluate(async (x) => (await import('/js/nat.js')).gaMed(x, '§Test K'), kod);
   const uidA = await a.evaluate(async () => (await (await import('/js/nat.js')).anslut()).uid), f = 'QX' + Array.from({ length: 6 }, () => 'ABCDEFGH'[Math.random() * 8 | 0]).join('');
   const m = { uid: 'MIG', text: 'Hej', tid: 'TID' }, flytt = { uid: 'MIG', token: 't', namn: 'A', tid: 'TID' };
   let fel = 0, antal = 0;

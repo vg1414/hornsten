@@ -18,6 +18,8 @@ async function firebase() {
   return {
     uid,
     skriv: (kod, andring) => D.update(rum(kod), andring),
+    // Draget och tiden sparas i samma steg, så att ingen hinner se det nya draget med den gamla tiden.
+    lagg: (kod, vag, text) => D.update(rum(kod), { [vag]: text, senast: D.serverTimestamp() }),
     las: async (kod) => (await D.get(rum(kod))).val(),
     lyssna: (kod, cb) => D.onValue(rum(kod), (s) => cb(s.val())),
     // Väcker tjänsten som skickar notiser. Spelet fungerar även om den inte svarar.

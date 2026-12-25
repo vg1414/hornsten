@@ -3,7 +3,7 @@ const assert = require('assert/strict'), { chromium } = require(require('os').ho
 const [, , port, ut] = process.argv, bas = `http://localhost:${port}/?testnat`;
 (async () => {
   const b = await chromium.launch({ executablePath: '/usr/bin/chromium' }), fel = [];
-  const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
+  const c = await b.newContext({ reducedMotion: 'reduce', viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
   await c.addInitScript(() => { // eget minne per flik, och delningsrutan sparas i stället för att visas
     for (const f of ['getItem', 'setItem', 'removeItem']) { const g = Storage.prototype[f]; Storage.prototype[f] = function (k, ...r) { return g.call(String(k).startsWith('hs-') ? sessionStorage : this, k, ...r); }; }
     window.delat = []; navigator.share = async (d) => { window.delat.push(d); };

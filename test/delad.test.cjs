@@ -1,7 +1,7 @@
 // Tre spelare: den delade färgen märks ut varje gång. Kör: node test/delad.test.cjs <port> <bildmapp>
 const assert = require('assert/strict'), { chromium } = require(require('os').homedir() + '/.local/lib/pw/node_modules/playwright-core');
 (async () => {
-  const b = await chromium.launch({ executablePath: '/usr/bin/chromium' }), s = await (await b.newContext({ viewport: { width: 360, height: 640 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true })).newPage(), fel = [];
+  const b = await chromium.launch({ executablePath: '/usr/bin/chromium' }), s = await (await b.newContext({ reducedMotion: 'reduce', viewport: { width: 360, height: 640 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true })).newPage(), fel = [];
   s.on('pageerror', (e) => fel.push(e.stack)); await s.goto(`http://localhost:${process.argv[2]}/`); await s.tap('#tillLokal'); await s.locator('.typ').nth(2).tap(); await s.tap('#startaLokal');
   const lagg = async () => { await s.locator('#hylla button:not(.nej)').first().tap(); await s.tap('#lagg'); await s.waitForTimeout(120); }, status = () => s.locator('#status').textContent();
   for (let varv = 0; varv < 2; varv++) {

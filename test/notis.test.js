@@ -40,4 +40,5 @@ assert.deepEqual([skaBort({ vard: 'a' }, D - 1), skaBort({ vard: 'a' }, D)], [fa
   assert.match(utmaningsnotis(u(3, 3), 'ABCDE').text, /^Alla har/); assert.equal(utmaningsnotis(u(2, 2, { avbruten: true }), 'ABCDE'), null); assert.equal(lasRum(u(2, 2)), null);
   assert.deepEqual([skaBort(u(2, 1), 6 * D), skaBort(u(2, 1), 7 * D), skaBort(u(2, 1, { avbruten: true }), D)], [false, true, true]);
 }
+assert.deepEqual([skaBort({ spelare: { a: { namn: '§A' } } }, D / 24), skaBort({ spelare: { a: { namn: '§A' }, b: { namn: 'B' } } }, D / 24)], [true, false]); // testrum
 console.log('notistest klara');

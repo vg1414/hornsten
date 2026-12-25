@@ -172,7 +172,7 @@ async function stada() {
   h.paminnda = Object.fromEntries(Object.entries(h.paminnda || {}).filter(([k]) => k in h.aktiv));
   let bort = 0;
   for (const kod of koder) {
-    if (nu - h.aktiv[kod] < 24 * 3600000) continue; // läs inte rum som ändå ska vara kvar
+    if (nu - h.aktiv[kod] < 3600000) continue; // inget rum städas tidigare än så
     const rum = await db('GET', `rum/${kod}`);
     if (!skaBort(rum, nu - h.aktiv[kod])) continue;
     for (const uid of Object.keys(rum?.spelare || {})) await db('DELETE', `mina/${uid}/${kod}`).catch(() => {});

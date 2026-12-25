@@ -4,10 +4,10 @@ const os = require('os'), assert = require('assert/strict'), crypto = require('c
 const { chromium } = require(os.homedir() + '/.local/lib/pw/node_modules/playwright-core');
 (async () => {
   const b = await chromium.launch({ executablePath: '/usr/bin/chromium' }), fel = [];
-  const ny = async (hash = '') => { const c = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }); await c.addInitScript(() => localStorage.setItem('hs-notistips', 'true')); const s = await c.newPage(); s.on('pageerror', (e) => fel.push(e.stack)); await s.goto(`http://localhost:${process.argv[2]}/${hash}`); return s; };
+  const ny = async (hash = '') => { const c = await b.newContext({ reducedMotion: 'reduce', viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }); await c.addInitScript(() => localStorage.setItem('hs-notistips', 'true')); const s = await c.newPage(); s.on('pageerror', (e) => fel.push(e.stack)); await s.goto(`http://localhost:${process.argv[2]}/${hash}`); return s; };
   const gomd = (s) => s.evaluate(() => { Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true }); document.dispatchEvent(new Event('visibilitychange')); });
-  const x = await ny(); await x.tap('#tillNat'); await x.fill('#namn', 'Xena'); await x.tap('#skapaRum'); await x.locator('#lobbyLista .plats').first().waitFor();
-  const kod = await x.locator('#visaKod').textContent(), y = await ny('#' + kod); await y.fill('#namn', 'Ylva'); await y.tap('#gaMed'); await y.locator('#lobbyLista .plats').first().waitFor();
+  const x = await ny(); await x.tap('#tillNat'); await x.fill('#namn', '§Xena'); await x.tap('#skapaRum'); await x.locator('#lobbyLista .plats').first().waitFor();
+  const kod = await x.locator('#visaKod').textContent(), y = await ny('#' + kod); await y.fill('#namn', '§Ylva'); await y.tap('#gaMed'); await y.locator('#lobbyLista .plats').first().waitFor();
   const e = crypto.createECDH('prime256v1'), m = { endpoint: 'https://fcm.googleapis.com/fcm/send/pahittad-' + Date.now(), p256dh: e.generateKeys().toString('base64url'), auth: crypto.randomBytes(16).toString('base64url') };
   await y.evaluate(async (m) => (await (await import('/js/nat.js')).anslut()).sparaPush(m), m); console.log('notisadress sparad');
   // Utomstående får varken läsa adresser eller skicka signaler.

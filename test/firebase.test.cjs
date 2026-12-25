@@ -5,14 +5,14 @@ const [, , port, ut] = process.argv;
 (async () => {
   const b = await chromium.launch({ executablePath: '/usr/bin/chromium' }), fel = [], sidor = [];
   const ny = async (hash = '') => {
-    const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }); await c.addInitScript(() => localStorage.setItem('hs-notistips', 'true')); const s = await c.newPage();
+    const c = await b.newContext({ reducedMotion: 'reduce', viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }); await c.addInitScript(() => localStorage.setItem('hs-notistips', 'true')); const s = await c.newPage();
     s.on('pageerror', (e) => fel.push(e.stack)); s.on('console', (m) => m.type() === 'error' && fel.push(m.text()));
     await s.goto(`http://localhost:${port}/${hash}`); return s;
   };
   const lobby = async (s) => { try { await s.locator('#lobbyLista .plats').first().waitFor({ timeout: 15000 }); } catch { throw new Error('Kom inte in: ' + (await s.locator('#natInfo').textContent()) + ' ' + fel.join('\n')); } };
-  const a = await ny(); sidor.push(a); await a.tap('#tillNat'); await a.fill('#namn', 'Anna'); await a.tap('#skapaRum'); await lobby(a);
+  const a = await ny(); sidor.push(a); await a.tap('#tillNat'); await a.fill('#namn', '§Anna'); await a.tap('#skapaRum'); await lobby(a);
   const kod = await a.locator('#visaKod').textContent(); console.log('rum', kod);
-  for (const n of ['Bosse', 'Cim']) { const s = await ny('#' + kod); await s.fill('#namn', n); await s.tap('#gaMed'); await lobby(s); sidor.push(s); }
+  for (const n of ['§Bosse', '§Cim']) { const s = await ny('#' + kod); await s.fill('#namn', n); await s.tap('#gaMed'); await lobby(s); sidor.push(s); }
   await a.locator('#lobbyLista .plats:has-text("Cim")').waitFor(); await a.locator('text=Lägg till dator').first().tap();
   await a.locator('#lobbyLista .plats:has-text("Lätt dator")').waitFor(); await a.tap('#startaNat');
   for (const s of sidor) await s.locator('#hylla button').first().waitFor();

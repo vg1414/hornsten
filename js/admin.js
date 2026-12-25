@@ -1,7 +1,7 @@
 // Adminsida: läser alla rum en gång (och vid "Uppdatera"). Skriver och raderar ingenting, läser inga chattar.
 import { anslut } from './nat.js';
 import * as R from './regler.js';
-import { sedan } from './partier.js';
+import { arTest, sedan } from './partier.js';
 
 const TEST = new URLSearchParams(location.search).has('testadmin');
 const SDK = 'https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js';
@@ -54,6 +54,7 @@ export function tolka(kod, rum, nu = Date.now()) {
 export function bygg(rum, nu = Date.now()) {
   const delar = { pagar: [], vantar: [], slut: [], trasiga: [] }, online = new Set(), spelare = new Set();
   for (const [kod, r] of Object.entries(rum || {})) {
+    if (arTest(r)) continue;
     try {
       if (!r || typeof r !== 'object') throw new Error('inte ett rum');
       for (const [u, v] of Object.entries(r.online && typeof r.online === 'object' ? r.online : {})) if (v === true) online.add(u);

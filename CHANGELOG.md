@@ -35,3 +35,7 @@
 - Nya knappar: huvudknapparna ser ut som spelets glasbitar, övriga har en tunn kant.
 - Rutan "Starta ändå" har tydligare val med ikon och förklaring.
 - Menyvalet att låta datorn spela för någon som är borta är borttaget.
+- Koden är uppdelad i mindre filer och testerna körs samtidigt med ett kommando. Spelet fungerar som förut.
+- Påminn-knappen kan inte längre blinka till precis efter ett drag: draget och tiden sparas i samma steg.
+- Adminsidan hoppar över testpartier.
+- Att gå till startsidan medan en bit landar ger inte längre ett fel i bakgrunden.

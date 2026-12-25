@@ -1,0 +1,113 @@
+// "Dina partier" på startsidan.
+import * as Notis from './notis.js';
+import { $, el, minne } from './bas.js';
+import { notis, oppnaArk, stangArk, visa } from './skal.js';
+import { borja, deltagare, p, ritaStyr } from './spelplan.js';
+import { kod, oppnaRum } from './rum.js';
+import { SYNK, anslut } from './nat.js';
+import { lokalRad, rumsRad, sedan } from './partier.js';
+
+// Rummen sparas som { KOD: { tid, rad, nyckel, synkad } }. Raden sparas också, så att listan syns direkt.
+if (minne.las('rum')) { minne.spara('rumlista', { [minne.las('rum')]: { tid: Date.now() } }); minne.bort('rum'); } // från äldre version
+if (minne.las('parti')) { minne.spara('partier', [{ id: Date.now(), tid: Date.now(), omgang: 1, ...minne.las('parti') }]); minne.bort('parti'); }
+const lasRummen = () => minne.las('rumlista') || {}, lasLokala = () => minne.las('partier') || [];
+function andraRum(k, andring) {
+  const alla = lasRummen();
+  if (andring) alla[k] = { ...alla[k], ...andring }; else delete alla[k];
+  minne.spara('rumlista', alla);
+}
+function glomRum(k) { if (!lasRummen()[k]) return; andraRum(k, null); if (SYNK) anslut().then((n) => n.mina(k, null)).catch(() => {}); }
+function sparaLokalt() {
+  const andra = lasLokala().filter((s) => s.id !== p.id);
+  minne.spara('partier', p.spel.klar ? andra : [{ id: p.id, tid: Date.now(), omgang: p.omgang, deltagare: p.deltagare, drag: p.drag, rad: lokalRad(p.deltagare, p.spel) }, ...andra]);
+}
+
+let foljNr = 0, slutaFoljaAlla = null, fornyad = false, visaAlla = false, ritad = '';
+const rumData = {};
+function slutaFolja() { foljNr++; slutaFoljaAlla?.(); slutaFoljaAlla = null; }
+// Medan startsidan syns följs alla rum, så att ställning och tur ändras av sig själva.
+async function foljPartier() {
+  if (!Object.keys(lasRummen()).length && !(SYNK && minne.las('namn'))) return;
+  const nr = foljNr; let n;
+  try { n = await anslut(); } catch { return; } // utan nät visas det som är sparat
+  if (nr !== foljNr) return;
+  if (!fornyad && Object.keys(lasRummen()).length) { fornyad = true; Notis.fornya(); }
+  const foljda = new Map(), sista = {};
+  const markera = (k) => { // prick på partiet om någon har skrivit något jag inte har läst
+    const m = sista[k], olast = !!m && !!rumData[k] && m.uid !== n.uid && m.tid > (rumData[k].last?.[n.uid] || 0);
+    if (lasRummen()[k] && !!lasRummen()[k].olast !== olast) { andraRum(k, { olast }); ritaPartier(); }
+  };
+  const folj = () => { for (const k of Object.keys(lasRummen())) if (!foljda.has(k)) {
+    const chattAv = SYNK && n.lyssnaChatt(k, 1, (l) => { if (nr !== foljNr) return; sista[k] = l[0]; markera(k); });
+    const av = n.lyssna(k, (r) => {
+    if (nr !== foljNr || !lasRummen()[k]) return;
+    if (!r?.spelare?.[n.uid]) { delete rumData[k]; glomRum(k); return ritaPartier(); } // raderat rum, eller inte med längre
+    rumData[k] = r; markera(k);
+    if (r.senast && r.senast !== lasRummen()[k].senast) { andraRum(k, { senast: r.senast }); ritaPartier(); }
+    const nyckel = JSON.stringify([2, r.spel, Object.keys(r.drag?.[r.spel?.omgang] || {}).length, r.spel?.deltagare ? 0 : [r.spelare, r.bottar]]);
+    if (lasRummen()[k].nyckel === nyckel) return;
+    try { andraRum(k, { nyckel, rad: rumsRad(r, n.uid, k), tid: Date.now() }); } catch { return; }
+    ritaPartier();
+    });
+    foljda.set(k, () => { av(); if (chattAv) chattAv(); });
+  } };
+  folj();
+  const minaAv = SYNK && n.lyssnaMina((mina) => {
+    if (nr !== foljNr) return;
+    for (const [k, tid] of Object.entries(mina)) andraRum(k, lasRummen()[k] ? { synkad: true } : { tid, synkad: true });
+    for (const [k, v] of Object.entries(lasRummen())) if (!(k in mina)) { if (v.synkad) andraRum(k, null); else n.mina(k, v.tid); }
+    folj(); ritaPartier();
+  });
+  slutaFoljaAlla = () => { foljda.forEach((av) => av()); if (minaAv) minaAv(); };
+}
+setInterval(() => { if (!$('start').hidden) ritaPartier(); if (p?.kod && !$('spel').hidden) ritaStyr(); }, 30000); // håller tiderna aktuella
+addEventListener('online', () => { if (!$('start').hidden) { slutaFolja(); foljPartier(); } });
+
+function ritaPartier() {
+  const alla = [
+    ...Object.entries(lasRummen()).map(([k, v]) => ({ kod: k, tid: v.senast || v.tid, drag: v.rad?.startat && v.senast, olast: !!v.olast, rad: v.rad || { namn: `Rum ${k}`, lage: 'Hämtar …' } })),
+    ...lasLokala().map((s) => ({ lokalt: s, tid: s.tid, drag: s.tid, rad: s.rad || { namn: 'Samma mobil: ' + s.deltagare.map((d) => d.namn).join(', '), lage: 'Fortsätt' } })),
+  ].sort((a, b) => !!b.rad.min - !!a.rad.min || !!a.rad.slut - !!b.rad.slut || b.tid - a.tid);
+  const nyckel = JSON.stringify([visaAlla, alla.map((q) => [q.kod || q.lokalt.id, q.rad, q.olast, q.drag && sedan(q.drag)])]);
+  $('partier').hidden = !alla.length; $('start').classList.toggle('harPartier', !!alla.length);
+  if (nyckel === ritad) return; // rita inte om i onödan, då kan ett tryck gå förlorat
+  ritad = nyckel;
+  const visas = visaAlla || alla.length <= 4 ? alla : alla.slice(0, 3);
+  $('partiLista').replaceChildren(...visas.map(({ kod: k, lokalt, rad, olast, drag }) => {
+    const ruta = el('div', 'parti' + (rad.min ? ' min' : '') + (rad.slut ? ' slut' : '')), oppna = el('button', 'oppna'), under = el('span', 'under');
+    under.append(el('span', 'lage', rad.lage), el('span', 'tid', drag ? sedan(drag) : '')); oppna.append(el('span', 'n', rad.namn), under);
+    if (olast) { ruta.classList.add('nytt'); oppna.setAttribute('aria-label', `${rad.namn}, ${rad.lage}, nytt meddelande`); }
+    oppna.onclick = () => (k ? oppnaFranLista(k, oppna) : oppnaLokalt(lokalt));
+    const bort = el('button', 'ikon'); bort.setAttribute('aria-label', `Ta bort partiet mot ${rad.namn}`); bort.innerHTML = '<svg><use href="#i-kryss"/></svg>';
+    bort.onclick = () => fragaBort(k, lokalt, rad);
+    ruta.append(oppna, bort); return ruta;
+  }));
+  if (visas.length < alla.length) { const m = el('button', 'lank', `Visa alla ${alla.length} st`); m.onclick = () => { visaAlla = true; ritaPartier(); }; $('partiLista').append(m); }
+}
+function oppnaLokalt(s) {
+  try { borja(s.deltagare, s.drag, { omgang: s.omgang, id: s.id }); } catch { notis('Partiet kunde inte läsas in'); visa('start'); }
+}
+async function oppnaFranLista(k, knapp) {
+  knapp.disabled = true;
+  try {
+    const n = await anslut(), r = rumData[k] || await n.las(k);
+    if (!r?.spelare?.[n.uid]) { glomRum(k); ritaPartier(); return notis('Partiet finns inte längre'); }
+    if (!$('start').hidden) await oppnaRum(k, r);
+  } catch { notis('Ingen kontakt med servern. Försök igen.'); } finally { knapp.disabled = false; }
+}
+function fragaBort(k, lokalt, rad) {
+  const ut = el('div'), startat = !!rad.startat, min = rad.utmanare && !rad.slut;
+  ut.append(el('h3', '', min ? 'Dra tillbaka utmaningen?' : k && !startat ? 'Lämna rummet?' : 'Ta bort partiet?'), el('p', 'info',
+    lokalt ? 'Partiet raderas och går inte att få tillbaka.' : min ? 'Länken du skickade slutar fungera.' : !startat ? 'Du går ur rummet. De andra kan starta utan dig.'
+      : rad.slut ? 'Det försvinner bara ur din lista.' : `Det försvinner bara ur din lista. De andra väntar fortfarande på dig. Rumskoden ${k} tar dig tillbaka.`));
+  const ja = el('button', 'knapp ljus bred', min ? 'Dra tillbaka' : k && !startat ? 'Lämna' : 'Ta bort'), nej = el('button', 'knapp bred', 'Avbryt');
+  nej.onclick = stangArk;
+  ja.onclick = () => {
+    if (lokalt) minne.spara('partier', lasLokala().filter((s) => s.id !== lokalt.id));
+    else { glomRum(k); if (!startat) anslut().then((n) => n.skriv(k, { [`spelare/${n.uid}`]: null, ...(min ? { spel: { utmaning: { antal: 4, avbruten: true } } } : {}) })).catch(() => {}); }
+    stangArk(); ritaPartier();
+  };
+  ut.append(ja, nej); oppnaArk(ut);
+}
+
+export { andraRum, foljPartier, glomRum, lasRummen, ritaPartier, slutaFolja, sparaLokalt };

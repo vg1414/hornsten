@@ -1,7 +1,7 @@
 // Öppnar spelet en enda gång med nät, stänger av nätet och spelar mot datorn. Kör: node test/offline.test.cjs <port>
 const assert = require('assert/strict'), { chromium } = require(require('os').homedir() + '/.local/lib/pw/node_modules/playwright-core');
 (async () => {
-  const b = await chromium.launch({ executablePath: '/usr/bin/chromium' }), c = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const b = await chromium.launch({ executablePath: '/usr/bin/chromium' }), c = await b.newContext({ reducedMotion: 'reduce', viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   const url = `http://localhost:${process.argv[2]}/`, s = await c.newPage();
   await s.goto(url); await s.evaluate(() => navigator.serviceWorker.ready); await s.waitForTimeout(1500); await s.close();
   await c.setOffline(true);

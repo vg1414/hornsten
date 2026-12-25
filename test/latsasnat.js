@@ -9,6 +9,7 @@ export default function () {
   addEventListener('storage', meddela); // lagringen kan komma fram efter meddelandet
   return {
     uid,
+    async lagg(kod, vag, text) { return this.skriv(kod, { [vag]: text, senast: Date.now() }); },
     signal() {}, async paminn(kod) { localStorage.setItem('paminnd', (localStorage.getItem('paminnd') || '') + kod + ' '); }, async senast(kod) { return this.skriv(kod, { senast: Date.now() }); }, async sparaPush() {},
     async mina(kod, tid) { const m = las('mina' + uid) || {}; if (tid) m[kod] = tid; else delete m[kod]; localStorage.setItem('rummina' + uid, JSON.stringify(m)); kanal.postMessage(1); setTimeout(meddela); },
     lyssnaMina(cb) { const f = () => cb(las('mina' + uid) || {}); lyssnare.add(f); setTimeout(f); return () => lyssnare.delete(f); },
@@ -18,7 +19,8 @@ export default function () {
     async skapaFlytt(namn) { localStorage.rumflytt = JSON.stringify({ uid, namn }); return 'ABCDEFGH'; },
     async taOver(k) { const v = las('flytt'); if (!v || k !== 'ABCDEFGH') throw new Error('Koden stämmer inte eller har gått ut.'); localStorage.removeItem('rumflytt'); sessionStorage.uid = v.uid; return v.namn; },
     las: async (kod) => las(kod),
-    async skriv(kod, andring) {
+    // En i taget: varje flik skriver hela rummet, annars kan två samtidiga skrivningar ta ut varandra.
+    skriv: (kod, andring) => navigator.locks.request('rum' + kod, async () => {
       const rum = las(kod) || {};
       for (const [vag, v] of Object.entries(andring)) {
         const delar = vag.split('/'), sist = delar.pop();
@@ -29,7 +31,8 @@ export default function () {
       }
       localStorage.setItem('rum' + kod, JSON.stringify(rum));
       kanal.postMessage(1); setTimeout(meddela);
-    },
+      await new Promise((r) => setTimeout(r, 25)); // hinner fram till de andra flikarna
+    }),
     lyssna(kod, cb) { const f = () => cb(las(kod)); lyssnare.add(f); setTimeout(f); return () => lyssnare.delete(f); },
     narvaro(kod) { this.skriv(kod, { ['online/' + uid]: true }); return () => this.skriv(kod, { ['online/' + uid]: null }); },
   };

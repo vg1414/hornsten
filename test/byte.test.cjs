@@ -9,7 +9,7 @@ const assert = require('assert/strict'), { chromium } = require(require('os').ho
   const v = await kor(ett, 'return { uid: n.uid, token: auth.currentUser.refreshToken }'), fore = await kor(tva, 'return n.uid'); assert.notEqual(v.uid, fore);
   await kor(tva, "const N = await import('/js/nat.js'); await N.bytSpelare(A, auth, auth.config.apiKey, x.uid, x.token)", v);
   for (let i = 0; i < 2; i++) { await tva.reload(); assert.equal(await kor(tva, 'await auth.currentUser.getIdToken(true); return n.uid'), v.uid); }
-  const kod = await kor(tva, "return (await import('/js/nat.js')).skapaRum('Test')");
+  const kod = await kor(tva, "return (await import('/js/nat.js')).skapaRum('§Test')");
   assert.ok(await kor(ett, "await auth.currentUser.getIdToken(true); const r = await n.las(x); await n.skriv(x, { ['spelare/' + n.uid]: null }); return r.vard === n.uid", kod));
   await b.close(); console.log('Båda enheterna är samma spelare');
 })().catch((e) => { console.error(String(e).slice(0, 500)); process.exit(1); });

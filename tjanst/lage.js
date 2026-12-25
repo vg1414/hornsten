@@ -1,6 +1,6 @@
 // Räknar ut vems tur det är i ett rum, ur samma draglista som mobilerna använder.
 import * as R from '../js/regler.js';
-import { farPaminna, folkI } from '../js/partier.js';
+import { arTest, farPaminna, folkI } from '../js/partier.js';
 
 export const lasRum = R.lasRum;
 
@@ -45,7 +45,8 @@ const DYGN = 24 * 3600000;
 // Rum som ska raderas: färdiga partier och rum som aldrig startades efter ett dygn utan
 // aktivitet, övergivna partier efter 14 dygn. Aldrig medan någon har spelet framme.
 export function skaBort(rum, stilla) {
-  if (Object.keys(rum?.online || {}).length || stilla < DYGN) return false;
+  if (Object.keys(rum?.online || {}).length || stilla < (arTest(rum) ? DYGN / 24 : DYGN)) return false;
+  if (arTest(rum)) return true;
   if (stilla >= 14 * DYGN) return true;
   const u = rum?.spel?.utmaning;
   if (u && !u.avbruten && !rum.spel.deltagare) return stilla >= 7 * DYGN; // obesvarad utmaning

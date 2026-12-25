@@ -40,6 +40,9 @@ export function folkI(rum) {
   return Object.entries(rum.spelare || {}).sort((a, b) => (b[0] === rum.vard) - (a[0] === rum.vard) || a[1].tid - b[1].tid).slice(0, rum.spel?.utmaning?.antal || 4);
 }
 
+// Testernas spelare heter något på §. De räknas inte på adminsidan och städas bort snabbt.
+export const arTest = (rum) => { const s = Object.values(rum?.spelare || {}); return s.length > 0 && s.every((q) => String(q?.namn).startsWith('§')); };
+
 export function rumsRad(rum, uid, kod) {
   const l = R.lasRum(rum);
   if (l) return sammanfatta(l.deltagare, l.spel, l.deltagare.findIndex((d) => d.uid === uid));

@@ -1,0 +1,9 @@
+// Små hjälpare som alla delar använder.
+
+const $ = (id) => document.getElementById(id);
+const el = (tagg, klass, text) => { const e = document.createElement(tagg); if (klass) e.className = klass; if (text != null) e.textContent = text; return e; };
+const minne = { las: (k) => { try { return JSON.parse(localStorage.getItem('hs-' + k)); } catch { return null; } }, spara: (k, v) => localStorage.setItem('hs-' + k, JSON.stringify(v)), bort: (k) => localStorage.removeItem('hs-' + k) };
+const NIVA = { latt: 'Lätt dator', medel: 'Medeldator', svar: 'Svår dator' };
+const prick = (f) => { const p = el('i', 'prick'); p.style.setProperty('--c', `var(--f${f})`); return p; };
+
+export { $, NIVA, el, minne, prick };
