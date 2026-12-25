@@ -33,3 +33,4 @@
 - Den fjärde färgen vid tre spelare märks ut som delad och utan poäng varje gång den läggs.
 - Efter första draget får den som saknar notiser veta att de finns, en gång.
 - Nya knappar: huvudknapparna ser ut som spelets glasbitar, övriga har en tunn kant.
+- Rutan "Starta ändå" har tydligare val med ikon och förklaring.

@@ -589,11 +589,17 @@ function ritaUtmaning(utm) {
 }
 function startaAnda() {
   const ut = el('div'), utm = rum.spel.utmaning, folk = folkI(rum), kvar = utm.antal - folk.length;
-  const val = (text, bottar) => { const k = el('button', 'knapp bred', text); k.onclick = () => { stangArk(); if (rum?.spel?.utmaning && !rum.spel.deltagare) startaNat(folkI(rum), bottar, { utmaning: utm }); }; return k; };
-  ut.append(el('h3', '', 'Starta ändå?'), el('p', 'info', 'De som inte har svarat kan inte gå med efteråt.'));
-  if (folk.length > 1) ut.append(val(`Spela med er ${folk.length} som är med`, []));
-  ut.append(val(kvar === 1 ? 'Låt datorn ta den tomma platsen' : `Låt datorn ta de ${kvar} tomma platserna`, Array(kvar).fill('medel')));
-  const nej = el('button', 'knapp bred', 'Vänta på svar'); nej.onclick = stangArk; ut.append(nej); oppnaArk(ut);
+  const val = (ikon, farg, rubrik, text, bottar) => {
+    const k = el('button', 'knapp val litet'), t = el('span', '', rubrik);
+    k.style.setProperty('--k', `var(--f${farg})`); k.innerHTML = `<svg aria-hidden="true"><use href="#i-${ikon}"/></svg>`; t.append(el('small', '', text)); k.append(t);
+    k.onclick = () => { stangArk(); if (rum?.spel?.utmaning && !rum.spel.deltagare) startaNat(folkI(rum), bottar, { utmaning: utm }); };
+    return k;
+  };
+  const namn = folk.map(([id, s]) => (id === uid ? 'Du' : s.namn)), val2 = el('div', 'knappar'), nej = el('button', 'lank bred', 'Vänta på svar');
+  if (folk.length > 1) val2.append(val('folk', 3, 'Spela utan dem', `${namn.slice(0, -1).join(', ')} och ${namn.at(-1)}`, []));
+  val2.append(val('dator', 1, 'Fyll på med datorn', kvar === 1 ? 'Datorn tar den tomma platsen' : `Datorn tar ${kvar} tomma platser`, Array(kvar).fill('medel')));
+  nej.onclick = stangArk;
+  ut.append(el('h3', '', 'Starta ändå?'), el('p', 'info', 'De som inte har svarat kan inte gå med efteråt.'), val2, nej); oppnaArk(ut);
 }
 // Den som öppnar en utmaningslänk ser vem som utmanar innan den går med.
 async function visaUtmanad(k) {

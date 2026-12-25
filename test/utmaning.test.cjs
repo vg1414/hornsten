@@ -33,9 +33,9 @@ const [, , port, ut] = process.argv, bas = `http://localhost:${port}/?testnat`;
   assert.equal(await e.locator('#lappar .n').allTextContents().then((x) => x.join()), 'Eva,Fia,Gun,Hans');
 
   // Starta ändå: datorn tar resten, respektive bara de som är med
-  const g = await ny(), l3 = await utmana(g, 'Gösta', 4); await anta(l3.url, 'Ida'); await g.bringToFront(); await vanta(g); await g.tap('#startaNat'); await g.waitForTimeout(500); await bild(g, 'utm-anda'); await g.tap('text=Låt datorn ta de 2 tomma'); await g.locator('#hylla button').first().waitFor();
+  const g = await ny(), l3 = await utmana(g, 'Gösta', 4); await anta(l3.url, 'Ida'); await g.bringToFront(); await vanta(g); await g.tap('#startaNat'); await g.waitForTimeout(500); await bild(g, 'utm-anda'); await g.tap('text=Fyll på med datorn'); await g.locator('#hylla button').first().waitFor();
   assert.equal(await g.locator('#lappar .n').allTextContents().then((x) => x.join()), 'Gösta,Ida,Medeldator,Medeldator 2'); await rubrik(l3.url, 'Alla platser är tagna');
-  const i = await ny(), l4 = await utmana(i, 'Ivar', 3); await anta(l4.url, 'Jan'); await i.bringToFront(); await vanta(i); await i.tap('#startaNat'); await i.tap('text=Spela med er 2'); await i.locator('#hylla button').first().waitFor(); assert.equal(new Set(await i.locator('#lappar .n').allTextContents()).size, 2);
+  const i = await ny(), l4 = await utmana(i, 'Ivar', 3); await anta(l4.url, 'Jan'); await i.bringToFront(); await vanta(i); await i.tap('#startaNat'); await i.tap('text=Spela utan dem'); await i.locator('#hylla button').first().waitFor(); assert.equal(new Set(await i.locator('#lappar .n').allTextContents()).size, 2);
 
   // Dra tillbaka
   const m = await ny(), l5 = await utmana(m, 'Mia', 3), o = await anta(l5.url, 'Olle'); await m.bringToFront(); await m.tap('#lamnaLobby'); await vanta(m); await m.tap('.parti .ikon'); assert.match(await m.locator('#ark h3').textContent(), /Dra tillbaka/); await m.tap('#ark .knapp.ljus'); await vanta(m); assert.ok(await m.locator('#partier').isHidden());
