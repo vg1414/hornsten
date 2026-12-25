@@ -34,6 +34,19 @@ const [, , port, ut] = process.argv;
   assert.equal(new Set(t).size, 1); assert.match(await a.locator('#lagg').textContent(), /resultat/);
   await a.screenshot({ path: ut + '/firebase-slut.png' }); console.log('fel under partiet:', fel); assert.equal(fel.length, 0);
 
+  { // Säg till: den andra lägger undan mobilen, då dyker knappen upp
+    const x = await ny(), delat = []; await x.exposeFunction('delat', (d) => delat.push(d)); await x.evaluate(() => { navigator.share = async (d) => window.delat(d); });
+    await x.tap('#tillNat'); await x.fill('#namn', 'Xena'); await x.tap('#skapaRum'); await lobby(x);
+    const y = await ny('#' + (await x.locator('#visaKod').textContent())); await y.fill('#namn', 'Ylva'); await y.tap('#gaMed'); await lobby(y);
+    await x.locator('#lobbyLista .plats:has-text("Ylva")').waitFor(); await x.tap('#startaNat'); await x.locator('#hylla button').first().waitFor();
+    await x.locator('#hylla button:not(.nej)').first().tap(); await x.locator('#lagg').tap(); await x.locator('#status:has-text("Ylva spelar")').waitFor();
+    await x.waitForTimeout(500); assert.equal(await x.locator('#lagg').textContent(), 'Lägg');
+    await y.evaluate(() => { Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true }); document.dispatchEvent(new Event('visibilitychange')); });
+    await x.locator('#lagg:has-text("Säg till Ylva")').waitFor({ timeout: 5000 }); await x.screenshot({ path: ut + '/sagtill.png' }); await x.tap('#lagg');
+    await x.waitForTimeout(200); console.log('säg till:', JSON.stringify(delat)); assert.equal(delat.length, 1);
+    await y.evaluate(() => { delete document.visibilityState; document.dispatchEvent(new Event('visibilitychange')); });
+    await x.locator('#lagg:has-text("Lägg")').waitFor({ timeout: 5000 });
+  }
   // Regler: en utomstående, en medspelare och en oinloggad försöker göra otillåtna saker.
   const utom = await ny(); 
   const prova = (s, andring) => s.evaluate(async ([kod, andring]) => { const n = await (await import('/js/nat.js')).anslut(); const vag = JSON.parse(JSON.stringify(andring).replaceAll('MIG', n.uid)); try { await n.skriv(kod, vag); return 'TILLÅTET'; } catch (e) { return /PERMISSION/i.test(e.message + e.code) ? 'nekat' : e.message; } }, [kod, andring]);

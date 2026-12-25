@@ -10,18 +10,3 @@ self.addEventListener('fetch', (e) => {
     return svar;
   }).catch(() => caches.match(e.request, { ignoreSearch: true })));
 });
-
-// Notiser: "din tur" från Pi:n. Ett tryck öppnar rätt rum.
-self.addEventListener('push', (e) => {
-  const d = e.data?.json() ?? {};
-  e.waitUntil(self.registration.showNotification(d.titel || 'Hörnsten', { body: d.text || '', icon: 'h-192.png', badge: 'h-192.png', tag: d.kod, renotify: true, data: d.kod }));
-});
-self.addEventListener('notificationclick', (e) => {
-  e.notification.close();
-  const kod = e.notification.data || '';
-  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((c) => {
-    if (!c.length) return self.clients.openWindow('./#' + kod);
-    c[0].postMessage({ kod });
-    return c[0].focus();
-  }));
-});

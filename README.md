@@ -6,6 +6,7 @@ Ett brädspel för 2–4 spelare i mobilen. Man bygger ut sin färg hörn mot h�
 
 ## Funktioner
 - **Var sin mobil:** skapa ett rum, dela länken eller koden. Tappar någon nätet kommer den tillbaka till samma parti.
+- **Säg till:** har den som står på tur inte spelet framme kan du skicka ett meddelande med länken.
 - **Samma mobil:** skicka runt mobilen. Partiet sparas och fungerar utan internet.
 - **Datorspelare** i tre nivåer på valfria platser.
 - Dra biten till brädet eller tryck på den. Rotera, vänd, lägg. Otillåtna lägen förklaras direkt.
@@ -22,7 +23,6 @@ Vanlig HTML, CSS och JavaScript utan byggsteg.
 - `js/regler.js` regelmotorn, `js/dator.js` datorspelaren, `js/glas.js` ritar bitarna, `js/nat.js` rummen, `js/app.js` skärmen.
 - Firebase Realtime Database sparar bara deltagare och listan med drag. Varje mobil räknar själv fram brädet.
 - `database.rules.json` klistras in i Firebase, `js/firebase-config.js` fylls i med projektets värden.
-- `tjanst/` skickar notiser och lägger datorspelarnas drag när alla mobiler är stängda. Inte igång än.
 - `test/ikoner.cjs` ritar ikonerna.
 
 ## Test

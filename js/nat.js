@@ -2,8 +2,6 @@
 // varje mobil räknar själv fram brädet ur listan.
 const SDK = 'https://www.gstatic.com/firebasejs/10.12.0/';
 let lager;
-// Slås på när det som skickar notiserna är igång och reglerna i Firebase är uppdaterade.
-export const NOTISER = false;
 
 async function firebase() {
   const config = (await import('./firebase-config.js')).default;
@@ -18,13 +16,10 @@ async function firebase() {
     skriv: (kod, andring) => D.update(rum(kod), andring),
     las: async (kod) => (await D.get(rum(kod))).val(),
     lyssna: (kod, cb) => D.onValue(rum(kod), (s) => cb(s.val())),
-    // Väcker programmet på Pi:n som skickar notiser. Spelet fungerar även om det inte svarar.
-    signal: (kod) => NOTISER && D.set(D.ref(db, 'signal/' + kod), Date.now()).catch(() => {}),
-    sparaPush: (m) => D.set(D.ref(db, 'push/' + uid), m),
     // Säger till servern att markera oss som borta om uppkopplingen bryts.
     narvaro: (kod) => {
       const jag = rum(kod, `online/${uid}`);
-      // "Framme" = appen syns på skärmen. Annars skickas notis när det blir ens tur.
+      // "Framme" = appen syns på skärmen. Annars kan de andra säga till när det är ens tur.
       const satt = () => (document.visibilityState === 'visible' ? D.set(jag, true) : D.remove(jag)).catch(() => {});
       const av = D.onValue(D.ref(db, '.info/connected'), async (s) => {
         if (s.val()) { await D.onDisconnect(jag).remove(); satt(); }
@@ -59,7 +54,7 @@ export async function gaMed(kod, namn) {
   const n = await anslut(), rum = await n.las(kod);
   if (!rum?.vard) throw new Error('Det finns inget rum med den koden.');
   if (rum.spelare?.[n.uid]) return;
-  if (rum.spel) throw new Error('Partiet har redan börjat.');
+  if (rum.spel) throw new Error('Partiet har redan börjat. Är du med i det? Öppna spelet där du gick med, till exempel från hemskärmen.');
   if (Object.keys(rum.spelare || {}).length + (rum.bottar?.length || 0) >= 4) throw new Error('Rummet är fullt.');
   await n.skriv(kod, { [`spelare/${n.uid}`]: { namn, tid: Date.now() } });
 }

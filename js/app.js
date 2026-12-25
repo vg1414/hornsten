@@ -2,7 +2,6 @@ import * as R from './regler.js';
 import { valjDrag } from './dator.js';
 import { FARG, ritaBit, ritaMotiv, duk } from './glas.js';
 import { splitter, segerregn, stilla } from './effekter.js';
-import * as Notis from './notis.js';
 import { anslut, skapaRum, gaMed } from './nat.js';
 
 const $ = (id) => document.getElementById(id);
@@ -17,7 +16,6 @@ function visa(vy) {
   stangArk();
   if (vy === 'start') { const r = minne.las('rum'); $('tillbakaRum').hidden = !r; $('tillbakaRum').textContent = `Tillbaka till rum ${r}`; $('fortsatt').hidden = !minne.las('parti'); ritaHjalte(); }
   if (vy === 'lokal') ritaPlatser();
-  if (vy === 'nat' || vy === 'lobby') Notis.ritaVal($(vy).querySelector('.notisval'));
   if (vy !== 'spel') document.title = 'Hörnsten';
   if (vy === 'spel') { matt(); ritaAllt(); }
 }
@@ -105,7 +103,7 @@ async function lagg(drag) {
   if (p.kod) {
     vald = null;
     const n = await anslut();
-    try { await n.skriv(p.kod, { [`drag/${p.omgang}/${p.drag.length}`]: text }); n.signal(kod); }
+    try { await n.skriv(p.kod, { [`drag/${p.omgang}/${p.drag.length}`]: text }); }
     catch { if (!p.drag.includes(text)) notis('Draget kom inte fram. Försök igen.'); }
     return;
   }
@@ -230,6 +228,12 @@ const ORSAK = {
   utanfor: 'Biten hamnar utanför brädet', upptaget: 'Det ligger redan en bit där', kant: 'Får inte ligga kant mot kant med egen färg',
   horn: 'Måste snudda en egen bit hörn mot hörn', start: 'Första biten ska täcka ditt hörn',
 };
+// Den som står på tur men inte har spelet framme kan få ett meddelande med länken.
+function sagTillVem() {
+  if (!p.kod || p.spel.klar || minTur()) return null;
+  const d = deltagare();
+  return d.dator || rum.online?.[d.uid] ? null : d;
+}
 function ritaStyr() {
   const f = minFarg(), aktiv = dra?.mal || vald, fel = aktiv && R.hinder(p.spel, aktiv.farg, R.cellerFor(aktiv)), min = minTur();
   let text;
@@ -242,9 +246,10 @@ function ritaStyr() {
   $('status').textContent = text; $('status').classList.toggle('min', min || !!aktiv);
   for (const id of ['avbryt', 'rotera', 'vand']) $(id).disabled = !vald;
   const redo = !!vald && !fel && min;
-  $('lagg').disabled = !redo && !p.spel.klar; $('lagg').classList.toggle('redo', redo || p.spel.klar);
+  const saga = !vald && sagTillVem();
+  $('lagg').disabled = !redo && !p.spel.klar && !saga; $('lagg').classList.toggle('redo', redo || p.spel.klar);
   $('lagg').style.setProperty('--c', p.spel.klar ? '#f1efea' : `var(--f${f})`);
-  $('lagg').textContent = p.spel.klar ? 'Visa resultatet' : 'Lägg';
+  $('lagg').textContent = p.spel.klar ? 'Visa resultatet' : saga ? `Säg till ${saga.namn}` : 'Lägg';
 }
 function ritaAllt() {
   if (!p || $('spel').hidden) return;
@@ -352,6 +357,7 @@ $('rotera').onclick = rotera; $('vand').onclick = vand;
 $('avbryt').onclick = () => { vald = null; ritaVal(); };
 $('lagg').onclick = () => {
   if (p.spel.klar) return visaSlut();
+  if (!vald && sagTillVem()) return dela('Din tur i Hörnsten!');
   if (vald && minTur() && !R.hinder(p.spel, vald.farg, R.cellerFor(vald))) lagg(vald);
 };
 addEventListener('keydown', (e) => {
@@ -387,7 +393,7 @@ function visaSlut() {
   if (p.kod && rum.vard !== uid) { k.disabled = true; k.textContent = 'Väntar på att värden startar igen'; }
   k.onclick = async () => {
     if (!p.kod) return borja(nasta, [], { omgang: p.omgang + 1 });
-    const n = await anslut(); n.skriv(p.kod, { spel: { omgang: p.omgang + 1, deltagare: nasta } }).then(() => n.signal(kod)).catch(() => notis('Kunde inte starta. Försök igen.'));
+    (await anslut()).skriv(p.kod, { spel: { omgang: p.omgang + 1, deltagare: nasta } }).catch(() => notis('Kunde inte starta. Försök igen.'));
   };
   ut.append(k); oppnaArk(ut);
 }
@@ -396,12 +402,11 @@ function fyllMeny() {
   const l = $('ljud'); l.textContent = ljudPa ? 'Stäng av ljudet' : 'Sätt på ljudet';
   l.onclick = () => { ljudPa = !ljudPa; minne.spara('ljud', ljudPa); fyllMeny(); klang([659]); };
   $('visaResultat').hidden = !p.spel.klar; $('visaResultat').onclick = visaSlut;
-  if (p.kod) Notis.ritaVal($('arkInnehall').querySelector('.notisval'));
   $('ersatt').replaceChildren();
   if (p.kod && rum.vard === uid && !p.spel.klar) p.deltagare.forEach((d, i) => { // någon tappade nätet för gott
     if (d.dator || rum.online?.[d.uid]) return;
     const k = el('button', 'knapp', `Låt datorn spela för ${d.namn}`);
-    k.onclick = async () => { stangArk(); (await anslut()).skriv(p.kod, { [`spel/deltagare/${i}`]: { namn: d.namn, dator: 'medel' } }).then((v) => anslut()).then((n) => n.signal(kod)); };
+    k.onclick = async () => { stangArk(); (await anslut()).skriv(p.kod, { [`spel/deltagare/${i}`]: { namn: d.namn, dator: 'medel' } }); };
     $('ersatt').append(k);
   });
   $('lamna').onclick = () => { if (p.kod) lamnaRum(); clearTimeout(datorTid); p = null; visa('start'); };
@@ -453,7 +458,7 @@ $('gaMed').onclick = () => tillRum(async (namn) => {
   await gaMed(k, namn); return k;
 });
 async function oppnaRum(k) {
-  const n = await anslut(); uid = n.uid; kod = k; history.replaceState(null, '', '#' + k); minne.spara('rum', k); Notis.fornya();
+  const n = await anslut(); uid = n.uid; kod = k; history.replaceState(null, '', '#' + k); minne.spara('rum', k);
   const av = n.lyssna(k, nyttLage), bort = n.narvaro(k);
   slutaLyssna = () => { av(); bort(); };
   visa('lobby');
@@ -501,14 +506,15 @@ function ritaLobby() {
   $('startaNat').hidden = !vard; $('startaNat').disabled = n < 2 || n > 4;
   $('startaNat').onclick = async () => {
     const lista = datorNamn([...folk.map(([id, s]) => ({ namn: s.namn, uid: id })), ...bottar.map((dator) => ({ dator }))]);
-    (await anslut()).skriv(kod, { spel: { omgang: 1, deltagare: lista } }).then(() => anslut()).then((n) => n.signal(kod)).catch(() => notis('Kunde inte starta. Försök igen.'));
+    (await anslut()).skriv(kod, { spel: { omgang: 1, deltagare: lista } }).catch(() => notis('Kunde inte starta. Försök igen.'));
   };
 }
-$('delaKod').onclick = async () => {
+async function dela(text) { // mobilens egen delningsruta, annars kopieras texten
   const url = location.href;
-  if (navigator.share) return navigator.share({ title: 'Hörnsten', text: `Spela Hörnsten med mig! Rumskod ${kod}`, url }).catch(() => {});
-  try { await navigator.clipboard.writeText(url); notis('Länken är kopierad'); } catch { prompt('Kopiera länken', url); }
-};
+  if (navigator.share) return navigator.share({ title: 'Hörnsten', text, url }).catch(() => {});
+  try { await navigator.clipboard.writeText(`${text} ${url}`); notis('Kopierat, klistra in i ett meddelande'); } catch { prompt('Kopiera länken', url); }
+}
+$('delaKod').onclick = () => dela(`Spela Hörnsten med mig! Rumskod ${kod}`);
 
 // ---------- Bilder på startsidan och i reglerna ----------
 let hjalteNr = 0;
@@ -553,9 +559,4 @@ if (/^#[A-Z]{5}$/i.test(location.hash)) { // inbjudningslänk, eller tillbaka ti
 } else visa('start');
 if ('serviceWorker' in navigator && isSecureContext) {
   navigator.serviceWorker.register('sw.js');
-  navigator.serviceWorker.addEventListener('message', (e) => { // tryck på en notis när appen redan är öppen
-    if (e.data?.kod && e.data.kod !== kod) { location.hash = e.data.kod; location.reload(); }
-  });
-  const stada = () => { if (document.visibilityState === 'visible') Notis.stada(); };
-  document.addEventListener('visibilitychange', stada); stada();
 }
