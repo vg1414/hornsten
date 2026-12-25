@@ -1,0 +1,28 @@
+[Unit]
+Description=Hornsten: notiser nar det ar ens tur
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/bin/node --max-old-space-size=64 /opt/hornsten/tjanst/hornsten-notis.js
+Restart=on-failure
+RestartSec=60
+# Bokis och KC gar alltid fore: hart minnestak, lagst prioritet, forst ut om minnet tar slut
+MemoryMax=120M
+MemorySwapMax=0
+CPUWeight=5
+CPUQuota=40%
+Nice=19
+OOMScoreAdjust=1000
+TasksMax=40
+# Avskild: egen tillfallig anvandare, ser inte hemmappar, kan bara skriva i sin egen mapp
+DynamicUser=yes
+StateDirectory=hornsten
+StateDirectoryMode=0700
+ProtectHome=yes
+ProtectSystem=strict
+PrivateTmp=yes
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target

@@ -1,1 +1,1 @@
-{ "name": "hornsten", "private": true, "type": "module", "scripts": { "test": "node test/regler.test.js" } }
+{ "name": "hornsten", "private": true, "type": "module", "scripts": { "test": "node test/notis.test.js && node test/regler.test.js" } }

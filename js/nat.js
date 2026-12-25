@@ -2,6 +2,8 @@
 // varje mobil räknar själv fram brädet ur listan.
 const SDK = 'https://www.gstatic.com/firebasejs/10.12.0/';
 let lager;
+// Slås på när reglerna i Firebase är uppdaterade för notiser.
+export const NOTISER = false;
 
 async function firebase() {
   const config = (await import('./firebase-config.js')).default;
@@ -16,6 +18,9 @@ async function firebase() {
     skriv: (kod, andring) => D.update(rum(kod), andring),
     las: async (kod) => (await D.get(rum(kod))).val(),
     lyssna: (kod, cb) => D.onValue(rum(kod), (s) => cb(s.val())),
+    // Väcker tjänsten som skickar notiser. Spelet fungerar även om den inte svarar.
+    signal: (kod) => NOTISER && D.set(D.ref(db, 'signal/' + kod), Date.now()).catch(() => {}),
+    sparaPush: (m) => D.set(D.ref(db, 'push/' + uid), m),
     // Säger till servern att markera oss som borta om uppkopplingen bryts.
     narvaro: (kod) => {
       const jag = rum(kod, `online/${uid}`);
