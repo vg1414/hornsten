@@ -25,9 +25,9 @@
   <div class="knappar">
     <button id="tillbakaRum" class="knapp" hidden></button>
     <button id="fortsatt" class="knapp" hidden>Fortsätt partiet</button>
-    <button id="tillNat" class="knapp ljus">Var sin mobil</button>
+    <button id="tillNat" class="knapp">Var sin mobil</button>
     <button id="tillLokal" class="knapp">Samma mobil</button>
-    <button class="knapp" data-ark="regler">Regler</button>
+    <div class="par"><button class="knapp" data-ark="regler">Regler</button><button id="installera" class="knapp" data-ark="hem">Installera</button></div>
     <div class="notisval" hidden></div>
   </div>
   <footer>Made by: David Hefner</footer>
@@ -98,14 +98,31 @@
   <p class="info">Dra en bit till brädet eller tryck på den. Flytta, rotera och vänd tills det passar och tryck på Lägg.</p>
 </template>
 <template id="t-hem">
-  <h3>Få notis när det är din tur</h3>
-  <p class="info">På iPhone fungerar notiser bara när spelet ligger på hemskärmen.</p>
-  <ol class="regler steg">
-    <li>Öppna sidan i <b>Safari</b> och tryck på <b>Dela</b>.</li>
-    <li>Välj <b>Lägg till på hemskärmen</b>.</li>
-    <li>Öppna Hörnsten från hemskärmen och tryck på samma knapp där.</li>
-    <li>Skapa eller gå med i rummet därifrån.</li>
-  </ol>
+  <h3>Installera spelet</h3>
+  <p class="info">Då öppnas Hörnsten som en egen app i helskärm. Det är gratis och tar nästan ingen plats.</p>
+  <button id="installeraNu" class="knapp ljus bred" hidden>Installera nu</button>
+  <details name="enhet" data-enhet="iphone"><summary>iPhone och iPad</summary>
+    <ol class="regler">
+      <li>Öppna sidan i <b>Safari</b>.</li>
+      <li>Tryck på <b>Dela</b>, fyrkanten med en pil uppåt. Syns den inte, tryck på <b>⋯</b> först.</li>
+      <li>Välj <b>Lägg till på hemskärmen</b> och sedan <b>Lägg till</b>.</li>
+      <li>Öppna Hörnsten från hemskärmen. Där kan du slå på notiser.</li>
+    </ol>
+    <p class="info">Gå med i rummet med koden från hemskärmsappen. Länkar öppnas i Safari, som räknas som en annan spelare.</p>
+  </details>
+  <details name="enhet" data-enhet="android"><summary>Android</summary>
+    <ol class="regler">
+      <li>Öppna sidan i <b>Chrome</b> och tryck på <b>⋮</b> uppe till höger.</li>
+      <li>Välj <b>Lägg till på startskärmen</b> eller <b>Installera app</b>.</li>
+      <li>Bekräfta med <b>Installera</b>.</li>
+    </ol>
+  </details>
+  <details name="enhet" data-enhet="dator"><summary>Dator</summary>
+    <ol class="regler">
+      <li><b>Chrome eller Edge:</b> klicka på installationsikonen till höger i adressfältet.</li>
+      <li><b>Safari på Mac:</b> välj <b>Arkiv</b> och sedan <b>Lägg till i Dock</b>.</li>
+    </ol>
+  </details>
 </template>
 <template id="t-meny">
   <h3 id="menyRubrik">Meny</h3>

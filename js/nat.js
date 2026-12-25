@@ -21,6 +21,7 @@ async function firebase() {
     // Väcker tjänsten som skickar notiser. Spelet fungerar även om den inte svarar.
     signal: (kod) => NOTISER && D.set(D.ref(db, 'signal/' + kod), Date.now()).catch(() => {}),
     sparaPush: (m) => D.set(D.ref(db, 'push/' + uid), m),
+    taBortPush: () => D.remove(D.ref(db, 'push/' + uid)),
     // Säger till servern att markera oss som borta om uppkopplingen bryts.
     narvaro: (kod) => {
       const jag = rum(kod, `online/${uid}`);

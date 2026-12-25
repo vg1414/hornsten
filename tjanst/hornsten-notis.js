@@ -77,14 +77,29 @@ async function skot(kod, signal) {
   if (aktuell()) igang.delete(kod);
 }
 
-async function lyssna() {
+// En adress som läggs in på nytt får en testnotis: när man slår på notiser och när man
+// trycker på testknappen (mobilen tar då bort sin adress och lägger in den igen).
+const testad = new Map();
+async function testa(uid, m) {
+  if (!m?.endpoint || Date.now() - (testad.get(uid) || 0) < 5000) return;
+  testad.set(uid, Date.now());
+  await vanta(5000); // så att man hinner låsa mobilen
+  testad.delete(uid);
+  try {
+    const status = await skicka(m, { titel: 'Notiserna fungerar', text: 'Så här ser det ut när det är din tur.' }, h.vapid, SIDA);
+    console.log('testnotis', status);
+    if (status === 404 || status === 410) await db('DELETE', `push/${uid}`);
+  } catch (e) { console.log('testnotis', e.message); }
+}
+
+async function lyssna(gren, nytt) {
   const stopp = new AbortController(); let vakt;
   const levande = () => { clearTimeout(vakt); vakt = setTimeout(() => stopp.abort(), 90000); }; // servern hörs var 30:e sekund
   levande();
   try {
-    const s = await fetch(`${config.databaseURL}/signal.json?auth=${await logga()}`, { headers: { Accept: 'text/event-stream' }, signal: stopp.signal });
+    const s = await fetch(`${config.databaseURL}/${gren}.json?auth=${await logga()}`, { headers: { Accept: 'text/event-stream' }, signal: stopp.signal });
     if (!s.ok) throw new Error('lyssna: ' + s.status);
-    console.log('lyssnar');
+    console.log('lyssnar på', gren);
     let buf = '';
     for await (const bit of s.body.pipeThrough(new TextDecoderStream())) {
       levande(); buf += bit;
@@ -94,8 +109,7 @@ async function lyssna() {
         if (typ === 'auth_revoked' || typ === 'cancel') { giltigTill = 0; return; }
         if (typ !== 'put' && typ !== 'patch') continue;
         const { path, data: v } = JSON.parse(data);
-        const nya = path === '/' ? v || {} : { [path.slice(1)]: v };
-        for (const [kod, sig] of Object.entries(nya)) if (sig) skot(kod, sig);
+        nytt(path, v);
       }
     }
   } finally { clearTimeout(vakt); }
@@ -103,9 +117,16 @@ async function lyssna() {
 
 await logga(); spara();
 console.log('konto', h.uid, 'publik nyckel', h.vapid.publik); // inget av detta är hemligt
-for (let paus = 2000; ;) {
-  const t = Date.now();
-  try { await lyssna(); } catch (e) { if (e.name !== 'AbortError') console.log(e.message); }
-  paus = Date.now() - t > 60000 ? 2000 : Math.min(paus * 2, 300000);
-  await vanta(paus);
+async function halligang(gren, nytt) {
+  for (let paus = 2000; ;) {
+    const t = Date.now();
+    try { await lyssna(gren, nytt); } catch (e) { if (e.name !== 'AbortError') console.log(e.message); }
+    paus = Date.now() - t > 60000 ? 2000 : Math.min(paus * 2, 300000);
+    await vanta(paus);
+  }
 }
+halligang('signal', (vag, v) => {
+  for (const [kod, sig] of Object.entries(vag === '/' ? v || {} : { [vag.slice(1)]: v })) if (sig) skot(kod, sig);
+});
+// Hela listan kommer vid anslutning och ska inte ge några notiser, bara det som ändras sedan.
+halligang('push', (vag, v) => { if (/^\/[^/]+$/.test(vag) && v) testa(vag.slice(1), v); });

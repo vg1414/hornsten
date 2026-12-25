@@ -31,6 +31,7 @@ function oppnaArk(mall) {
   $('ark').style.transform = ''; $('ark').hidden = $('skugga').hidden = false; $('ark').scrollTop = 0;
   if (mall === 'regler') ritaRegelbild();
   if (mall === 'meny') fyllMeny();
+  if (mall === 'hem') fyllInstallera();
 }
 function stangArk() { $('ark').hidden = $('skugga').hidden = true; }
 { // Svep ner för att stänga: arket följer fingret, långt eller snabbt drag stänger.
@@ -55,6 +56,19 @@ document.addEventListener('click', (e) => {
   if (k?.dataset.ark) oppnaArk(k.dataset.ark);
   if (k?.dataset.till) visa(k.dataset.till);
 });
+
+// ---------- Installera ----------
+let installation = null; // Chrome och Edge låter sidan öppna installationsrutan själv
+addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installation = e; });
+addEventListener('appinstalled', () => { $('installera').hidden = true; stangArk(); });
+if (Notis.installerad) $('installera').hidden = true;
+function fyllInstallera() {
+  const enhet = Notis.iphone ? 'iphone' : /Android/.test(navigator.userAgent) ? 'android' : 'dator';
+  const rutor = [...$('arkInnehall').querySelectorAll('details')], min = rutor.find((d) => d.dataset.enhet === enhet);
+  min.open = true; rutor[0].before(min); // den egna enheten först
+  $('installeraNu').hidden = !installation;
+  $('installeraNu').onclick = async () => { const i = installation; installation = null; i.prompt(); await i.userChoice; stangArk(); };
+}
 
 // ---------- Ljud ----------
 let ljudPa = minne.las('ljud') ?? true, ac;
