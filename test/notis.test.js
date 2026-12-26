@@ -46,4 +46,10 @@ assert.deepEqual([skaBort({ spelare: { a: { namn: '§A' } } }, D / 24), skaBort(
   assert.deepEqual([nyaDrag([], 0), nyaDrag([0], 0), nyaDrag([0, 1], 0), nyaDrag([0, 1, 2, 3], 0), nyaDrag([1, 2], 3)], [[], [0], [1], [1, 2, 3], [0, 1]]);
   assert.deepEqual([nyaDrag([0, 1, 2, 3, 1, 2, 3], 0), nyaDrag([0, 1, 0], -1)], [[4, 5, 6], [2]]); // kan inte lägga mer, och åskådare
 }
+{ // direkt utmaning: bara den som är bjuden, en gång, och inte när platserna är tagna
+  const { inbjudningar } = await import('../tjanst/lage.js'), K = 'k'.repeat(28), L = 'l'.repeat(28), r = (antal, x = {}, sp = {}) => ({ vard: 'v', spelare: { v: { namn: 'David', tid: 1 }, ...sp }, spel: { snabbt: true, utmaning: { antal, bjudna: { [K]: true, [L]: true, '../ond': true }, ...x } } });
+  assert.deepEqual(inbjudningar(r(3), {}, 'ABCDE').map((q) => q.uid), [K, L]); assert.equal(inbjudningar(r(3), {}, 'ABCDE')[0].innehall.titel, 'David utmanar dig!');
+  assert.deepEqual(inbjudningar(r(3), { [K]: true }, 'ABCDE').map((q) => q.uid), [L]); assert.equal(inbjudningar(r(3, { avbruten: true }), {}, 'ABCDE').length, 0);
+  assert.equal(inbjudningar(r(2, {}, { [K]: { namn: 'Kim', tid: 2 } }), {}, 'ABCDE').length, 0); assert.equal(inbjudningar(null, {}, 'ABCDE').length, 0);
+}
 console.log('notistest klara');

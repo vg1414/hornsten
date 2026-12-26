@@ -55,10 +55,17 @@ export const arTest = (rum) => { const s = Object.values(rum?.spelare || {}); re
 // Märker vilket läge en rad gäller, så att den räknas om när något har hänt.
 export const radNyckel = (r) => JSON.stringify([3, r.spel, Object.keys(r.drag?.[r.spel?.omgang] || {}).length, r.spel?.deltagare ? 0 : [r.spelare, r.bottar]]);
 
+// Utmanad direkt av någon man spelat med förut, men har inte svarat än.
+export function arBjuden(rum, uid) {
+  const u = rum?.spel?.utmaning;
+  return !!u?.bjudna?.[uid] && !rum.spelare?.[uid] && !!rum.spelare?.[rum.vard] && !u.avbruten && !rum.spel.deltagare && folkI(rum).length < u.antal;
+}
+
 export function rumsRad(rum, uid, kod) {
   const l = R.lasRum(rum);
   if (l) return sammanfatta(l.deltagare, l.spel, l.deltagare.findIndex((d) => d.uid === uid));
   const u = rum.spel?.utmaning;
+  if (arBjuden(rum, uid)) return { namn: rum.spelare[rum.vard]?.namn || 'Någon', folk: [{ namn: rum.spelare[rum.vard]?.namn || 'Någon', uid: rum.vard }], startat: false, min: true, slut: false, inbjudan: true, snabbt: !!rum.spel.snabbt, lage: 'Utmanar dig, tryck och svara' };
   if (u) {
     const folk = folkI(rum), kvar = u.antal - folk.length, min = rum.vard === uid;
     const rad = { namn: folk.filter(([id]) => id !== uid).map(([, s]) => s.namn).join(', ') || 'Utmaning', folk: folk.flatMap(([id, s]) => (id === uid ? [] : [{ namn: s.namn, uid: id }])), startat: false, min: false, slut: false, utmanare: min, snabbt: !!rum.spel.snabbt };

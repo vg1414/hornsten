@@ -22,7 +22,7 @@ if ('serviceWorker' in navigator && isSecureContext) {
   navigator.serviceWorker.register('sw.js');
   navigator.serviceWorker.addEventListener('message', (e) => { // tryck på en notis när appen redan är öppen
     if (!e.data?.kod) return;
-    if (e.data.kod !== kod) { location.hash = e.data.kod + (e.data.chatt ? '-chatt' : ''); location.reload(); } else if (e.data.chatt && !$('spel').hidden) oppnaArk('chatt');
+    if (e.data.kod !== kod) { location.hash = e.data.kod + (e.data.chatt ? '-chatt' : e.data.utmaning ? '-utmaning' : ''); location.reload(); } else if (e.data.chatt && !$('spel').hidden) oppnaArk('chatt');
   });
   const stada = () => { if (document.visibilityState === 'visible') Notis.stada(); };
   document.addEventListener('visibilitychange', stada); stada();

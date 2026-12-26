@@ -47,13 +47,14 @@
   <label class="falt">Ditt namn<input id="namn" maxlength="14" autocomplete="off" placeholder="T.ex. Kim"></label>
   <div class="utmanrad speltyp"></div>
   <div class="utmanrad"><span id="utmanText">Antal spelare</span><div id="utmanAntal" class="segment" role="group" aria-labelledby="utmanText"><button aria-pressed="true">2</button><button aria-pressed="false">3</button><button aria-pressed="false">4</button></div></div>
+  <div id="kandaRad" hidden><span class="radtext">Spelat med förut</span><div id="kanda"></div></div>
   <button id="utmana" class="knapp ljus">Utmana någon</button>
-  <p class="info">Skicka en länk. De andra svarar när de vill, utan att installera något.</p>
+  <p id="utmanaInfo" class="info"></p>
   <div class="eller">eller spela direkt</div>
   <button id="skapaRum" class="knapp">Skapa ett rum</button>
   <div class="rad"><input id="kod" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Rumskod" aria-label="Rumskod"><button id="gaMed" class="knapp">Gå med</button></div>
   <p id="natInfo" class="info" role="status"></p>
-  <button id="tillEnhet" class="lank" data-till="enhet" hidden>Spelar du redan på en annan enhet?</button>
+  <button id="tillEnhet" class="lank" data-till="enhet" hidden>Spela på flera enheter</button>
   <div class="notisval" hidden></div>
   <footer>Made by: David Hefner</footer>
 </main>
@@ -67,16 +68,18 @@
     <button class="knapp" data-ark="regler">Se hur man spelar</button>
   </div>
   <p id="utmanadInfo" class="info" role="status"></p>
+  <details id="harApp" hidden><summary>Har du redan appen på hemskärmen?</summary><p class="info">Öppna den, tryck på <b>Var sin mobil</b> och skriv koden <b id="harAppKod"></b>. Länkar öppnas alltid i webbläsaren på iPhone.</p></details>
   <button class="lank" data-till="start">Till startsidan</button>
   <footer>Made by: David Hefner</footer>
 </main>
 
 <main id="enhet" class="vy" hidden>
   <header><button class="ikon" data-till="nat" aria-label="Tillbaka"><svg><use href="#i-bak"/></svg></button><h2>Flera enheter</h2></header>
-  <p class="info">Använd samma spelare och samma partier på två ställen, till exempel i Safari och i appen på hemskärmen.</p>
-  <button id="nyFlytt" class="knapp">Visa en kod för den andra enheten</button>
+  <p class="info">Spelet har inga konton, så varje mobil, dator och webbläsare räknas som en egen spelare. Koppla ihop två av dem, så får de samma partier.</p>
+  <ol class="regler"><li>Visa en kod där du <b>redan har</b> dina partier.</li><li>Skriv in koden där du <b>vill ha</b> dem.</li></ol>
+  <button id="nyFlytt" class="knapp">Visa en kod</button>
   <div id="flyttRuta" class="kodruta" hidden><span id="flyttVisad"></span><small>Skriv in den på den andra enheten inom 10 minuter. Visa den inte för någon annan.</small></div>
-  <div class="eller">eller hämta hit</div>
+  <div class="eller">Hämta partierna hit</div>
   <div class="rad"><input id="flyttKod" class="kodfalt" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Åtta bokstäver" aria-label="Kod från den andra enheten"><button id="hamtaFlytt" class="knapp">Hämta</button></div>
   <p id="enhetVarning" class="info" hidden>Partierna på var sin mobil som finns i listan här byts ut mot den andra enhetens.</p>
   <p id="enhetInfo" class="info" role="status"></p>
@@ -142,7 +145,7 @@
       <li>Tryck på <b>Dela</b>, fyrkanten med en pil uppåt. Syns den inte, tryck på <b>⋯</b> först.</li>
       <li>Välj <b>Lägg till på hemskärmen</b> och sedan <b>Lägg till</b>.</li>
       <li>Öppna Hörnsten från hemskärmen. Där kan du slå på notiser.</li>
-      <li class="synk" hidden>Har du redan partier i Safari? Hämta dem i appen under <b>Var sin mobil</b>, <b>Spelar du redan på en annan enhet?</b></li>
+      <li class="synk" hidden>Har du redan partier i Safari? Hämta dem i appen under <b>Var sin mobil</b>, <b>Spela på flera enheter</b></li>
     </ol>
     <p class="info">Gå med i rummet med koden från hemskärmsappen. Länkar öppnas i Safari, som räknas som en annan spelare.</p>
   </details>

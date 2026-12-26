@@ -6,7 +6,7 @@ import { borja, deltagare, p, ritaAllt, utforDrag } from './spelplan.js';
 import { antalText, datorNamn, snabbt } from './lokal.js';
 import { ritaUtmaning } from './utmaning.js';
 import { nollstallChatt, nyChatt, ritaPrick } from './chatt.js';
-import { andraRum, glomRum } from './partilista.js';
+import { andraRum, glomRum, kanda } from './partilista.js';
 import { SYNK, anslut, gaMed, skapaRum } from './nat.js';
 
 let slutaLyssna = null, kod = null, uid = null, rum = null, oppnaChattI = null;
@@ -26,11 +26,28 @@ async function tillRum(hamtaKod) {
 $('skapaRum').onclick = () => tillRum((namn) => skapaRum(namn, 0, snabbt));
 let utmanAntal = 2;
 document.querySelectorAll('#utmanAntal button').forEach((b) => { b.onclick = () => {
-  utmanAntal = +b.textContent; document.querySelectorAll('#utmanAntal button').forEach((q) => q.setAttribute('aria-pressed', q === b));
+  sattAntal(+b.textContent); valda = valda.slice(0, utmanAntal - 1); ritaKanda();
 }; });
+function sattAntal(antal) {
+  utmanAntal = antal; document.querySelectorAll('#utmanAntal button').forEach((q) => q.setAttribute('aria-pressed', +q.textContent === antal));
+}
+// De man har spelat med går att utmana direkt, utan länk. Notisen öppnar deras app.
+let valda = [];
+function ritaKanda() {
+  const alla = kanda(); valda = valda.filter((u) => alla.some((q) => q.uid === u)); $('kandaRad').hidden = !alla.length;
+  $('kanda').replaceChildren(...alla.map((q) => {
+    const k = el('button', 'namnval', q.namn), vald = valda.includes(q.uid); k.setAttribute('aria-pressed', vald);
+    k.onclick = () => { valda = vald ? valda.filter((u) => u !== q.uid) : [...valda, q.uid].slice(-3); if (valda.length >= utmanAntal) sattAntal(valda.length + 1); ritaKanda(); };
+    return k;
+  }));
+  const namn = valda.map((u) => alla.find((q) => q.uid === u).namn);
+  $('utmana').textContent = namn.length ? `Utmana ${namn.length > 1 ? namn.slice(0, -1).join(', ') + ' och ' : ''}${namn.at(-1)}` : 'Utmana någon';
+  $('utmanaInfo').textContent = !namn.length ? 'Skicka en länk. De andra svarar när de vill, utan att installera något.' : namn.length < utmanAntal - 1 ? 'De får en notis som öppnar appen. Till resten skickar du en länk.' : 'Utmaningen kommer som en notis och hamnar i listan på startsidan.';
+}
 $('utmana').onclick = async () => {
-  await tillRum((namn) => skapaRum(namn, utmanAntal, snabbt));
-  if (kod && !$('lobby').hidden) bjudIn(true); // en del webbläsare kräver ett nytt tryck, då finns rutan med koden
+  const bjudna = valda, alla = bjudna.length === utmanAntal - 1;
+  await tillRum((namn) => skapaRum(namn, utmanAntal, snabbt, bjudna));
+  if (kod && !$('lobby').hidden) { valda = []; if (alla) notis('Utmaningen är skickad'); else bjudIn(true); } // en del webbläsare kräver ett nytt tryck, då finns rutan med koden
 };
 $('gaMed').onclick = () => tillRum(async (namn) => {
   const k = $('kod').value.trim().toUpperCase();
@@ -107,4 +124,4 @@ function bjudIn(sjalv) {
 }
 $('delaKod').onclick = $('skickaUtm').onclick = () => bjudIn();
 
-export { kod, nyttLage, oppnaChattSen, oppnaRum, rum, stangRum, startaNat, uid, vack };
+export { kod, nyttLage, oppnaChattSen, oppnaRum, ritaKanda, rum, stangRum, startaNat, uid, vack };

@@ -1,6 +1,6 @@
 // Räknar ut vems tur det är i ett rum, ur samma draglista som mobilerna använder.
 import * as R from '../js/regler.js';
-import { arTest, farPaminna, folkI } from '../js/partier.js';
+import { arBjuden, arTest, farPaminna, folkI } from '../js/partier.js';
 
 export const lasRum = R.lasRum;
 
@@ -21,6 +21,12 @@ export function utmaningsnotis(rum, kod) {
   if (folk.length < u.antal) return null;
   const andra = folk.filter(([id]) => id !== rum.vard).map(([, s]) => kort(s.namn));
   return { titel: 'Hörnsten', text: andra.length === 1 ? `${andra[0]} antog din utmaning. Du börjar!` : 'Alla har antagit din utmaning. Du börjar!', kod };
+}
+
+// De som utmanats direkt och inte har fått veta det än. meddelade: { uid: true } för rummet.
+export function inbjudningar(rum, meddelade, kod) {
+  return Object.keys(rum?.spel?.utmaning?.bjudna || {}).slice(0, 3).filter((u) => /^[A-Za-z0-9]{20,40}$/.test(u) && !meddelade[u] && arBjuden(rum, u))
+    .map((uid) => ({ uid, innehall: { titel: `${kort(rum.spelare[rum.vard].namn)} utmanar dig!`, text: rum.spel.snabbt ? 'Ett snabbt parti Hörnsten. Tryck för att svara.' : 'Ett parti Hörnsten. Tryck för att svara.', kod, utmaning: true } }));
 }
 
 // Påminnelse till den som står på tur. Ger null om den inte får skickas just nu.

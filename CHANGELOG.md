@@ -64,3 +64,6 @@
 - Provsida för effekterna: `test/fest.html`. Frosten går nu bakom texten.
 - Ny frost: bitarna bleknar till is och isfjädrar växer in från kanterna.
 - Frosten syns nu även bakom textrutan.
+- Utmana någon man spelat med förut utan länk: välj namnet, så får den en notis som öppnar appen och utmaningen i sin lista.
+- Den som öppnar en länk i Safari på iPhone får veta hur utmaningen öppnas i appen i stället.
+- "Spela på flera enheter" (tidigare "Spelar du redan på en annan enhet?") förklarar vad det är och hur man gör.

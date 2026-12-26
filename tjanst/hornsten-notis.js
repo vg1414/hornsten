@@ -10,7 +10,7 @@ import config from '../js/firebase-config.js';
 import { valjDrag } from '../js/dator.js';
 import { dragTillText } from '../js/regler.js';
 import { skicka, nyaNycklar } from './webbpush.js';
-import { lasRum, notistext, skaBort, chattnotiser, paminnelse, utmaningsnotis } from './lage.js';
+import { lasRum, notistext, skaBort, chattnotiser, paminnelse, utmaningsnotis, inbjudningar } from './lage.js';
 
 const FIL = (process.env.STATE_DIRECTORY || os.homedir() + '/.config/hornsten') + '/notis.json', SIDA = 'https://vg1414.github.io/hornsten/';
 const vanta = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -57,6 +57,11 @@ async function skot(kod, signal) {
     let nyckel = null;
     for (let varv = 0; varv < 90 && aktuell(); varv++) {
       const rum = await db('GET', `rum/${kod}`), l = lasRum(rum);
+      for (const q of inbjudningar(rum, h.bjudna?.[kod] || {}, kod)) { // utmaningen hamnar i deras lista även utan notis
+        await db('PUT', `mina/${q.uid}/${kod}`, Date.now());
+        h.bjudna = { ...h.bjudna, [kod]: { ...h.bjudna?.[kod], [q.uid]: true } }; spara();
+        await notis(q.uid, q.innehall, `${kod} inbjudan`).catch((e) => console.log(e.message));
+      }
       if (!l && utmaningsnotis(rum, kod)) {
         if (rum.online?.[rum.vard]) await vanta(20000); // har utmanaren rummet öppet startar det själv
         const r2 = await db('GET', `rum/${kod}`), q = aktuell() && utmaningsnotis(r2, kod);
@@ -169,13 +174,14 @@ async function stadaKoder() {
 async function stada() {
   const koder = Object.keys((await db('GET', 'rum', undefined, '&shallow=true')) || {}), nu = Date.now(), gammal = h.aktiv || {};
   h.aktiv = Object.fromEntries(koder.map((k) => [k, gammal[k] || nu]));
+  h.bjudna = Object.fromEntries(Object.entries(h.bjudna || {}).filter(([k]) => k in h.aktiv));
   h.paminnda = Object.fromEntries(Object.entries(h.paminnda || {}).filter(([k]) => k in h.aktiv));
   let bort = 0;
   for (const kod of koder) {
     if (nu - h.aktiv[kod] < 3600000) continue; // inget rum städas tidigare än så
     const rum = await db('GET', `rum/${kod}`);
     if (!skaBort(rum, nu - h.aktiv[kod])) continue;
-    for (const uid of Object.keys(rum?.spelare || {})) await db('DELETE', `mina/${uid}/${kod}`).catch(() => {});
+    for (const uid of Object.keys({ ...rum?.spelare, ...rum?.spel?.utmaning?.bjudna })) await db('DELETE', `mina/${uid}/${kod}`).catch(() => {});
     await db('DELETE', `chatt/${kod}`).catch(() => {}); chattat.delete(kod); // chatten först: utan rummet hittas den inte igen
     await db('DELETE', `rum/${kod}`); delete h.aktiv[kod]; bort++;
   }

@@ -5,7 +5,7 @@ import { notis, oppnaArk, stangArk, visa } from './skal.js';
 import { p } from './spelplan.js';
 import { platser } from './lokal.js';
 import { kod, oppnaRum, rum, stangRum, startaNat, uid } from './rum.js';
-import { glomRum } from './partilista.js';
+import { glomRum, kanda } from './partilista.js';
 import { anslut, gaMed } from './nat.js';
 import { folkI } from './partier.js';
 
@@ -17,10 +17,12 @@ function ritaUtmaning(utm) {
     const k = kod; anslut().then((n) => n.skriv(k, { [`spelare/${n.uid}`]: null })).catch(() => {});
     glomRum(k); stangRum(); visa('start'); return notis('Alla platser är tagna');
   }
+  const vantar = Object.keys(utm.bjudna || {}).filter((u) => !rum.spelare?.[u]), namnen = Object.fromEntries(kanda().map((q) => [q.uid, q.namn]));
   $('lobbyLista').replaceChildren(...Array.from({ length: utm.antal }, (_, i) => {
-    const r = el('div', 'plats' + (folk[i] ? '' : ' tom')); r.append(el('span', 'n', folk[i] ? folk[i][1].namn + (folk[i][0] === uid ? ' (du)' : '') : 'Väntar på svar')); return r;
+    const r = el('div', 'plats' + (folk[i] ? '' : ' tom')); r.append(el('span', 'n', folk[i] ? folk[i][1].namn + (folk[i][0] === uid ? ' (du)' : '') : vard && namnen[vantar[i - folk.length]] ? `Väntar på ${namnen[vantar[i - folk.length]]}` : 'Väntar på svar')); return r;
   }));
   $('delaKod').hidden = true; $('skickaUtm').hidden = !vard || !kvar || !!utm.avbruten; $('startaNat').classList.remove('ljus');
+  $('skickaUtm').textContent = vantar.length >= kvar ? 'Skicka en länk också' : 'Skicka utmaningen'; $('skickaUtm').classList.toggle('ljus', vantar.length < kvar);
   $('lobbyInfo').textContent = (rum.spel.snabbt && !utm.avbruten ? 'Snabbt spel. ' : '') + (utm.avbruten ? 'Utmaningen är tillbakadragen.' : !kvar ? (vard ? 'Alla är med, partiet startar …' : `Alla är med. ${rum.spelare[rum.vard]?.namn || 'Utmanaren'} börjar.`)
     : vard ? 'Partiet startar när alla har svarat. Du kan stänga sidan så länge.' : `Du är med! Väntar på ${kvar} till. Du kan stänga sidan så länge.`);
   $('startaNat').hidden = !vard || !kvar || !!utm.avbruten; $('startaNat').disabled = false; $('startaNat').textContent = 'Starta ändå';
@@ -43,8 +45,10 @@ function startaAnda() {
 }
 // Den som öppnar en utmaningslänk ser vem som utmanar innan den går med.
 async function visaUtmanad(k) {
-  visa('utmanad'); $('utmanadNamn').value = minne.las('namn') || ''; $('utmanadInfo').textContent = ''; $('anta').disabled = true;
-  const stopp = (text) => { $('utmanadRubrik').textContent = text; $('utmanadForm').hidden = true; };
+  visa('utmanad'); $('utmanadForm').hidden = false; $('utmanadRubrik').textContent = 'Du är utmanad!'; $('utmanadVilka').textContent = '';
+  $('harApp').hidden = !(Notis.iphone && !Notis.installerad); $('harAppKod').textContent = k;
+  $('utmanadNamn').value = minne.las('namn') || ''; $('utmanadInfo').textContent = ''; $('anta').disabled = true;
+  const stopp = (text) => { $('harApp').hidden = true; $('utmanadRubrik').textContent = text; $('utmanadForm').hidden = true; };
   try {
     const n = await anslut(), r = await n.las(k), u = r?.spel?.utmaning;
     if (r?.spelare?.[n.uid]) return await oppnaRum(k, r);

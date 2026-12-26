@@ -1,11 +1,12 @@
 // "Dina partier" på startsidan.
+import { visaUtmanad } from './utmaning.js';
 import * as Notis from './notis.js';
 import { $, el, lampa, minne } from './bas.js';
 import { notis, oppnaArk, stangArk, visa } from './skal.js';
 import { borja, deltagare, p, ritaStyr } from './spelplan.js';
 import { kod, oppnaRum } from './rum.js';
 import { SYNK, anslut, vakna } from './nat.js';
-import { lokalRad, radNyckel, rumsRad, sedan } from './partier.js';
+import { arBjuden, lokalRad, radNyckel, rumsRad, sedan } from './partier.js';
 
 // Rummen sparas som { KOD: { tid, rad, nyckel, synkad } }. Raden sparas också, så att listan syns direkt.
 if (minne.las('rum')) { minne.spara('rumlista', { [minne.las('rum')]: { tid: Date.now() } }); minne.bort('rum'); } // från äldre version
@@ -15,7 +16,17 @@ function andraRum(k, andring) {
   const alla = lasRummen();
   if (andring) alla[k] = { ...alla[k], ...andring }; else delete alla[k];
   minne.spara('rumlista', alla);
+  if (andring?.rad) minnsFolk(andring.rad);
 }
+// De man har spelat med: { uid: { namn, tid } }. Samma namn på två enheter blir en, den senaste.
+function minnsFolk(rad) {
+  if (!rad?.folk) return;
+  const alla = minne.las('kanda') || {};
+  for (const d of rad.folk) if (d.uid) { for (const [u, q] of Object.entries(alla)) if (u !== d.uid && q.namn === d.namn && q.tid < Date.now() - 60000) delete alla[u]; alla[d.uid] = { namn: d.namn, tid: Date.now() }; }
+  minne.spara('kanda', alla);
+}
+for (const v of Object.values(lasRummen())) minnsFolk(v.rad); // partier från före listan fanns
+const kanda = () => Object.entries(minne.las('kanda') || {}).sort((a, b) => b[1].tid - a[1].tid).slice(0, 8).map(([id, q]) => ({ uid: id, namn: q.namn }));
 function glomRum(k) { if (!lasRummen()[k]) return; andraRum(k, null); if (SYNK) anslut().then((n) => n.mina(k, null)).catch(() => {}); }
 function sparaLokalt() {
   const andra = lasLokala().filter((s) => s.id !== p.id);
@@ -44,7 +55,7 @@ async function foljPartier() {
     const chattAv = SYNK && n.lyssnaChatt(k, 1, (l) => { if (nr !== foljNr) return; sista[k] = l[0]; markera(k); });
     const av = n.lyssna(k, (r) => {
     if (nr !== foljNr || !lasRummen()[k]) return;
-    if (!r?.spelare?.[n.uid]) { delete rumData[k]; glomRum(k); return ritaPartier(); } // raderat rum, eller inte med längre
+    if (!r?.spelare?.[n.uid] && !arBjuden(r, n.uid)) { delete rumData[k]; glomRum(k); return ritaPartier(); } // raderat rum, eller inte med längre
     const forut = JSON.stringify(rumData[k]?.online); rumData[k] = r; markera(k);
     if (forut !== JSON.stringify(r.online)) ritaPartier();
     if (r.skapad && r.skapad !== lasRummen()[k].skapad) { andraRum(k, { skapad: r.skapad }); ritaPartier(); }
@@ -86,7 +97,7 @@ function namnrad(q) {
 // Startade partier: när det senaste draget lades. Rum som väntar: hur länge de har väntat.
 const tidText = ({ drag, vantat }) => (drag ? sedan(drag) : vantat ? sedan(vantat).replace(' sedan', '') : '');
 // En fylld utmaning som bara ska startas räknas som pågående, den väntar inte på någon annan.
-const GRUPPER = ['Pågår', 'Väntar på spelare', 'Slut'], grupp = ({ lokalt, rad }) => (rad.slut ? 2 : lokalt || rad.startat || rad.min ? 0 : 1);
+const GRUPPER = ['Utmaningar till dig', 'Pågår', 'Väntar på spelare', 'Slut'], grupp = ({ lokalt, rad }) => (rad.slut ? 3 : rad.inbjudan ? 0 : lokalt || rad.startat || rad.min ? 1 : 2);
 function ritaPartier() {
   const alla = [
     ...Object.entries(lasRummen()).map(([k, v]) => ({ kod: k, tid: v.senast || v.tid, drag: v.rad?.startat && v.senast, vantat: v.rad && !v.rad.startat && !v.rad.min && !v.rad.slut && v.skapad, olast: !!v.olast, rad: v.rad || { namn: `Rum ${k}`, lage: 'Hämtar …' } })),
@@ -103,7 +114,7 @@ function ritaPartier() {
     const ruta = el('div', 'parti' + (rad.min && !vantarSvar ? ' min' : '') + (rad.slut ? ' slut' : '')), oppna = el('button', 'oppna'), under = el('span', 'under');
     under.append(el('span', 'lage', !vantarSvar ? rad.lage : navigator.onLine ? 'Hämtar …' : 'Inget nät'), el('span', 'tid', [rad.snabbt && 'Snabbt', tidText({ drag, vantat })].filter(Boolean).join(' · '))); oppna.append(namnrad(q), under);
     if (olast) { ruta.classList.add('nytt'); oppna.setAttribute('aria-label', `${rad.namn}, ${rad.lage}, nytt meddelande`); }
-    oppna.onclick = () => (k ? oppnaFranLista(k, oppna) : oppnaLokalt(lokalt));
+    oppna.onclick = () => (rad.inbjudan ? visaUtmanad(k) : k ? oppnaFranLista(k, oppna) : oppnaLokalt(lokalt));
     const bort = el('button', 'ikon'); bort.setAttribute('aria-label', `Ta bort partiet mot ${rad.namn}`); bort.innerHTML = '<svg><use href="#i-kryss"/></svg>';
     bort.onclick = () => fragaBort(k, lokalt, rad);
     ruta.append(oppna, bort);
@@ -124,17 +135,17 @@ async function oppnaFranLista(k, knapp) {
 }
 function fragaBort(k, lokalt, rad) {
   const ut = el('div'), startat = !!rad.startat, min = rad.utmanare && !rad.slut;
-  ut.append(el('h3', '', min ? 'Dra tillbaka utmaningen?' : k && !startat ? 'Lämna rummet?' : 'Ta bort partiet?'), el('p', 'info',
-    lokalt ? 'Partiet raderas och går inte att få tillbaka.' : min ? 'Länken du skickade slutar fungera.' : !startat ? 'Du går ur rummet. De andra kan starta utan dig.'
+  ut.append(el('h3', '', rad.inbjudan ? 'Tacka nej?' : min ? 'Dra tillbaka utmaningen?' : k && !startat ? 'Lämna rummet?' : 'Ta bort partiet?'), el('p', 'info',
+    rad.inbjudan ? `Utmaningen från ${rad.namn} försvinner ur din lista.` : lokalt ? 'Partiet raderas och går inte att få tillbaka.' : min ? 'Länken du skickade slutar fungera.' : !startat ? 'Du går ur rummet. De andra kan starta utan dig.'
       : rad.slut ? 'Det försvinner bara ur din lista.' : `Det försvinner bara ur din lista. De andra väntar fortfarande på dig. Rumskoden ${k} tar dig tillbaka.`));
-  const ja = el('button', 'knapp ljus bred', min ? 'Dra tillbaka' : k && !startat ? 'Lämna' : 'Ta bort'), nej = el('button', 'knapp bred', 'Avbryt');
+  const ja = el('button', 'knapp ljus bred', rad.inbjudan ? 'Tacka nej' : min ? 'Dra tillbaka' : k && !startat ? 'Lämna' : 'Ta bort'), nej = el('button', 'knapp bred', 'Avbryt');
   nej.onclick = stangArk;
   ja.onclick = () => {
     if (lokalt) minne.spara('partier', lasLokala().filter((s) => s.id !== lokalt.id));
-    else { glomRum(k); if (!startat) anslut().then((n) => n.skriv(k, { [`spelare/${n.uid}`]: null, ...(min ? { spel: { utmaning: { antal: 4, avbruten: true } } } : {}) })).catch(() => {}); }
+    else { glomRum(k); if (!startat && !rad.inbjudan) anslut().then((n) => n.skriv(k, { [`spelare/${n.uid}`]: null, ...(min ? { spel: { utmaning: { antal: 4, avbruten: true } } } : {}) })).catch(() => {}); }
     stangArk(); ritaPartier();
   };
   ut.append(ja, nej); oppnaArk(ut);
 }
 
-export { andraRum, foljPartier, glomRum, lasRummen, ritaPartier, slutaFolja, sparaLokalt };
+export { andraRum, foljPartier, glomRum, kanda, lasRummen, ritaPartier, slutaFolja, sparaLokalt };

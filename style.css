@@ -112,6 +112,11 @@ h3 { font-size: 21px; font-weight: 620; letter-spacing: -.015em; margin-bottom: 
 .utmanrad { display: flex; align-items: center; justify-content: space-between; font-size: 14px; color: var(--svag); margin-top: 4px; }
 .speltyp small { display: block; font-size: 12.5px; opacity: .8; }
 .speltyp .segment button { width: 81px; font-size: 15px; }
+#kandaRad { display: grid; gap: 8px; }
+.radtext { font-size: 14px; color: var(--svag); }
+#kanda { display: flex; flex-wrap: wrap; gap: 8px; }
+.namnval { min-height: 44px; max-width: 100%; padding: 0 16px; border-radius: 22px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; box-shadow: inset 0 0 0 1px rgba(255,255,255,.16); transition: background .2s, color .2s, box-shadow .2s; }
+.namnval[aria-pressed=true] { background: color-mix(in srgb, var(--f0) 24%, var(--yta)); box-shadow: inset 0 0 0 1.5px var(--f0); }
 .segment { display: flex; padding: 3px; border-radius: 13px; background: var(--yta); box-shadow: inset 0 0 0 1px var(--linje); }
 .segment button { width: 54px; height: 44px; border-radius: 10px; font-size: 16px; color: var(--svag); transition: background .2s, color .2s; }
 .segment button[aria-pressed=true] { background: #45474f; color: var(--text); font-weight: 600; }

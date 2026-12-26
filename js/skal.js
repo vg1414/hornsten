@@ -1,4 +1,5 @@
 // Vyer, bottenark, korta meddelanden, installationsguiden och ljudet.
+import { ritaKanda } from './rum.js';
 import { uppdateraOmDetGar } from './uppdatera.js';
 import * as Notis from './notis.js';
 import { $, el, minne } from './bas.js';
@@ -18,6 +19,7 @@ function visa(vy) {
   slutaFolja();
   if (vy === 'start') { ritaPartier(); foljPartier(); ritaHjalte(); uppdateraOmDetGar(); }
   if (vy === 'enhet') ritaEnhet();
+  if (vy === 'nat') ritaKanda();
   if (vy === 'lokal') ritaPlatser();
   if (!['spel', 'lokal', 'enhet', 'utmanad'].includes(vy)) Notis.ritaVal($(vy).querySelector('.notisval'));
   if (vy !== 'spel') document.title = 'Hörnsten';

@@ -8,6 +8,7 @@ Ett brädspel för 2–4 spelare i mobilen. Man bygger ut sin färg hörn mot h�
 - **Var sin mobil:** skapa ett rum, dela länken eller koden. Tappar någon nätet kommer den tillbaka till samma parti.
 - **Dina partier:** flera partier samtidigt, i en lista på startsidan med motståndare, vems tur det är och hur länge sedan det senaste draget lades. Uppdateras av sig själv.
 - **Flera enheter:** en engångskod gör en annan enhet till samma spelare med samma lista.
+- **Utmana direkt:** de man spelat med förut väljs vid namn, utan länk. `spel/utmaning/bjudna` i rummet säger vilka, tjänsten skickar notisen (som öppnar appen, inte webbläsaren) och lägger rummet i deras `mina`. Inga egna regler behövs i Firebase.
 - **Vanligt eller snabbt:** snabbt spel har 14 × 14 rutor och 11 bitar per färg, ungefär hälften så många drag. Väljs när man startar och sparas som `spel/snabbt` i rummet. Bitarna och storleken står överst i `js/regler.js`.
 - **Utmana någon:** välj 2–4 spelare och skicka en länk. Mottagarna behöver inte ha spelet. Partiet startar när alla har svarat, eller med datorspelare på de tomma platserna. Obesvarade ligger kvar i sju dygn. Lagras som `spel/utmaning` i rummet.
 - **Notis när det är din tur:** slås på från startsidan. På iPhone måste spelet ligga på hemskärmen.
