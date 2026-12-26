@@ -390,7 +390,7 @@ function firaDrag(farg, fore) { // körs direkt efter ett drag: fick någon bonu
     const namn = agaren(f), rutor = R.fargpoang(p.spel, f).rutor;
     const rubrik = arDelad(f) ? 'Delade färgen är inlåst' : tva ? `${FARG[f].namn} är inlåst` : namn ? `${namn} är inlåst` : 'Du är inlåst';
     const liten = arDelad(f) ? 'Den räknas ändå inte' : `${namn ? namn + ' har' : 'Du har'} ${rutor} ${rutor === 1 ? 'ruta' : 'rutor'} kvar${tva ? ' i den färgen' : ''}`;
-    sa(rubrik, `· ${liten}`, () => { frost(plan(), formerna(f).flat(), p.spel.starthorn[f]); klang([784, 622, 494, 392], 0.05); return banderoll(rubrik, liten, '#bfe0ff', 'last', 2000); });
+    sa(rubrik, `· ${liten}`, () => { frost(plan(), formerna(f), p.spel.starthorn[f], f); klang([784, 622, 494, 392], 0.05); return banderoll(rubrik, liten, '#bfe0ff', 'last', 2000); });
   }
 }
 function avsluta() { // finalen spelas en gång per parti och mobil, sedan visas resultatet

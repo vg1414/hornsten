@@ -62,3 +62,4 @@
 - Mer fest: frost när en färg låses in, guld för +15 och +5, och när partiet är slut rasar förlorarnas bitar av brädet.
 - Finalen visar bara hur många poäng det skilde, utan omdömen.
 - Provsida för effekterna: `test/fest.html`. Frosten går nu bakom texten.
+- Ny frost: bitarna bleknar till is och isfjädrar växer in från kanterna.

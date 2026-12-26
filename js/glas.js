@@ -128,3 +128,6 @@ export function ritaSkimmer(ctx, celler, r, sek) {
   ctx.shadowColor = 'rgba(255,255,255,.8)'; ctx.shadowBlur = r * 0.45 * v * ctx.getTransform().a; ctx.stroke(kant);
   ctx.restore();
 }
+
+// Bitens ytterkant som Path2D, för den som vill rita något inuti den.
+export const bitKant = (celler, r) => vag(kontur(celler), r, r * 0.045, r * 0.24);

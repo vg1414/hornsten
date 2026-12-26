@@ -50,7 +50,7 @@ const slut = (vinnare, text) => [() => {
   return banderoll(text, 'Med 12 poäng', `var(--f${vinnare})`, 'final', 2700);
 }, () => { dolda = []; rita(); return 500; }];
 const VISA = {
-  last: () => [() => { frost(plan(), former(1).flat(), spel.starthorn[1]); klang([784, 622, 494, 392], 0.05); return banderoll('Bärnsten är inlåst', 'Kim har 16 rutor kvar i den färgen', '#bfe0ff', 'last', 2000); }],
+  last: () => [() => { frost(plan(), former(1), spel.starthorn[1], 1); klang([784, 622, 494, 392], 0.05); return banderoll('Bärnsten är inlåst', 'Kim har 16 rutor kvar i den färgen', '#bfe0ff', 'last', 2000); }],
   bonus: () => [() => { guldglans(plan(), former(0), 0); klang([523, 659, 784, 1047, 1319]); return banderoll('+15', 'Du har lagt alla bitar!', GULD, 'bonus', 1900); }, () => { klang([1047, 1319, 1568]); return banderoll('+5', 'Den minsta biten sist!', GULD, 'bonus', 1500); }],
   vinst: () => slut(0, 'Du vann!'), forlust: () => slut(1, 'Kim vann!'),
 };
