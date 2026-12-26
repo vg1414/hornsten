@@ -204,7 +204,11 @@ halligang('chattsignal', (vag, v) => {
   for (const [kod, sig] of Object.entries(vag === '/' ? v || {} : { [vag.slice(1)]: v })) if (sig) skotChatt(kod);
 });
 // Hela listan kommer vid anslutning och ger inga notiser, bara det som läggs till sedan.
+// Berättar för de andra vilka som har notiser på (bara ja, aldrig adressen).
+const harNotis = (metod, vag, v) => db(metod, 'harnotis' + vag, v).catch((e) => console.log(e.message));
 halligang('push', (vag, v) => {
+  if (vag === '/') harNotis('PUT', '', Object.fromEntries(Object.keys(v || {}).map((u) => [u, true])));
+  else if (vag.split('/').length === 2) harNotis(v ? 'PUT' : 'DELETE', vag, v ? true : undefined);
   if (vag === '/') { for (const uid of Object.keys(v || {})) if (!kanda.has(uid)) kanda.set(uid, null); return; }
   const [, uid, del] = vag.split('/');
   if (del) return;

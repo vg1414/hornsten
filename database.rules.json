@@ -146,6 +146,13 @@
         }
       }
     },
+    "harnotis": {
+      ".write": "auth != null && auth.uid === 'g8hLm8bcH6gJSDufstfb1ByDVwA2'",
+      "$uid": {
+        ".read": "auth != null",
+        ".validate": "newData.val() === true"
+      }
+    },
     "signal": {
       ".read": "auth != null && auth.uid === 'g8hLm8bcH6gJSDufstfb1ByDVwA2'",
       "$kod": {

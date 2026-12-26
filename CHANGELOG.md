@@ -69,3 +69,4 @@
 - "Spela på flera enheter" (tidigare "Spelar du redan på en annan enhet?") förklarar vad det är och hur man gör.
 - iPhone: "Flytta partierna till appen" i webbläsaren och "Har du partier i webbläsaren?" i appen, med steg för steg. Varje sida visar bara sin halva.
 - Kodrutan förstår både rumskoden och koden för att flytta partier, och säger vad man gör om partiet är fullt och man redan är med.
+- Klockan är grå om motspelaren inte har notiser på, och säger det när man trycker.

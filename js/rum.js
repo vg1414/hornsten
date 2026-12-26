@@ -59,13 +59,19 @@ $('gaMed').onclick = () => {
   await gaMed(k, namn); return k;
   });
 };
+// Vilka i rummet som har notiser på: true, false eller undefined när vi inte vet.
+const harNotis = {}; let notisAv = {};
+function foljNotiser(n) {
+  for (const u of Object.keys(rum?.spelare || {})) if (u !== uid && !notisAv[u]) notisAv[u] = n.lyssnaNotis(u, (v) => { if (harNotis[u] !== v) { harNotis[u] = v; if (p?.kod) ritaAllt(); } });
+}
 async function oppnaRum(k, data) { // data: rummet om det redan är läst, då visas partiet direkt
   const n = await anslut(); uid = n.uid; kod = k; history.replaceState(null, '', '#' + k); andraRum(k, { tid: Date.now() }); n.mina(k, Date.now()); Notis.fornya();
   if (data) nyttLage(data); else visa('lobby'); // före lyssnaren, som kan byta till spelet direkt
   const av = n.lyssna(k, nyttLage), bort = n.narvaro(k);
   nollstallChatt();
   const chattAv = SYNK && n.lyssnaChatt(k, 50, nyChatt);
-  slutaLyssna = () => { av(); bort(); if (chattAv) chattAv(); };
+  slutaLyssna = () => { av(); bort(); if (chattAv) chattAv(); for (const sluta of Object.values(notisAv)) sluta(); notisAv = {}; };
+  if (rum) foljNotiser(n);
 }
 // Partiet ligger kvar i listan på startsidan.
 function stangRum() { slutaLyssna?.(); slutaLyssna = null; kod = rum = null; history.replaceState(null, '', location.pathname + location.search); }
@@ -74,6 +80,7 @@ $('lamnaLobby').onclick = () => { stangRum(); visa('start'); };
 function nyttLage(r) { // körs varje gång något i rummet ändras
   if (!r || !kod) return;
   rum = r; ritaPrick();
+  if (slutaLyssna) anslut().then((n) => { if (kod && rum) foljNotiser(n); }).catch(() => {});
   if (!r.spel?.deltagare) return ritaLobby();
   if (!r.spelare?.[uid]) { glomRum(kod); stangRum(); visa('start'); return notis('Du är inte med i rummet längre'); }
   const lista = Object.values(r.spel.deltagare), drag = [];
@@ -129,4 +136,4 @@ function bjudIn(sjalv) {
 }
 $('delaKod').onclick = $('skickaUtm').onclick = () => bjudIn();
 
-export { kod, nyttLage, oppnaChattSen, oppnaRum, ritaKanda, rum, stangRum, startaNat, uid, vack };
+export { harNotis, kod, nyttLage, oppnaChattSen, oppnaRum, ritaKanda, rum, stangRum, startaNat, uid, vack };

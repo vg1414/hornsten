@@ -26,6 +26,8 @@ async function firebase() {
     vakna: () => { D.goOffline(db); D.goOnline(db); },
     // Väcker tjänsten som skickar notiser. Spelet fungerar även om den inte svarar.
     signal: (kod) => NOTISER && D.set(D.ref(db, 'signal/' + kod), Date.now()).catch(() => {}),
+    // Har spelaren notiser på? Tjänsten håller listan. Svarar inte databasen (äldre regler) vet vi inte: undefined.
+    lyssnaNotis: (uid, cb) => D.onValue(D.ref(db, 'harnotis/' + uid), (s) => cb(s.val() === true), () => cb(undefined)),
     // Samma väg som signal, men ett negativt tal betyder påminnelse. Tjänsten håller spärren.
     paminn: (kod) => D.set(D.ref(db, 'signal/' + kod), -Date.now()),
     senast: (kod) => SYNK && D.set(rum(kod, 'senast'), D.serverTimestamp()).catch(() => {}), // när det senaste draget lades

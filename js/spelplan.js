@@ -3,7 +3,7 @@ import * as R from './regler.js';
 import * as Notis from './notis.js';
 import { $, el, lampa, minne, prick } from './bas.js';
 import { klang, ljudPa, vaxlaLjud, notis, oppnaArk, stangArk, visa } from './skal.js';
-import { rum, stangRum, uid, vack } from './rum.js';
+import { harNotis, rum, stangRum, uid, vack } from './rum.js';
 import { tipsaOmNotiser } from './utmaning.js';
 import { chattOppen } from './chatt.js';
 import { andraRum, lasRummen, sparaLokalt } from './partilista.js';
@@ -222,6 +222,7 @@ const omTid = (ms) => { const min = Math.ceil(ms / 60000); return min < 60 ? `${
 const redanPamind = () => lasRummen()[p.kod]?.paminnd?.nyckel === dragNyckel() && paminnTid() > Date.now();
 $('paminn').onclick = async () => {
   const d = paminnVem(), k = p.kod, nyckel = dragNyckel(); if (!d) return ritaStyr();
+  if (harNotis[d.uid] === false) return notis(`${d.namn} har inte slagit på notiser`);
   const kvar = paminnTid() - Date.now(), om = omTid(kvar);
   if (kvar > 0) return notis(redanPamind() ? `${d.namn} är påmind. Du kan påminna igen om ${om}` : `Du kan påminna ${d.namn} om ${om}`);
   $('paminn').disabled = true;
@@ -243,7 +244,7 @@ function ritaStyr() {
   const vantas = paminnVem();
   $('paminn').hidden = !vantas;
   if (vantas) {
-    $('paminn').classList.toggle('vantar', paminnTid() > Date.now()); $('paminn').style.setProperty('--c', `var(--f${p.spel.tur})`);
+    $('paminn').classList.toggle('vantar', harNotis[vantas.uid] === false || paminnTid() > Date.now()); $('paminn').style.setProperty('--c', `var(--f${p.spel.tur})`);
     $('paminn').setAttribute('aria-label', `Påminn ${vantas.namn}`);
   }
   for (const id of ['avbryt', 'rotera', 'vand']) $(id).disabled = !vald;

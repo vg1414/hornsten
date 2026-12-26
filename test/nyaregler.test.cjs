@@ -23,7 +23,7 @@ const assert = require('assert/strict'), { chromium } = require(require('os').ho
     ['egen läst', a, true, 'satt', `rum/${kod}/last/MIG`, 'TID'], ['annans läst', k, false, 'satt', `rum/${kod}/last/${uidA}`, 'TID'], ['senast', k, true, 'satt', `rum/${kod}/senast`, 'TID'], ['utomstående senast', u, false, 'satt', `rum/${kod}/senast`, 'TID'],
     ['egen lista', a, true, 'satt', `mina/MIG/${kod}`, 5], ['läsa egen lista', a, true, 'las', 'mina/MIG'], ['läsa annans lista', k, false, 'las', `mina/${uidA}`], ['tömma egen rad', a, true, 'satt', `mina/MIG/${kod}`, null],
     ['skapa flyttkod', a, true, 'satt', `flytt/${f}`, flytt], ['skriva över flyttkod', k, false, 'satt', `flytt/${f}`, flytt], ['lista flyttkoder', k, false, 'las', 'flytt'], ['läsa med rätt kod', k, true, 'las', `flytt/${f}`], ['ta bort använd kod', k, true, 'satt', `flytt/${f}`, null],
-    ['göra sig till admin', a, false, 'satt', 'admin/MIG', true], ['läsa sin adminrad', a, true, 'las', 'admin/MIG'], ['läsa alla rum', a, false, 'las', 'rum'],
+    ['läsa om någon har notiser', k, true, 'las', `harnotis/${uidA}`], ['ändra vem som har notiser', a, false, 'satt', 'harnotis/MIG', true], ['lista alla med notiser', a, false, 'las', 'harnotis'], ['göra sig till admin', a, false, 'satt', 'admin/MIG', true], ['läsa sin adminrad', a, true, 'las', 'admin/MIG'], ['läsa alla rum', a, false, 'las', 'rum'],
   ]) { antal++; const r = await prova(s, op); if (r !== vantat) { fel++; console.log('FEL', namn, r); } }
   for (const s of [a, k]) await prova(s, ['satt', `rum/${kod}/spelare/MIG`, null]);
   await b.close(); assert.equal(fel, 0); console.log(antal, 'regelprov stämmer');
