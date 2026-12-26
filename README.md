@@ -29,7 +29,7 @@ Ett brädspel för 2–4 spelare i mobilen. Man bygger ut sin färg hörn mot h�
 ## Teknik
 Vanlig HTML, CSS och JavaScript utan byggsteg.
 - `js/app.js` startar, `js/bas.js` små hjälpare, `js/skal.js` vyer och bottenark, `js/spelplan.js` själva partiet.
-- `js/lokal.js` samma mobil, `js/rum.js` var sin mobil och lobbyn, `js/utmaning.js`, `js/chatt.js`, `js/partilista.js`, `js/enhet.js`, `js/bilder.js`, `js/uppdatera.js` laddar om appen när en ny version är publicerad.
+- `js/lokal.js` samma mobil, `js/rum.js` var sin mobil och lobbyn, `js/utmaning.js`, `js/chatt.js`, `js/partilista.js`, `js/enhet.js`, `js/bilder.js`, `js/fest.js` (inlåst, bonusar och finalen, spelas upp i kö), `js/uppdatera.js` laddar om appen när en ny version är publicerad.
 - `js/regler.js` regelmotorn, `js/dator.js` datorspelaren, `js/partier.js` ren logik som även tjänsten använder, `js/glas.js` ritar bitarna, `js/nat.js` Firebase.
 - Firebase Realtime Database sparar bara deltagare och listan med drag. Varje mobil räknar själv fram brädet.
 - `database.rules.json` klistras in i Firebase, `js/firebase-config.js` fylls i med projektets värden.

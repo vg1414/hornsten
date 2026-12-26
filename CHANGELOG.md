@@ -59,3 +59,4 @@
 - Rättat: öppnade man två partier med lika många drag efter varandra kunde hyllan visa fel bitar.
 - Appen uppdaterar sig själv till senaste versionen när den öppnas eller vaknar, utan att störa ett pågående drag.
 - Provat på riktigt: en öppen sida märker nästa publicering och laddar om sig själv.
+- Mer fest: frost när en färg låses in, guld för +15 och +5, och när partiet är slut rasar förlorarnas bitar av brädet.

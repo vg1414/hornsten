@@ -154,7 +154,16 @@ details > .info { padding-bottom: 16px; }
 #banderoll { --c: #fff; position: absolute; left: 0; right: 0; top: 50%; padding: 14px 0; text-align: center; font-size: clamp(26px, 9cqw, 44px); font-weight: 680; letter-spacing: -.03em; color: #fff; text-shadow: 0 0 22px var(--c), 0 2px 8px rgba(0,0,0,.6); background: linear-gradient(90deg, transparent, rgba(12,13,16,.86) 25% 75%, transparent); opacity: 0; pointer-events: none; overflow: hidden; white-space: nowrap; }
 #banderoll::before, #banderoll::after { content: ""; position: absolute; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent, var(--c), transparent); }
 #banderoll::before { top: 0; } #banderoll::after { bottom: 0; }
-#banderoll.syns { animation: svep 1.15s var(--ut); }
+#banderoll.syns { animation: svep var(--ms, 1.15s) var(--ut); }
+#banderoll.bonus { font-size: clamp(52px, 19cqw, 92px); line-height: 1; color: var(--c); padding: 18px 0; }
+#banderoll.bonus.syns { animation-name: bonus; }
+#banderoll.bonus small { margin-top: 8px; color: #fff; }
+#banderoll.last.syns { animation-name: last; }
+#banderoll.final { font-size: clamp(34px, 12.5cqw, 62px); padding: 22px 0; }
+#banderoll.final.syns { animation-name: final; }
+@keyframes bonus { 0% { opacity: 0; transform: translateY(-50%) scale(.3) rotate(-7deg); } 16% { opacity: 1; transform: translateY(-50%) scale(1.14) rotate(2deg); } 26%, 78% { opacity: 1; transform: translateY(-50%); } 100% { opacity: 0; transform: translateY(-85%) scale(.92); } }
+@keyframes last { 0% { opacity: 0; transform: translateY(-120%); } 14% { opacity: 1; transform: translateY(-50%); } 19% { transform: translate(-5px, -50%); } 24% { transform: translate(5px, -50%); } 29% { transform: translate(-3px, -50%); } 34%, 82% { opacity: 1; transform: translateY(-50%); } 100% { opacity: 0; transform: translateY(-50%); } }
+@keyframes final { 0%, 14% { opacity: 0; transform: translateY(-50%) scale(1.5); letter-spacing: .2em; } 32%, 90% { opacity: 1; transform: translateY(-50%); letter-spacing: -.03em; } 100% { opacity: 0; transform: translateY(-50%); } }
 @keyframes svep { 0% { opacity: 0; transform: translateY(-50%) scaleY(.2); letter-spacing: .3em; } 22%, 72% { opacity: 1; transform: translateY(-50%); letter-spacing: -.03em; } 100% { opacity: 0; transform: translateY(-50%) scaleY(.6); } }
 .lapp b.hopp { display: inline-block; animation: hopp .5s var(--ut); }
 @keyframes hopp { 35% { transform: scale(1.35); filter: brightness(1.5); } }
@@ -248,6 +257,8 @@ details > .info { padding-bottom: 16px; }
 .res.vann .n { font-weight: 620; }
 .res .d { grid-column: 2 / 4; display: grid; gap: 3px; font-size: 13px; color: var(--svag); }
 .res .d div { display: flex; align-items: center; gap: 8px; }
+.res .bonus { padding: 1px 8px; border-radius: 9px; font-weight: 650; color: #2a1e00; background: linear-gradient(135deg, #ffe9a8, #ffc940); box-shadow: 0 0 14px rgba(255,205,80,.45); animation: bonuschip .6s .75s var(--ut) backwards; }
+@keyframes bonuschip { 0% { opacity: 0; transform: scale(.2) rotate(-20deg); } 60% { transform: scale(1.25) rotate(4deg); } }
 .res .prick { width: 10px; height: 10px; border-radius: 3px; }
 .res + .knapp { margin-top: 12px; }
 #ark .notisval + .bred { margin-top: 10px; }

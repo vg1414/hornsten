@@ -13,6 +13,7 @@ import { nyaDrag, paminnNar, radNyckel, rumsRad } from './partier.js';
 import { valjDrag } from './dator.js';
 import { FARG, duk, ritaBit, ritaSkimmer } from './glas.js';
 import { segerregn, splitter, stilla } from './effekter.js';
+import { GULD, avbrytFest, banderoll, frost, guldglans, iKo, ras, visaTur } from './fest.js';
 
 // p: { deltagare: [{ namn, dator?, uid? }], spel, drag: [text], kod?, omgang }
 let p = null, vald = null, dra = null, datorTid = null, datorNyckel = '', visatSlut = false;
@@ -31,7 +32,7 @@ function minFarg() { // färgen vars bitar visas i hyllan: min nästa färg som 
 function borja(deltagare, drag = [], extra = {}) {
   clearTimeout(datorTid); datorNyckel = '';
   p = { deltagare, spel: R.nyttSpel(deltagare.length, !!extra.snabbt), drag: [], farger: [], vem: [], ...extra };
-  vald = dra = null; visatSlut = false; lovligaNyckel = ''; // annars kan hyllan visa förra partiets bitar
+  avbrytFest(); gomda = null; vald = dra = null; visatSlut = false; lovligaNyckel = ''; // annars kan hyllan visa förra partiets bitar
   $('spel').classList.toggle('snabbt', !!p.snabbt);
   for (const t of drag) { p.vem.push(R.agare(p.spel, p.spel.tur)); p.farger.push(R.utfor(p.spel, R.textTillDrag(t))); p.drag.push(t); }
   $('chattKnapp').hidden = !(p.kod && SYNK); $('regelKnapp').hidden = !$('chattKnapp').hidden;
@@ -39,12 +40,13 @@ function borja(deltagare, drag = [], extra = {}) {
 }
 
 function utforDrag(text) {
-  const d = R.textTillDrag(text), vem = R.agare(p.spel, p.spel.tur), farg = R.utfor(p.spel, d);
+  const d = R.textTillDrag(text), vem = R.agare(p.spel, p.spel.tur), fore = [...p.spel.fast], farg = R.utfor(p.spel, d);
   p.drag.push(text); p.vem.push(vem);
   if (vald && (vald.farg !== minFarg() || !p.spel.kvar[vald.farg].has(vald.bit))) vald = null;
   if (dra && !p.spel.kvar[dra.farg].has(dra.bit)) slappDra();
   animera(d, farg);
   klang([[523, 587, 659, 784][farg]]);
+  firaDrag(farg, fore);
 }
 
 async function lagg(drag) {
@@ -79,6 +81,7 @@ function matt() {
   bctx = duk($('botten'), sida, sida); lctx = duk($('lager'), sida, sida);
   bctx.translate(4, 4); lctx.translate(4, 4);
 }
+let gomda = null; // drag som inte ritas medan bitarna rasar av brädet
 function ritaBotten(utan) {
   bctx.clearRect(-4, -4, sida, sida);
   for (let y = 0; y < p.spel.storlek; y++) for (let x = 0; x < p.spel.storlek; x++) {
@@ -90,7 +93,7 @@ function ritaBotten(utan) {
     bctx.strokeStyle = `rgb(${FARG[f].bas})`; bctx.lineWidth = 1.4;
     bctx.beginPath(); bctx.roundRect((x + 0.16) * ruta, (y + 0.16) * ruta, ruta * 0.68, ruta * 0.68, ruta * 0.16); bctx.stroke();
   });
-  p.drag.forEach((t, i) => { if (i !== utan) ritaBit(bctx, R.cellerFor(R.textTillDrag(t)), ruta, p.farger[i]); });
+  p.drag.forEach((t, i) => { if (i !== utan && !gomda?.has(i)) ritaBit(bctx, R.cellerFor(R.textTillDrag(t)), ruta, p.farger[i]); });
 }
 // På samma mobil är "jag" den enda människan, eller den som står på tur om ni är flera.
 function minPlats() {
@@ -257,14 +260,13 @@ function ritaAllt() {
   // Banderollen visas när turen går över till en person.
   const vem = p.spel.klar || deltagare().dator || (p.kod && !minTur()) ? '' : `${p.omgang}/${p.drag.length}`;
   if (vem && vem !== banderNyckel) {
-    const b = $('banderoll'), flera = !p.kod && p.deltagare.filter((d) => !d.dator).length > 1;
-    b.replaceChildren(flera ? deltagare().namn : 'Din tur'); if (arDelad(p.spel.tur)) b.append(el('small', '', 'Delad färg · ger inga poäng')); b.style.setProperty('--c', `var(--f${p.spel.tur})`);
-    b.classList.remove('syns'); void b.offsetWidth; b.classList.add('syns');
+    const flera = !p.kod && p.deltagare.filter((d) => !d.dator).length > 1, namn = flera ? deltagare().namn : 'Din tur', f = p.spel.tur, delad = arDelad(f), nr = p.drag.length, q = p;
+    visaTur(() => (p !== q || p.drag.length !== nr ? 0 : banderoll(namn, delad && 'Delad färg · ger inga poäng', `var(--f${f})`)));
   }
   banderNyckel = vem; pulsera();
   if (!anim) { ritaBotten(); ritaLager(); }
   skotDator();
-  if (p.spel.klar && !visatSlut) { visatSlut = true; const q = p; setTimeout(function slut() { if (p === q) { if (chattOppen()) return setTimeout(slut, 500); visaSlut(); segerregn(R.resultat(p.spel).filter((r) => r.plats === 1).flatMap((r) => r.delar.map((d) => d.farg))); klang([523, 659, 784, 1047]); } }, 900); }
+  if (p.spel.klar && !visatSlut) { visatSlut = true; avsluta(); }
 }
 let banderNyckel = '', pulsar = false, pulsTid = 0;
 function pulsera() { // prickarna andas på din tur och senaste biten skimrar (30 bilder/s räcker, 20 när man väntar)
@@ -371,13 +373,50 @@ addEventListener('resize', () => { clearTimeout(storlekTid); storlekTid = setTim
 
 // ---------- Meny och resultat ----------
 const tal = (n) => (n < 0 ? '−' + -n : n > 0 ? '+' + n : '0');
-function visaSlut() {
+// ---------- Fest ----------
+const plan = () => { const b = $('lager').getBoundingClientRect(); return { x: b.left + 4, y: b.top + 4, r: ruta }; };
+const formerna = (f) => p.drag.flatMap((t, i) => (p.farger[i] === f ? [R.cellerFor(R.textTillDrag(t))] : []));
+function firaDrag(farg, fore) { // körs direkt efter ett drag: fick någon bonus, och låstes någon in?
+  const q = p, sa = (rubrik, liten, visa) => { if (stilla) return notis(`${rubrik} ${liten}`); iKo(() => (p !== q || $('spel').hidden ? 0 : visa())); };
+  const agaren = (f) => { const d = deltagare(f); return p.kod && d.uid === uid ? null : d.namn; }, tva = p.spel.antalDeltagare === 2;
+  if (!p.spel.kvar[farg].size && !arDelad(farg)) {
+    const namn = agaren(farg), liten = p.spel.sistaBit[farg] === 0;
+    sa('+15', `${namn ? namn + ' har' : 'Du har'} lagt alla bitar!`, () => { guldglans(plan(), formerna(farg), farg); klang([523, 659, 784, 1047, 1319]); return banderoll('+15', `${namn ? namn + ' har' : 'Du har'} lagt alla bitar!`, GULD, 'bonus', 1900); });
+    if (liten) sa('+5', 'Den minsta biten sist!', () => { klang([1047, 1319, 1568]); return banderoll('+5', 'Den minsta biten sist!', GULD, 'bonus', 1500); });
+  }
+  if (p.spel.klar) return; // då tar finalen över
+  const nya = [0, 1, 2, 3].filter((f) => p.spel.fast[f] && !fore[f] && p.spel.kvar[f].size);
+  for (const f of nya) {
+    const namn = agaren(f), rutor = R.fargpoang(p.spel, f).rutor;
+    const rubrik = arDelad(f) ? 'Delade färgen är inlåst' : tva ? `${FARG[f].namn} är inlåst` : namn ? `${namn} är inlåst` : 'Du är inlåst';
+    const liten = arDelad(f) ? 'Den räknas ändå inte' : `${namn ? namn + ' har' : 'Du har'} ${rutor} ${rutor === 1 ? 'ruta' : 'rutor'} kvar${tva ? ' i den färgen' : ''}`;
+    sa(rubrik, `· ${liten}`, () => { frost(plan(), formerna(f).flat(), p.spel.starthorn[f]); klang([784, 622, 494, 392], 0.05); return banderoll(rubrik, liten, '#bfe0ff', 'last', 2000); });
+  }
+}
+function avsluta() { // finalen spelas en gång per parti och mobil, sedan visas resultatet
+  const q = p, klart = () => { if (p !== q) return; if (chattOppen()) return setTimeout(klart, 500); gomda = null; if (!anim) ritaBotten(); if ($('ark').hidden) visaSlut(true); };
+  const sedd = p.kod && lasRummen()[p.kod]?.festad === p.omgang;
+  if (stilla || sedd) { setTimeout(klart, sedd ? 300 : 900); return; }
+  if (p.kod) andraRum(p.kod, { festad: p.omgang });
+  setTimeout(() => iKo(() => {
+    if (p !== q || $('spel').hidden || !$('ark').hidden) return 0;
+    const res = R.resultat(p.spel), forst = res.filter((x) => x.plats === 1), mig = p.kod && forst.some((x) => p.deltagare[x.deltagare].uid === uid), skillnad = forst.length < res.length ? res[0].summa - res[forst.length].summa : 0;
+    const farger = forst.flatMap((x) => x.delar.map((y) => y.farg)), rasar = p.drag.flatMap((t, i) => (farger.includes(p.farger[i]) ? [] : [i]));
+    gomda = new Set(rasar); ritaBotten(); ras(plan(), rasar.map((i) => ({ celler: R.cellerFor(R.textTillDrag(p.drag[i])), farg: p.farger[i] })));
+    const rubrik = forst.length > 1 ? 'Delad seger!' : mig ? 'Du vann!' : `${p.deltagare[forst[0].deltagare].namn} vann!`;
+    const liten = forst.length > 1 ? 'Exakt lika många poäng' : skillnad <= 3 ? 'Med en hårsmån' : skillnad >= 30 ? 'Vilken utklassning' : `Med ${skillnad} poäng`;
+    if (p.kod && !mig) klang([523, 440, 349], 0.06); else { klang([523, 659, 784, 1047, 784, 1047, 1319]); setTimeout(() => { if (p === q) segerregn(farger); }, 700); }
+    return banderoll(rubrik, liten, `var(--f${farger[0]})`, 'final', 2700);
+  }, () => { klart(); return 0; }), 700);
+}
+function visaSlut(efterFinal) {
+  if (!efterFinal) { avbrytFest(); if (gomda) { gomda = null; ritaBotten(); } }
   const ut = el('div'), res = R.resultat(p.spel), vinnare = res.filter((r) => r.plats === 1).map((r) => p.deltagare[r.deltagare].namn);
   ut.append(el('h3', '', vinnare.length > 1 ? `Delad seger: ${vinnare.join(' och ')}` : `${vinnare[0]} vann`));
   for (const r of res) {
     const rad = el('div', 'res' + (r.plats === 1 ? ' vann' : '')), d = el('div', 'd');
     for (const q of r.delar) {
-      const x = el('div'); x.append(prick(q.farg), el('span', '', q.rutor ? `${q.rutor} rutor kvar` : `Alla lagda +15${q.liten ? ' · minsta sist +5' : ''}`)); d.append(x);
+      const x = el('div'); x.append(prick(q.farg), el('span', '', q.rutor ? `${q.rutor} ${q.rutor === 1 ? 'ruta' : 'rutor'} kvar` : 'Alla lagda')); if (!q.rutor) x.append(el('b', 'bonus', '+15')); if (q.liten) x.append(el('span', '', 'Minsta sist'), el('b', 'bonus', '+5')); d.append(x);
     }
     const s = el('span', 's', tal(r.summa)), t0 = performance.now();
     rad.append(el('span', 'p', r.plats), el('span', 'n', p.deltagare[r.deltagare].namn), s, d);
@@ -396,6 +435,7 @@ function visaSlut() {
   ut.append(k, hem); oppnaArk(ut);
 }
 function tillStart() {
+  avbrytFest(); gomda = null;
   if (p.kod) { // listan ska visa samma läge som partiet man nyss lämnade
     if (rum?.spel?.deltagare) andraRum(p.kod, { rad: rumsRad(rum, uid, p.kod), nyckel: radNyckel(rum) });
     stangRum();
@@ -406,7 +446,7 @@ function fyllMeny() {
   $('menyRubrik').textContent = p.kod ? `Rum ${p.kod}` : 'Meny';
   const l = $('ljud'); l.setAttribute('aria-pressed', ljudPa); l.querySelector('use').setAttribute('href', ljudPa ? '#i-ljud' : '#i-tyst');
   l.onclick = () => { vaxlaLjud(); fyllMeny(); klang([659]); };
-  $('visaResultat').hidden = !p.spel.klar; $('visaResultat').onclick = visaSlut;
+  $('visaResultat').hidden = !p.spel.klar; $('visaResultat').onclick = () => visaSlut();
   if (p.kod) Notis.ritaVal($('arkInnehall').querySelector('.notisval'));
   $('lamna').onclick = tillStart;
 }

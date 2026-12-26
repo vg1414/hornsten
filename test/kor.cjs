@@ -7,12 +7,14 @@ const http = require('http'), fs = require('fs'), path = require('path'), os = r
 const rot = path.join(__dirname, '..'), typ = process.argv[2] || 'snabb', ut = fs.mkdtempSync(path.join(os.tmpdir(), 'hornsten-'));
 // Regeltestet spelar hundratals partier och behövs bara när reglerna eller datorspelaren ändrats.
 const regler = typ === 'allt' || /js\/(regler|dator)\.js/.test(require('child_process').execSync('git status --porcelain', { cwd: rot }) + '');
-const SNABB = [...(regler ? ['regler.test.js'] : []), 'notis.test.js', 'webb.test.cjs 360', 'webb.test.cjs dator', 'partier.test.cjs', 'utmaning.test.cjs', 'delad.test.cjs', 'skimmer.test.cjs', 'snabbt.test.cjs', 'uppdatera.test.cjs'];
+const SNABB = [...(regler ? ['regler.test.js'] : []), 'notis.test.js', 'webb.test.cjs 360', 'webb.test.cjs dator', 'partier.test.cjs', 'utmaning.test.cjs', 'delad.test.cjs', 'skimmer.test.cjs', 'snabbt.test.cjs', 'uppdatera.test.cjs', 'fest.test.cjs'];
 const ALLT = {  snabb: SNABB, allt: [...SNABB, 'webb.test.cjs 390', 'webb.test.cjs 375', 'webb.test.cjs nat', 'offline.test.cjs', 'admin.test.cjs', 'film.test.cjs'],
   firebase: ['nyaregler.test.cjs', 'byte.test.cjs', 'chatt.test.cjs', 'utmaning-firebase.test.cjs', 'hopp.test.cjs', 'notiskedja.test.cjs', 'firebase.test.cjs'] };
 const LISTA = ALLT[typ] || [...ALLT.allt, 'regler.test.js', ...ALLT.firebase].filter((t, i, l) => t.includes(typ) && l.indexOf(t) === i);
-if (!LISTA.length) { console.error('Inget test heter så'); process.exit(2); }
+if (!LISTA.length && typ !== 'laddar') { console.error('Inget test heter så'); process.exit(2); }
 const MIME = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+// Varje test tar en egen webbläsare. Är minnet knappt går det fortare att köra två i taget än fyra.
+const ledigt = +(/MemAvailable:\s+(\d+)/.exec(fs.readFileSync('/proc/meminfo', 'utf8'))?.[1] || 8e6) / 1e6;
 const START = new Date().toUTCString();
 const server = http.createServer((q, s) => {
   const f = path.join(rot, decodeURIComponent(new URL(q.url, 'http://x').pathname).replace(/\/$/, '/index.html'));
@@ -30,6 +32,6 @@ const server = http.createServer((q, s) => {
   });
   await en('laddar.test.cjs');
   if (fel) { server.close(); process.exit(1); }
-  await Promise.all(Array.from({ length: typ === 'firebase' ? 2 : 4 }, async () => { while (ko.length) await en(ko.shift()); }));
+  await Promise.all(Array.from({ length: typ === 'firebase' || ledigt < 3.5 ? 2 : 4 }, async () => { while (ko.length) await en(ko.shift()); }));
   console.log(fel ? `${fel} FEL` : 'Allt klart', sek(start), 'bilder:', ut); server.close(); process.exit(fel ? 1 : 0);
 });

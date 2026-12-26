@@ -2,7 +2,7 @@
 import { FARG, duk } from './glas.js';
 export const stilla = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const c = document.getElementById('effekter');
-let bitar = [], ctx = null, igang = false, forra = 0;
+let bitar = [], scener = [], ctx = null, igang = false, forra = 0;
 function steg(nu) {
   const dt = Math.min(0.04, (nu - forra) / 1000); forra = nu;
   ctx.clearRect(0, 0, innerWidth, innerHeight);
@@ -15,12 +15,16 @@ function steg(nu) {
     ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.moveTo(-b.r * 0.8, -b.r * 0.8); ctx.lineTo(b.r * 0.7, -b.r * 0.8); ctx.lineTo(-b.r * 0.8, b.r * 0.7); ctx.fill();
     ctx.restore();
   }
-  if (bitar.length) requestAnimationFrame(steg); else { igang = false; c.hidden = true; }
+  scener = scener.filter((s) => { const t = nu - s.start; if (t > s.ms) return false; if (t >= 0) { ctx.save(); s.rita(ctx, t); ctx.restore(); } return true; });
+  if (bitar.length || scener.length) requestAnimationFrame(steg); else { igang = false; c.hidden = true; }
 }
 function starta() {
   if (igang) return;
   igang = true; c.hidden = false; ctx = duk(c, innerWidth, innerHeight); forra = performance.now(); requestAnimationFrame(steg);
 }
+// Ritar något eget ovanpå allt en viss tid. rita(ctx, ms sedan start).
+export function scen(ms, rita) { if (stilla) return; scener.push({ start: performance.now(), ms, rita }); starta(); }
+export function slackEffekter() { bitar = []; scener = []; }
 export function splitter(x, y, farg, antal = 14) {
   if (stilla) return;
   for (let i = 0; i < antal; i++) {
