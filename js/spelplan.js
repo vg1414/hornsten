@@ -404,7 +404,7 @@ function avsluta() { // finalen spelas en gång per parti och mobil, sedan visas
     const farger = forst.flatMap((x) => x.delar.map((y) => y.farg)), rasar = p.drag.flatMap((t, i) => (farger.includes(p.farger[i]) ? [] : [i]));
     gomda = new Set(rasar); ritaBotten(); ras(plan(), rasar.map((i) => ({ celler: R.cellerFor(R.textTillDrag(p.drag[i])), farg: p.farger[i] })));
     const rubrik = forst.length > 1 ? 'Delad seger!' : mig ? 'Du vann!' : `${p.deltagare[forst[0].deltagare].namn} vann!`;
-    const liten = forst.length > 1 ? 'Exakt lika många poäng' : skillnad <= 3 ? 'Med en hårsmån' : skillnad >= 30 ? 'Vilken utklassning' : `Med ${skillnad} poäng`;
+    const liten = forst.length > 1 ? 'Exakt lika många poäng' : `Med ${skillnad} poäng`;
     if (p.kod && !mig) klang([523, 440, 349], 0.06); else { klang([523, 659, 784, 1047, 784, 1047, 1319]); setTimeout(() => { if (p === q) segerregn(farger); }, 700); }
     return banderoll(rubrik, liten, `var(--f${farger[0]})`, 'final', 2700);
   }, () => { klart(); return 0; }), 700);
