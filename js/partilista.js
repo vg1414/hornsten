@@ -1,4 +1,5 @@
 // "Dina partier" på startsidan.
+import { ritaFlyttTips } from './enhet.js';
 import { visaUtmanad } from './utmaning.js';
 import * as Notis from './notis.js';
 import { $, el, lampa, minne } from './bas.js';
@@ -105,6 +106,7 @@ function ritaPartier() {
   ].map((q) => (q.kod && q.rad.startat && !q.rad.slut && !farska.has(q.kod) ? { ...q, vantarSvar: true } : q)).sort((a, b) => grupp(a) - grupp(b) || !!b.rad.min - !!a.rad.min || b.tid - a.tid);
   const nyckel = JSON.stringify([visaAlla, alla.map((q) => [q.kod || q.lokalt.id, q.rad, q.olast, tidText(q), online(q), q.vantarSvar])]);
   $('partier').hidden = !alla.length; $('start').classList.toggle('harPartier', !!alla.length);
+  ritaFlyttTips();
   if (nyckel === ritad) return; // rita inte om i onödan, då kan ett tryck gå förlorat
   ritad = nyckel;
   const visas = visaAlla || alla.length <= 4 ? alla : alla.slice(0, 3);
@@ -148,4 +150,4 @@ function fragaBort(k, lokalt, rad) {
   ut.append(ja, nej); oppnaArk(ut);
 }
 
-export { andraRum, foljPartier, glomRum, kanda, lasRummen, ritaPartier, slutaFolja, sparaLokalt };
+export { andraRum, foljPartier, glomRum, kanda, lasLokala, lasRummen, ritaPartier, slutaFolja, sparaLokalt };

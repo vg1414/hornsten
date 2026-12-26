@@ -1,4 +1,5 @@
 // Var sin mobil: skapa rum, gå med, lobbyn och dela länken.
+import { taOver } from './enhet.js';
 import * as Notis from './notis.js';
 import { $, NIVA, el, minne } from './bas.js';
 import { notis, oppnaArk, visa } from './skal.js';
@@ -20,7 +21,7 @@ async function tillRum(hamtaKod) {
   if (!namn) { $('natInfo').textContent = 'Skriv ditt namn först.'; $('namn').focus(); return; }
   minne.spara('namn', namn); $('natInfo').textContent = 'Ansluter …'; $('utmana').disabled = $('skapaRum').disabled = $('gaMed').disabled = true;
   try { await oppnaRum(await hamtaKod(namn)); $('natInfo').textContent = ''; }
-  catch (e) { if (/inget rum/.test(e.message)) glomRum($('kod').value.trim().toUpperCase()); $('natInfo').textContent = /PERMISSION|network|fetch/i.test(e.message) ? 'Ingen kontakt med servern. Försök igen.' : e.message; }
+  catch (e) { if (/inget rum/.test(e.message)) glomRum($('kod').value.trim().toUpperCase()); $('natInfo').textContent = /PERMISSION|network|fetch/i.test(e.message) ? 'Ingen kontakt med servern. Försök igen.' : SYNK && /tagna|fullt|redan börjat/.test(e.message) ? 'Partiet är fullt. Är du redan en av spelarna? Tryck på Spela på flera enheter här nedanför, så flyttar du det hit.' : e.message; }
   $('utmana').disabled = $('skapaRum').disabled = $('gaMed').disabled = false;
 }
 $('skapaRum').onclick = () => tillRum((namn) => skapaRum(namn, 0, snabbt));
@@ -49,11 +50,15 @@ $('utmana').onclick = async () => {
   await tillRum((namn) => skapaRum(namn, utmanAntal, snabbt, bjudna));
   if (kod && !$('lobby').hidden) { valda = []; if (alla) notis('Utmaningen är skickad'); else bjudIn(true); } // en del webbläsare kräver ett nytt tryck, då finns rutan med koden
 };
-$('gaMed').onclick = () => tillRum(async (namn) => {
+$('gaMed').onclick = () => {
+  const lang = $('kod').value.replace(/\s/g, '').toUpperCase();
+  if (SYNK && /^[A-HJ-NP-Z]{8}$/.test(lang)) return taOver(lang, $('natInfo')); // koden för att flytta partier hit
+  return tillRum(async (namn) => {
   const k = $('kod').value.trim().toUpperCase();
   if (!/^[A-HJ-NP-Z]{5}$/.test(k)) throw new Error('Koden har fem bokstäver.');
   await gaMed(k, namn); return k;
-});
+  });
+};
 async function oppnaRum(k, data) { // data: rummet om det redan är läst, då visas partiet direkt
   const n = await anslut(); uid = n.uid; kod = k; history.replaceState(null, '', '#' + k); andraRum(k, { tid: Date.now() }); n.mina(k, Date.now()); Notis.fornya();
   if (data) nyttLage(data); else visa('lobby'); // före lyssnaren, som kan byta till spelet direkt

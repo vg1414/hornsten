@@ -67,3 +67,5 @@
 - Utmana någon man spelat med förut utan länk: välj namnet, så får den en notis som öppnar appen och utmaningen i sin lista.
 - Den som öppnar en länk i Safari på iPhone får veta hur utmaningen öppnas i appen i stället.
 - "Spela på flera enheter" (tidigare "Spelar du redan på en annan enhet?") förklarar vad det är och hur man gör.
+- iPhone: "Flytta partierna till appen" i webbläsaren och "Har du partier i webbläsaren?" i appen, med steg för steg. Varje sida visar bara sin halva.
+- Kodrutan förstår både rumskoden och koden för att flytta partier, och säger vad man gör om partiet är fullt och man redan är med.

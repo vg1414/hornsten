@@ -24,6 +24,7 @@
   <h1>Hörnsten</h1>
   <p class="ingress">Bygg hörn mot hörn. Ta plats innan de andra gör det.</p>
   <section id="partier" hidden><h2>Dina partier</h2><div id="partiLista" class="lista"></div></section>
+  <button id="flyttTips" class="tips" hidden></button>
   <div class="knappar">
     <button id="tillNat" class="knapp val"><svg class="valbild" viewBox="0 0 108 68" aria-hidden="true"><g transform="translate(34 34) rotate(-7)"><use href="#i-mobil" x="-20" y="-30" width="40" height="60"/></g><g transform="translate(74 34) rotate(7)"><use href="#i-mobil" x="-20" y="-30" width="40" height="60"/></g></svg><span>Var sin mobil<small>Spela på distans</small></span></button>
     <button id="tillLokal" class="knapp val"><svg class="valbild" viewBox="0 0 108 68" aria-hidden="true"><g transform="translate(54 34) rotate(0)"><use href="#i-mobil" x="-20" y="-30" width="40" height="60"/></g><g class="varv"><path d="M80 19a28 28 0 0 1 0 30M85 47.500l-5.300 2-1.200-5.500M28 49a28 28 0 0 1 0-30M23 20.500l5.300-2 1.200 5.500"/></g></svg><span>Samma mobil<small>Skicka runt eller möt datorn</small></span></button>
@@ -52,7 +53,7 @@
   <p id="utmanaInfo" class="info"></p>
   <div class="eller">eller spela direkt</div>
   <button id="skapaRum" class="knapp">Skapa ett rum</button>
-  <div class="rad"><input id="kod" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Rumskod" aria-label="Rumskod"><button id="gaMed" class="knapp">Gå med</button></div>
+  <div class="rad"><input id="kod" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Kod" aria-label="Rumskod eller kod från en annan enhet"><button id="gaMed" class="knapp">Gå med</button></div>
   <p id="natInfo" class="info" role="status"></p>
   <button id="tillEnhet" class="lank" data-till="enhet" hidden>Spela på flera enheter</button>
   <div class="notisval" hidden></div>
@@ -74,15 +75,15 @@
 </main>
 
 <main id="enhet" class="vy" hidden>
-  <header><button class="ikon" data-till="nat" aria-label="Tillbaka"><svg><use href="#i-bak"/></svg></button><h2>Flera enheter</h2></header>
-  <p class="info">Spelet har inga konton, så varje mobil, dator och webbläsare räknas som en egen spelare. Koppla ihop två av dem, så får de samma partier.</p>
-  <ol class="regler"><li>Visa en kod där du <b>redan har</b> dina partier.</li><li>Skriv in koden där du <b>vill ha</b> dem.</li></ol>
-  <button id="nyFlytt" class="knapp">Visa en kod</button>
-  <div id="flyttRuta" class="kodruta" hidden><span id="flyttVisad"></span><small>Skriv in den på den andra enheten inom 10 minuter. Visa den inte för någon annan.</small></div>
-  <div class="eller">Hämta partierna hit</div>
+  <header><button class="ikon" data-till="nat" id="enhetBak" aria-label="Tillbaka"><svg><use href="#i-bak"/></svg></button><h2 id="enhetRubrik">Flera enheter</h2></header>
+  <div id="enhetText"></div>
+  <button id="nyFlytt" class="knapp ljus">Visa en kod</button>
+  <div id="flyttRuta" class="kodruta" hidden><span id="flyttVisad"></span><small>Gäller i 10 minuter. Visa den inte för någon annan.</small></div>
+  <div id="hamtaDel"><div class="eller" id="hamtaRubrik">Hämta partierna hit</div>
   <div class="rad"><input id="flyttKod" class="kodfalt" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Åtta bokstäver" aria-label="Kod från den andra enheten"><button id="hamtaFlytt" class="knapp">Hämta</button></div>
-  <p id="enhetVarning" class="info" hidden>Partierna på var sin mobil som finns i listan här byts ut mot den andra enhetens.</p>
+  <p id="enhetVarning" class="info" hidden>Partierna på var sin mobil som finns i listan här byts ut mot den andra enhetens.</p></div>
   <p id="enhetInfo" class="info" role="status"></p>
+  <button id="enhetTvartom" class="lank">Gör tvärtom i stället</button>
   <footer>Made by: David Hefner</footer>
 </main>
 
