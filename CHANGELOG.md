@@ -63,3 +63,4 @@
 - Finalen visar bara hur många poäng det skilde, utan omdömen.
 - Provsida för effekterna: `test/fest.html`. Frosten går nu bakom texten.
 - Ny frost: bitarna bleknar till is och isfjädrar växer in från kanterna.
+- Frosten syns nu även bakom textrutan.

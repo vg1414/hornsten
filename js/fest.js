@@ -17,7 +17,7 @@ function nasta() {
   timer = null; turVisas = false;
   while (ko.length) { const ms = ko.shift()(); if (ms) { timer = setTimeout(nasta, ms); return; } }
 }
-export function avbrytFest() { ko = []; clearTimeout(timer); timer = null; turVisas = false; slackEffekter(); $('banderoll').className = ''; }
+export function avbrytFest() { ko = []; clearTimeout(timer); timer = null; turVisas = false; slackEffekter(); document.querySelectorAll('.isen').forEach((c) => c.remove()); $('banderoll').className = ''; }
 
 export function banderoll(rubrik, liten, farg, klass = '', ms = 1150) {
   const b = $('banderoll');
@@ -69,16 +69,17 @@ export function frost(plan, former, [hx, hy], farg) { // kylan kryper ut från f
   // Bitarna fryses en och en strax innan kylan når dem, så att inget hackar.
   const vantar = former.map((c) => ({ c, d: Math.min(...c.map(([x, y]) => Math.hypot(x - hx, y - hy))) * plan.r })).sort((a, b) => a.d - b.d);
   const glitter = former.flat().filter(() => Math.random() < 0.3).map(([x, y]) => ({ x: (x + 0.2 + Math.random() * 0.6) * plan.r, y: (y + 0.2 + Math.random() * 0.6) * plan.r, t: 700 + Math.random() * 1100 }));
+  const duken = el('canvas', 'isen'), bredd = $('brade').clientWidth, isen = duken.getContext('2d'); duken.width = duken.height = Math.ceil(bredd * s); isen.scale(s, s); isen.translate(4, 4);
+  $('banderoll').before(duken); setTimeout(() => duken.remove(), 2600);
   scen(2500, (ctx, t) => {
-    const b = $('brade').getBoundingClientRect(), h2 = $('banderoll').offsetHeight; // frosten går bakom texten
-    ctx.beginPath(); ctx.rect(0, 0, innerWidth, innerHeight); ctx.rect(b.left, b.top + (b.height - h2) / 2, b.width, h2); ctx.clip('evenodd');
+    ctx = isen; ctx.clearRect(-4, -4, bredd, bredd); // ritas på brädet, under textrutan
     const fram = 1 - (1 - Math.min(1, t / 1050)) ** 2, R = Math.max(1, fram * (langst + plan.r * 3)), mjuk = plan.r * 2.6;
     if (vantar.length && vantar[0].d < R + plan.r * 6) frusen(k, vantar.shift().c, plan.r, farg);
     l.globalCompositeOperation = 'source-over'; l.clearRect(0, 0, sida, sida); l.drawImage(is, 0, 0, sida, sida);
     const m = l.createRadialGradient(cx, cy, Math.max(0, R - mjuk), cx, cy, R); m.addColorStop(0, '#000'); m.addColorStop(1, 'transparent');
     l.globalCompositeOperation = 'destination-in'; l.fillStyle = m; l.fillRect(0, 0, sida, sida);
-    ctx.globalAlpha = Math.min(1, (2500 - t) / 550); ctx.drawImage(lager, plan.x, plan.y, sida, sida);
-    ctx.fillStyle = '#fff'; for (const q of glitter) { const a = 1 - Math.abs(t - q.t) / 260; if (a <= 0) continue; const h = plan.r * 0.34 * a; ctx.beginPath(); for (let i = 0; i < 8; i++) { const v = i * Math.PI / 4, d = i % 2 ? h * 0.12 : h; ctx.lineTo(plan.x + q.x + Math.cos(v) * d, plan.y + q.y + Math.sin(v) * d); } ctx.fill(); }
+    ctx.globalAlpha = Math.min(1, (2500 - t) / 550); ctx.drawImage(lager, 0, 0, sida, sida);
+    ctx.globalAlpha = 1; ctx.fillStyle = '#fff'; for (const q of glitter) { const a = 1 - Math.abs(t - q.t) / 260; if (a <= 0) continue; const h = plan.r * 0.34 * a; ctx.beginPath(); for (let i = 0; i < 8; i++) { const v = i * Math.PI / 4, d = i % 2 ? h * 0.12 : h; ctx.lineTo(q.x + Math.cos(v) * d, q.y + Math.sin(v) * d); } ctx.fill(); }
   });
 }
 export function guldglans(plan, former, farg) { // varje bit i färgen blixtrar till i den ordning de lades
