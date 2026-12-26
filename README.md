@@ -38,6 +38,7 @@ Vanlig HTML, CSS och JavaScript utan byggsteg.
 - `tjanst/`: notiser när det är ens tur. Körs på Oracle-servern i `/opt/hornsten` som systemd-tjänsten `hornsten`, avskild från Bokis och kc-notify (minnestak 120 MB, lägst prioritet). Lyssnar på Firebase, inget är öppet utåt. Lägger också datorspelarnas drag när alla mobiler är stängda. Städar var sjätte timme: färdiga partier och aldrig startade rum raderas efter ett dygn utan aktivitet, övergivna partier efter 14 dygn. Logg: `journalctl -u hornsten`. Pi:n når servern med nyckeln `~/.ssh/oracle-bokis` (David har valt att behålla den där). Ta bort: `sudo systemctl disable --now hornsten`.
 
 ## Test
+- `test/fest.html` (https://vg1414.github.io/hornsten/test/fest.html): prova festeffekterna med knappar. Rör aldrig riktiga partier.
 - `node test/kor.cjs`: snabbt, ungefär en minut. Räcker för små ändringar.
 - `node test/kor.cjs chatt`: bara testerna vars namn innehåller ordet.
 - `node test/kor.cjs allt`: allt utan nät, ungefär tre och en halv minut. Före större ändringar.

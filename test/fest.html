@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
+<title>Hörnsten: prova effekterna</title><link rel="icon" href="../h-192.png"><link rel="stylesheet" href="../style.css">
+<style>
+  #prov { max-width: 520px; gap: 14px; }
+  #prov h1 { font-size: 28px; }
+  #prov .bradyta { flex: none; width: 100%; aspect-ratio: 1; }
+  #prov .val2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  #prov .val2 .bred { grid-column: 1 / 3; }
+  #prov .knapp { padding: 0 10px; }
+</style>
+</head>
+<body>
+<!-- Visar festeffekterna på ett påhittat parti. Laddar bara ritkoden, aldrig appen: inget läses eller sparas. -->
+<main id="prov" class="vy">
+  <h1>Prova effekterna</h1>
+  <div class="bradyta"><div id="brade"><canvas id="botten"></canvas><canvas id="lager"></canvas><div id="banderoll" aria-live="polite"></div></div></div>
+  <div class="val2">
+    <button class="knapp ljus bred" data-v="allt">Spela upp allt</button>
+    <button class="knapp" data-v="last">Någon låses in</button><button class="knapp" data-v="bonus">+15 och +5</button>
+    <button class="knapp" data-v="vinst">Du vann</button><button class="knapp" data-v="forlust">Kim vann</button>
+  </div>
+  <div id="resultat" hidden></div>
+  <p class="info" id="info">Partiet på brädet är påhittat och byts när du laddar om sidan.</p>
+  <footer>Made by: David Hefner</footer>
+</main>
+<canvas id="effekter" hidden aria-hidden="true"></canvas>
+<script type="module">
+import * as R from '../js/regler.js';
+import { valjDrag } from '../js/dator.js';
+import { duk, ritaBit } from '../js/glas.js';
+import { segerregn, stilla } from '../js/effekter.js';
+import { GULD, avbrytFest, banderoll, frost, guldglans, iKo, ras } from '../js/fest.js';
+const $ = (id) => document.getElementById(id), spel = R.nyttSpel(2, true), drag = [];
+while (!spel.klar) { const d = valjDrag(spel, 'medel'); drag.push({ farg: R.utfor(spel, d), celler: R.cellerFor(d) }); }
+let r = 0, dolda = [];
+function rita() {
+  const s = $('brade').clientWidth, x = duk($('botten'), s, s); r = (s - 8) / 14; x.clearRect(0, 0, s, s); x.translate(4, 4);
+  for (let i = 0; i < 196; i++) { x.fillStyle = '#202126'; x.beginPath(); x.roundRect((i % 14 + 0.05) * r, ((i / 14 | 0) + 0.05) * r, r * 0.9, r * 0.9, r * 0.18); x.fill(); }
+  for (const d of drag) if (!dolda.includes(d.farg)) ritaBit(x, d.celler, r, d.farg);
+}
+const plan = () => { const b = $('lager').getBoundingClientRect(); return { x: b.left + 4, y: b.top + 4, r }; }, former = (f) => drag.filter((d) => d.farg === f).map((d) => d.celler);
+let ac; // samma glasklang som i spelet
+const klang = (toner, styrka = 0.07) => { try { ac ??= new AudioContext(); ac.resume(); toner.forEach((hz, i) => [1, 2.76].forEach((del, j) => { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * 0.09; o.frequency.value = hz * del; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(styrka / (1 + j * 3), t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.45 / (1 + j)); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + 0.5); })); } catch { /* inget ljud */ } };
+const slut = (vinnare, text) => [() => {
+  const farger = [vinnare, vinnare + 2]; dolda = [0, 1, 2, 3].filter((f) => !farger.includes(f)); rita(); ras(plan(), drag.filter((d) => dolda.includes(d.farg)));
+  if (vinnare) klang([523, 440, 349], 0.06); else { klang([523, 659, 784, 1047, 784, 1047, 1319]); setTimeout(() => { if (dolda.length) segerregn(farger); }, 700); }
+  return banderoll(text, 'Med 12 poäng', `var(--f${vinnare})`, 'final', 2700);
+}, () => { dolda = []; rita(); return 500; }];
+const VISA = {
+  last: () => [() => { frost(plan(), former(1).flat(), spel.starthorn[1]); klang([784, 622, 494, 392], 0.05); return banderoll('Bärnsten är inlåst', 'Kim har 16 rutor kvar i den färgen', '#bfe0ff', 'last', 2000); }],
+  bonus: () => [() => { guldglans(plan(), former(0), 0); klang([523, 659, 784, 1047, 1319]); return banderoll('+15', 'Du har lagt alla bitar!', GULD, 'bonus', 1900); }, () => { klang([1047, 1319, 1568]); return banderoll('+5', 'Den minsta biten sist!', GULD, 'bonus', 1500); }],
+  vinst: () => slut(0, 'Du vann!'), forlust: () => slut(1, 'Kim vann!'),
+};
+document.querySelectorAll('[data-v]').forEach((k) => { k.onclick = () => {
+  avbrytFest(); dolda = []; rita(); $('brade').scrollIntoView({ block: 'center' });
+  const paus = () => 500, v = k.dataset.v; iKo(...(v === 'allt' ? [...VISA.last(), paus, ...VISA.bonus(), paus, ...VISA.vinst()] : VISA[v]()));
+}; });
+if (stilla) $('info').textContent = 'Du har stängt av animationer i enheten, så effekterna syns inte här.';
+addEventListener('resize', rita); rita();
+</script>
+</body>
+</html>

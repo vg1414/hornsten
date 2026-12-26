@@ -31,6 +31,8 @@ export function banderoll(rubrik, liten, farg, klass = '', ms = 1150) {
 export function frost(plan, celler, [hx, hy]) { // iskristaller växer ut från färgens hörn
   const langst = Math.max(...celler.map(([x, y]) => Math.hypot(x - hx, y - hy)), 1);
   scen(2100, (ctx, t) => {
+    const b = $('brade').getBoundingClientRect(), h2 = $('banderoll').offsetHeight; // frosten går bakom texten
+    ctx.beginPath(); ctx.rect(0, 0, innerWidth, innerHeight); ctx.rect(b.left, b.top + (b.height - h2) / 2, b.width, h2); ctx.clip('evenodd');
     for (const [x, y] of celler) {
       const d = Math.hypot(x - hx, y - hy) / langst * 620, a = Math.min(1, Math.max(0, (t - d) / 160)) * Math.min(1, Math.max(0, (2100 - t) / 420)); if (!a) continue;
       const cx = plan.x + (x + 0.5) * plan.r, cy = plan.y + (y + 0.5) * plan.r, h = plan.r * (0.36 + 0.13 * a);
