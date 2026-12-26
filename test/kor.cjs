@@ -9,7 +9,7 @@ const rot = path.join(__dirname, '..'), typ = process.argv[2] || 'snabb', ut = f
 const regler = typ === 'allt' || /js\/(regler|dator)\.js/.test(require('child_process').execSync('git status --porcelain', { cwd: rot }) + '');
 const SNABB = [...(regler ? ['regler.test.js'] : []), 'notis.test.js', 'webb.test.cjs 360', 'webb.test.cjs dator', 'partier.test.cjs', 'utmaning.test.cjs', 'bjud.test.cjs', 'delad.test.cjs', 'skimmer.test.cjs', 'snabbt.test.cjs', 'uppdatera.test.cjs', 'fest.test.cjs'];
 const ALLT = {  snabb: SNABB, allt: [...SNABB, 'webb.test.cjs 390', 'webb.test.cjs 375', 'webb.test.cjs nat', 'offline.test.cjs', 'admin.test.cjs', 'film.test.cjs'],
-  firebase: ['nyaregler.test.cjs', 'byte.test.cjs', 'chatt.test.cjs', 'utmaning-firebase.test.cjs', 'hopp.test.cjs', 'notiskedja.test.cjs', 'firebase.test.cjs'] };
+  firebase: ['nyaregler.test.cjs', 'byte.test.cjs', 'chatt.test.cjs', 'utmaning-firebase.test.cjs', 'bjud-firebase.test.cjs', 'hopp.test.cjs', 'notiskedja.test.cjs', 'firebase.test.cjs'] };
 const LISTA = ALLT[typ] || [...ALLT.allt, 'regler.test.js', ...ALLT.firebase].filter((t, i, l) => t.includes(typ) && l.indexOf(t) === i);
 if (!LISTA.length && typ !== 'laddar') { console.error('Inget test heter så'); process.exit(2); }
 const MIME = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
