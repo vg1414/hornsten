@@ -1,10 +1,10 @@
 [Unit]
-Description=Hornsten: notiser nar det ar ens tur
+Description=Hornsten och Passbit: notiser
 After=network-online.target
 Wants=network-online.target
 
 [Service]
-ExecStart=/usr/bin/node --max-old-space-size=64 /opt/hornsten/tjanst/hornsten-notis.js
+ExecStart=/usr/bin/node --max-old-space-size=64 /opt/hornsten/tjanst/start.js
 Restart=on-failure
 RestartSec=60
 # Bokis och KC gar alltid fore: hart minnestak, lagst prioritet, forst ut om minnet tar slut

@@ -70,3 +70,4 @@
 - iPhone: "Flytta partierna till appen" i webbläsaren och "Har du partier i webbläsaren?" i appen, med steg för steg. Varje sida visar bara sin halva.
 - Kodrutan förstår både rumskoden och koden för att flytta partier, och säger vad man gör om partiet är fullt och man redan är med.
 - Klockan är grå om motspelaren inte har notiser på, och säger det när man trycker.
+- Tjänsten på Oracle startar nu även Passbits notiser i samma program (`tjanst/start.js`), så att servern bara behöver köra Node en gång. Hörnsten fungerar som förut.
