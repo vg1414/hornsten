@@ -1,7 +1,7 @@
 // Räknar spelare till adminsidan (repot spelkollen): en gång per dag och enhet, utan namn. Går via ett vanligt anrop, så det tar ingen av databasens anslutningar.
 import { minne } from './bas.js';
 import { anslut } from './nat.js';
-const PA = false; // slås på när reglerna för besok och dagar ligger i Firebase
+const PA = true; // false stänger av räknaren
 const dagNr = () => Date.parse(new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Stockholm' }).format(new Date()) + 'T00:00:00Z') / 864e5;
 async function besok() {
   if (!PA || !location.hostname.endsWith('.github.io')) return; // förhandsvisning och tester räknas inte

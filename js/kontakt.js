@@ -1,7 +1,7 @@
 // Meddelande till David. Sparas i databasen, där bara adminsidan (repot spelkollen) kan läsa det. Högst fem per dag och spelare.
 import { $, minne } from './bas.js';
 import { anslut } from './nat.js';
-export const KONTAKT = false; // slås på när reglerna för meddelanden ligger i Firebase
+export const KONTAKT = true; // false gömmer Skriv till David
 const dagNr = () => Date.parse(new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Stockholm' }).format(new Date()) + 'T00:00:00Z') / 864e5;
 $('tillKontakt').hidden = !KONTAKT;
 const MAX = 5, antal = () => { const s = minne.las('skrivit'); return s?.dag === dagNr() ? s.antal : 0; };
