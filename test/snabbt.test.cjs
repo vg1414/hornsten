@@ -18,7 +18,7 @@ const [, , port, ut] = process.argv, bas = `http://localhost:${port}/`;
   await s.tap('.parti:has-text("Snabbt") .oppna'); assert.equal(await bitar(s), 11); await s.tap('#tillLobby'); await s.tap('.parti:not(:has-text("Snabbt")) .oppna'); assert.equal(await bitar(s), 21, 'hyllan byter parti'); await s.reload(); await s.tap('.parti:has-text("Snabbt") .oppna'); assert.equal(await bitar(s), 11);
 
   // Utmaning
-  const d = await ny('?testnat'); await d.tap('#tillNat'); await d.fill('#namn', 'David'); await valj(d, 'nat', 'Snabbt'); await bild(d, 'snabbt-nat'); await d.tap('#utmana'); await d.waitForFunction(() => window.delat.length); assert.match(await d.locator('#lobbyInfo').textContent(), /^Snabbt spel\./);
+  const d = await ny('?testnat'); await d.tap('#tillNat'); await d.fill('#namn', 'David'); await valj(d, 'nat', 'Snabbt'); await bild(d, 'snabbt-nat'); await d.tap('#utmana'); await d.waitForFunction(() => window.delat.length); assert.ok(await d.locator('#lobbyTyp:has-text("Snabbt spel")').isVisible());
   const url = (await d.evaluate(() => window.delat[0].url)).split('/').pop(), k = await ny(url); await k.locator('#utmanadVilka:has-text("Snabbt spel")').waitFor(); await k.fill('#utmanadNamn', 'Kim'); await k.tap('#anta'); await d.bringToFront(); await d.locator('#hylla button').first().waitFor(); assert.equal(await bitar(d), 11); await k.bringToFront(); await k.locator('#hylla button').first().waitFor(); assert.equal(await bitar(k), 11);
   await d.bringToFront(); await lagg(d); await k.bringToFront(); await k.locator('#status:has-text("Din tur")').waitFor(); await lagg(k); await k.reload(); await k.locator('#hylla button').first().waitFor(); assert.equal(await bitar(k), 11);
   // Vanligt rum där man bjuder in med kod
