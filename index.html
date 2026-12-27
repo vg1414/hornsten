@@ -31,17 +31,21 @@
     <div class="par"><button class="knapp" data-ark="regler">Regler</button><button id="installera" class="knapp" data-ark="hem">Installera</button></div>
     <div class="notisval" hidden></div>
   </div>
-  <footer><button id="tillKontakt" data-till="kontakt" hidden>Skriv till David</button>Made by: David Hefner</footer>
+  <footer><button id="tillKontakt" data-till="kontakt" hidden><svg aria-hidden="true"><use href="#i-brev"/></svg>Skriv till David</button>Made by: David Hefner</footer>
 </main>
 
 <main id="kontakt" class="vy" hidden>
   <header><button class="ikon" data-till="start" aria-label="Tillbaka"><svg><use href="#i-bak"/></svg></button><h2>Skriv till David</h2></header>
-  <p class="info">Hittat ett fel, eller har du en idé? Bara David kan läsa det du skriver. Vill du ha svar, skriv hur du kan nås.</p>
-  <div id="kontaktForm" class="knappar">
-    <label class="falt">Meddelande<textarea id="kontaktText" maxlength="500" rows="6"></textarea></label>
-    <label class="falt">Ditt namn (valfritt)<input id="kontaktNamn" maxlength="14" autocomplete="off"></label>
-    <button id="kontaktSkicka" class="knapp ljus">Skicka</button>
+  <div id="kontaktForm">
+    <div id="brev">
+      <div class="brevtopp"><p>Till<b>David</b></p><svg class="frimarke" viewBox="0 0 38 36" aria-hidden="true"><path d="M6 6h8v24H6z" fill="#86b6ff" stroke="none"/><path d="M24 6h8v24h-8z" fill="#f3b04a" stroke="none"/><path d="M15 14h8v8h-8z" fill="#f47c6b" stroke="none"/><path d="M6 14h8M6 22h8M24 14h8M24 22h8" stroke="rgba(16,22,28,.28)"/></svg></div>
+      <textarea id="kontaktText" maxlength="500" rows="6" aria-label="Meddelande" placeholder="Hej! Jag har en idé …"></textarea>
+      <div class="brevfot"><label>Från<input id="kontaktNamn" maxlength="14" autocomplete="off" placeholder="Ditt namn, om du vill"></label><span id="kontaktAntal" aria-hidden="true"></span></div>
+    </div>
+    <p class="brevinfo"><svg aria-hidden="true"><use href="#i-las"/></svg>Bara David kan läsa det. Vill du ha svar, skriv hur du kan nås.</p>
+    <button id="kontaktSkicka" class="knapp ljus"><svg aria-hidden="true"><use href="#i-skicka"/></svg>Skicka</button>
   </div>
+  <div id="kontaktTack" hidden><svg class="kuvert" viewBox="0 0 120 88" aria-hidden="true"><rect x="4" y="6" width="112" height="78" rx="11" fill="#f4f0e4" stroke="none"/><path d="M8 78l38-34M112 78L74 44" stroke="#cfc7b2" stroke-width="2.500"/><path d="M8 12l46 38a9.500 9.500 0 0 0 12 0l46-38" fill="#fffdf6" stroke="#cfc7b2" stroke-width="2.500"/><circle class="sigill" cx="60" cy="52" r="13"/><path d="M54 52.500l4.500 4.500 8-9" stroke="#fff" stroke-width="3"/></svg><h3>Tack!</h3><p id="kontaktTackText"></p><button id="kontaktMer" class="knapp">Skriv ett till</button></div>
   <p id="kontaktInfo" class="info" role="status"></p>
   <footer>Made by: David Hefner</footer>
 </main>
@@ -196,6 +200,9 @@
   <symbol id="i-spela" viewBox="0 0 24 24"><path d="M8 5.500v13l10.500-6.500z" fill="currentColor"/></symbol>
   <symbol id="i-folk" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 19.500c0-3.600 2.900-6 6.500-6s6.500 2.400 6.500 6M15.500 4.900a3.500 3.500 0 0 1 0 6.200M18 14c2.100.8 3.500 2.800 3.500 5.500"/></symbol>
   <symbol id="i-dator" viewBox="0 0 24 24"><path d="M5.500 5h13A1.500 1.500 0 0 1 20 6.500v8a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 14.500v-8A1.500 1.500 0 0 1 5.500 5zM9 20h6M12 16v4"/></symbol>
+  <symbol id="i-brev" viewBox="0 0 24 24"><rect x="3.500" y="5.500" width="17" height="13" rx="2.500"/><path d="M4.500 7.500l7.500 5.700 7.500-5.700"/></symbol>
+  <symbol id="i-las" viewBox="0 0 24 24"><rect x="5" y="10.500" width="14" height="9.500" rx="2.500"/><path d="M8 10.500V8a4 4 0 0 1 8 0v2.500"/></symbol>
+  <symbol id="i-skicka" viewBox="0 0 24 24"><path d="M20.500 3.500L3.500 10.500l6.500 3 3 6.500zM10 13.500l4.500-4.500"/></symbol>
   <symbol id="i-bak" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
   <symbol id="i-meny" viewBox="0 0 24 24"><path d="M5 8h14M5 16h14"/></symbol>
   <symbol id="i-fraga" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M9.700 9.800a2.400 2.400 0 1 1 3.400 2.200c-.8.4-1.100.8-1.100 1.600M12 16.300v.1"/></symbol>
