@@ -164,7 +164,7 @@
       ".read": "auth != null && root.child('admin').child(auth.uid).val() === true",
       "$uid": {
         "$id": {
-          ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.exists()",
+          ".write": "(auth != null && auth.uid === $uid && !data.exists() && newData.exists()) || (auth != null && root.child('admin').child(auth.uid).val() === true && !newData.exists())",
           ".validate": "$id.matches(/^[0-9]{5}-[0-4]$/) && newData.hasChildren(['text', 'dag', 'tid'])",
           "text": {
             ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 500"
