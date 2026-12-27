@@ -163,9 +163,9 @@
     "meddelanden": {
       ".read": "auth != null && root.child('admin').child(auth.uid).val() === true",
       "$uid": {
-        "$dag": {
+        "$id": {
           ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.exists()",
-          ".validate": "newData.hasChildren(['text', 'dag', 'tid'])",
+          ".validate": "$id.matches(/^[0-9]{5}-[0-4]$/) && newData.hasChildren(['text', 'dag', 'tid'])",
           "text": {
             ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 500"
           },
@@ -173,7 +173,7 @@
             ".validate": "newData.isString() && newData.val().length <= 14"
           },
           "dag": {
-            ".validate": "newData.isNumber() && newData.val() + '' === $dag && now >= newData.val() * 86400000 - 7200000 && now <= newData.val() * 86400000 + 172800000"
+            ".validate": "newData.isNumber() && $id.beginsWith(newData.val() + '-') && now >= newData.val() * 86400000 - 7200000 && now <= newData.val() * 86400000 + 172800000"
           },
           "tid": {
             ".validate": "newData.val() === now"

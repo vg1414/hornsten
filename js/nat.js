@@ -29,7 +29,7 @@ async function firebase() {
         ...(forsta ? { [`besok/${uid}/forst`]: nu } : {}), [`besok/${uid}/senast`]: nu, ...Object.fromEntries(Object.entries(uppgifter).map(([k, v]) => [`besok/${uid}/${k}`, v])), [`dagar/${dag}/${uid}`]: true }) });
       return svar.ok;
     },
-    meddela: (dag, m) => D.set(D.ref(db, `meddelanden/${uid}/${dag}`), { ...m, tid: D.serverTimestamp() }),
+    meddela: (id, m) => D.set(D.ref(db, `meddelanden/${uid}/${id}`), { ...m, tid: D.serverTimestamp() }),
     // Väcker tjänsten som skickar notiser. Spelet fungerar även om den inte svarar.
     signal: (kod) => NOTISER && D.set(D.ref(db, 'signal/' + kod), Date.now()).catch(() => {}),
     // Har spelaren notiser på? Tjänsten håller listan. Svarar inte databasen (äldre regler) vet vi inte: undefined.
