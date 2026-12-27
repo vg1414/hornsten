@@ -1,20 +1,22 @@
 // Samma mobil: välja spelare och starta.
-import { $, NIVA, el, minne } from './bas.js';
+import { $, DATORN, NIVA, el, minne } from './bas.js';
+import { platsRad } from './delar.js';
 import { visa } from './skal.js';
 import { borja } from './spelplan.js';
 
 const TYPER = ['person', 'latt', 'medel', 'svar', 'tom'];
 let platser = minne.las('platser') || [{ namn: '', typ: 'person' }, { namn: '', typ: 'person' }, { namn: '', typ: 'tom' }, { namn: '', typ: 'tom' }];
-function ritaPlatser() {
+function ritaPlatser(andrad = -1) { // andrad: raden man nyss tryckte på, bara den rör sig
+  const med = platser.filter((q) => q.typ !== 'tom'), lediga = platser.filter((q) => q.typ === 'tom');
   $('platser').replaceChildren(...platser.map((q, i) => {
-    const rad = el('div', 'plats' + (q.typ === 'tom' ? ' tom' : ''));
+    const tom = q.typ === 'tom', plats = tom ? med.length + lediga.indexOf(q) : med.indexOf(q); // färgerna delas ut i ordning, lediga platser hoppas över
+    let falt = null;
     if (q.typ === 'person') {
-      const f = el('input'); f.value = q.namn; f.placeholder = `Spelare ${i + 1}`; f.maxLength = 14; f.autocomplete = 'off'; f.setAttribute('aria-label', `Namn på spelare ${i + 1}`);
-      f.oninput = () => { q.namn = f.value; }; rad.append(f);
-    } else rad.append(el('span', 'n', q.typ === 'tom' ? 'Ledig plats' : NIVA[q.typ]));
-    const k = el('button', 'typ', q.typ === 'tom' ? 'Lägg till' : 'Byt');
-    k.onclick = () => { q.typ = TYPER[(TYPER.indexOf(q.typ) + 1) % TYPER.length]; ritaPlatser(); };
-    rad.append(k); return rad;
+      falt = el('input'); falt.value = q.namn; falt.placeholder = `Spelare ${i + 1}`; falt.maxLength = 14; falt.autocomplete = 'off'; falt.setAttribute('aria-label', `Namn på spelare ${i + 1}`);
+      falt.oninput = () => { q.namn = falt.value; };
+    }
+    return platsRad({ plats, tom, falt, tva: !tom && med.length === 2, namn: tom ? 'Ledig plats' : NIVA[q.typ], under: DATORN[q.typ], knapp: tom ? 'Lägg till' : 'Byt',
+      tryck: () => { q.typ = TYPER[(TYPER.indexOf(q.typ) + 1) % TYPER.length]; ritaPlatser(i); } }, i === andrad && !tom);
   }));
   const antal = platser.filter((q) => q.typ !== 'tom').length;
   $('lokalInfo').textContent = antalText(antal); $('startaLokal').disabled = antal < 2;

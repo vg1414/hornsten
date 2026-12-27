@@ -11,10 +11,15 @@ Ett brädspel för 2–4 spelare i mobilen. Man bygger ut sin färg hörn mot h�
 - **Utmana direkt:** de man spelat med förut väljs vid namn, utan länk. `spel/utmaning/bjudna` i rummet säger vilka, tjänsten skickar notisen (som öppnar appen, inte webbläsaren) och lägger rummet i deras `mina`. Inga egna regler behövs i Firebase.
 - **Vanligt eller snabbt:** snabbt spel har 14 × 14 rutor och 11 bitar per färg, ungefär hälften så många drag. Väljs när man startar och sparas som `spel/snabbt` i rummet. Bitarna och storleken står överst i `js/regler.js`.
 - **Utmana någon:** välj 2–4 spelare och skicka en länk. Mottagarna behöver inte ha spelet. Partiet startar när alla har svarat, eller med datorspelare på de tomma platserna. Obesvarade ligger kvar i sju dygn. Lagras som `spel/utmaning` i rummet.
-- **Notis när det är din tur:** slås på från startsidan. På iPhone måste spelet ligga på hemskärmen.
+- **Notis när det är din tur:** slås på från startsidan (raden visas också för den som väntar på svar på en utmaning utan att ha notiser på). På iPhone måste spelet ligga på hemskärmen.
 - **Chatt:** en per parti på var sin mobil, med prick för olästa och notis till den som inte har spelet framme.
 - **Påminn (klockan bredvid Lägg):** skickar en notis till den som står på tur men inte har spelet framme. Tidigast fem minuter efter senaste draget, sedan högst var femte minut per parti (`PAMINN_PAUS`). Spärren ligger i tjänsten.
 - **Regelfilm:** 50 sekunder, ritad live med spelets egna bitar (`js/film.js`, `film.css`), under Regler.
+- **Rummet och samma mobil:** varje spelare har en egen glasbit i sin färg. Den som kommer in glider på plats, inget annat rör sig. Är ni två visas båda färgerna.
+- **Utmaningen som en kedja:** en bit per spelare, hörn mot hörn. De som inte har svarat är streckade, och den som antar ser sin bit landa.
+- **Resultatet:** bitarna som blev kvar ramlar in medan poängen räknas, med krona till vinnaren.
+- **Menyn i partiet** visar hur många rutor var och en har fått ut på brädet.
+- **Regler:** sex små rörliga bilder med en mening var (`js/regelbild.js`).
 - **Bitar kvar:** tryck på ett namn i partiet för att se vad den spelaren har kvar.
 - **Samma mobil:** skicka runt mobilen. Partierna sparas var för sig och fungerar utan internet.
 - **Datorspelare** i tre nivåer på valfria platser.
@@ -30,7 +35,7 @@ Ett brädspel för 2–4 spelare i mobilen. Man bygger ut sin färg hörn mot h�
 ## Teknik
 Vanlig HTML, CSS och JavaScript utan byggsteg.
 - `js/app.js` startar, `js/bas.js` små hjälpare, `js/skal.js` vyer och bottenark, `js/spelplan.js` själva partiet.
-- `js/lokal.js` samma mobil, `js/rum.js` var sin mobil och lobbyn, `js/utmaning.js`, `js/chatt.js`, `js/partilista.js`, `js/enhet.js`, `js/bilder.js`, `js/fest.js` (inlåst, bonusar och finalen, spelas upp i kö), `js/uppdatera.js` laddar om appen när en ny version är publicerad.
+- `js/lokal.js` samma mobil, `js/rum.js` var sin mobil och lobbyn, `js/utmaning.js`, `js/chatt.js`, `js/partilista.js`, `js/enhet.js`, `js/bilder.js` (startsidan och menyn), `js/delar.js` (delat mellan vyerna: spelarraden, kodens brickor, kronan, kedjan), `js/fest.js` (inlåst, bonusar och finalen, spelas upp i kö), `js/uppdatera.js` laddar om appen när en ny version är publicerad.
 - `js/regler.js` regelmotorn, `js/dator.js` datorspelaren, `js/partier.js` ren logik som även tjänsten använder, `js/glas.js` ritar bitarna, `js/nat.js` Firebase.
 - Firebase Realtime Database sparar bara deltagare och listan med drag. Varje mobil räknar själv fram brädet.
 - `database.rules.json` klistras in i Firebase, `js/firebase-config.js` fylls i med projektets värden.
@@ -44,4 +49,5 @@ Vanlig HTML, CSS och JavaScript utan byggsteg.
 - `node test/kor.cjs`: snabbt, ungefär en minut. Räcker för små ändringar.
 - `node test/kor.cjs chatt`: bara testerna vars namn innehåller ordet.
 - `node test/kor.cjs allt`: allt utan nät, ungefär tre och en halv minut. Före större ändringar.
+- `node test/kor.cjs vyer`: rummet, samma mobil, utmaningen, menyn, reglerna och resultatet. `node test/kor.cjs vrid`: vridningen med pekhändelser.
 - `node test/kor.cjs firebase`: mot riktiga Firebase, när `js/nat.js`, reglerna eller tjänsten ändrats. Testspelarna heter något på §, så att adminsidan hoppar över dem.

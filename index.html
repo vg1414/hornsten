@@ -72,11 +72,11 @@
   <div class="rad"><input id="kod" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Kod" aria-label="Rumskod eller kod från en annan enhet"><button id="gaMed" class="knapp">Gå med</button></div>
   <p id="natInfo" class="info" role="status"></p>
   <button id="tillEnhet" class="lank" data-till="enhet" hidden>Spela på flera enheter</button>
-  <div class="notisval" hidden></div>
   <footer>Made by: David Hefner</footer>
 </main>
 
 <main id="utmanad" class="vy" hidden>
+  <div id="utmanadBild"></div>
   <h1 id="utmanadRubrik">Du är utmanad!</h1>
   <div id="utmanadForm" class="knappar">
     <p id="utmanadVilka" class="ingress"></p>
@@ -104,8 +104,9 @@
 </main>
 
 <main id="lobby" class="vy" hidden>
-  <header><button class="ikon" id="lamnaLobby" aria-label="Tillbaka"><svg><use href="#i-bak"/></svg></button><h2 id="lobbyRubrik">Rummet</h2></header>
-  <button id="delaKod" class="kodruta"><span id="visaKod"></span><small>Tryck för att bjuda in</small></button>
+  <header><button class="ikon" id="lamnaLobby" aria-label="Tillbaka"><svg><use href="#i-bak"/></svg></button><h2 id="lobbyRubrik">Rummet</h2><span id="lobbyTyp" class="markning" hidden>Snabbt spel</span></header>
+  <button id="delaKod" class="kodpanel"><span id="visaKod" class="brickor"></span><small>Tryck för att bjuda in</small></button>
+  <div id="utmBild" class="kodpanel" hidden></div>
   <div id="lobbyLista" class="lista"></div>
   <button id="skickaUtm" class="knapp ljus" hidden>Skicka utmaningen</button>
   <p id="lobbyInfo" class="info"></p>
@@ -140,17 +141,16 @@
 <template id="t-regler">
   <h3>Så spelar man</h3>
   <button id="filmKnapp" class="knapp ljus bred"><svg aria-hidden="true"><use href="#i-spela"/></svg>Se filmen, 50 sekunder</button>
-  <ol class="regler">
-    <li>Varje färg har 21 bitar (11 i snabbt spel). Den första biten ska täcka färgens eget hörn på brädet.</li>
-    <li>Varje ny bit måste snudda en egen bit <b>hörn mot hörn</b>.</li>
-    <li>Egna bitar får aldrig ligga <b>kant mot kant</b>. Andras bitar får du ligga hur du vill mot.</li>
-    <li>Lagda bitar ligger kvar. Kan du lägga måste du göra det, annars står du över.</li>
-    <li>När ingen kan lägga mer räknas poängen: −1 för varje ruta du har kvar, +15 om du blev av med allt och +5 till om den minsta biten lades sist. Högst poäng vinner.</li>
+  <ol class="regelkort">
+    <li><canvas data-scen="start"></canvas><p><b>Börja i hörnet</b>Din första bit ska täcka färgens eget hörn på brädet.</p></li>
+    <li><canvas data-scen="horn"></canvas><p><b>Bygg hörn mot hörn</b>Varje ny bit måste snudda en egen bit med ett hörn.</p></li>
+    <li><canvas data-scen="kant"></canvas><p><b>Aldrig kant mot kant</b>Det gäller dina egna bitar. Andras får du ligga hur du vill mot.</p></li>
+    <li><canvas data-scen="vrid"></canvas><p><b>Vrid och vänd</b>Tryck på biten för att rotera, eller vrid den med två fingrar. Håll inne för att vända.</p></li>
+    <li><canvas data-scen="tur"></canvas><p><b>Lägg om du kan</b>Kan du lägga måste du göra det, annars står du över. Lagda bitar ligger kvar.</p></li>
+    <li><canvas data-scen="poang"></canvas><p><b>Räkna rutorna</b>−1 för varje ruta du har kvar. +15 om du blev av med allt, och +5 till om den minsta biten lades sist. Högst poäng vinner.</p></li>
   </ol>
-  <canvas id="regelbild"></canvas>
   <p class="info"><b>Två spelare</b> har två färger var och lägger ihop poängen. <b>Tre spelare</b> har en färg var och turas om med den fjärde, som inte räknas.</p>
-  <p class="info"><b>Snabbt spel</b> har 14 × 14 rutor och 11 bitar per färg. Reglerna är desamma, men det tar ungefär halva tiden.</p>
-  <p class="info">Dra en bit till brädet eller tryck på den. <b>Rotera</b> med ett tryck på biten eller genom att vrida den med två fingrar. <b>Håll inne</b> den för att vända. Tryck på Lägg när det passar.</p>
+  <p class="info"><b>Vanligt spel</b> har 20 × 20 rutor och 21 bitar per färg. <b>Snabbt spel</b> har 14 × 14 rutor och 11 bitar, och tar ungefär halva tiden.</p>
 </template>
 <template id="t-hem">
   <h3>Installera spelet</h3>
@@ -187,15 +187,17 @@
 </template>
 <template id="t-meny">
   <div class="menytopp"><h3 id="menyRubrik">Meny</h3><button id="ljud" class="ikon" aria-label="Ljud"><svg><use href="#i-ljud"/></svg></button></div>
-  <div class="knappar">
-    <button class="knapp" data-ark="regler">Regler</button>
-    <button class="knapp" id="visaResultat" hidden>Visa resultatet</button>
-    <div class="notisval" hidden></div>
-    <button class="knapp" id="lamna">Till startsidan</button>
+  <p class="info">Rutor på brädet</p>
+  <div id="stallning"></div>
+  <button class="knapp ljus bred" id="visaResultat" hidden>Visa resultatet</button>
+  <div class="menyval">
+    <button class="knapp val" data-ark="regler"><canvas id="menyRegler" aria-hidden="true"></canvas>Regler</button>
+    <button class="knapp val" id="lamna"><canvas id="menyStart" aria-hidden="true"></canvas>Till startsidan</button>
   </div>
 </template>
 
 <svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
+  <linearGradient id="guld" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1bf"/><stop offset=".5" stop-color="#ffd35c"/><stop offset="1" stop-color="#e39a1c"/></linearGradient>
   <symbol id="i-mobil" viewBox="-20 -30 40 60" overflow="visible"><g stroke="none"><rect x="-17" y="-28" width="34" height="56" rx="7" fill="#17181b"/><g fill="var(--f0)"><rect x="-12.8" y="-19.0" width="7.0" height="5.7" rx="1.3"/><rect x="-6.4" y="-19.0" width="5.7" height="7.0" rx="1.3"/><rect x="-6.4" y="-12.6" width="5.7" height="5.7" rx="1.3"/></g><g fill="var(--f0)"><rect x="0.0" y="-6.2" width="7.0" height="5.7" rx="1.3"/><rect x="6.4" y="-6.2" width="5.7" height="7.0" rx="1.3"/><rect x="6.4" y="0.2" width="5.7" height="5.7" rx="1.3"/></g><g fill="var(--f1)"><rect x="6.4" y="-19.0" width="5.7" height="7.0" rx="1.3"/><rect x="6.4" y="-12.6" width="5.7" height="5.7" rx="1.3"/></g><g fill="var(--f3)"><rect x="-12.8" y="-6.2" width="5.7" height="7.0" rx="1.3"/><rect x="-12.8" y="0.2" width="7.0" height="5.7" rx="1.3"/><rect x="-6.4" y="0.2" width="5.7" height="5.7" rx="1.3"/></g><g fill="var(--f2)"><rect x="0.0" y="6.6" width="5.7" height="7.0" rx="1.3"/><rect x="0.0" y="13.0" width="5.7" height="5.7" rx="1.3"/><rect x="-6.4" y="13.0" width="7.0" height="5.7" rx="1.3"/></g></g><rect x="-17" y="-28" width="34" height="56" rx="7" stroke-width="1.6" opacity=".8"/></symbol>
   <symbol id="i-spela" viewBox="0 0 24 24"><path d="M8 5.500v13l10.500-6.500z" fill="currentColor"/></symbol>
   <symbol id="i-folk" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 19.500c0-3.600 2.900-6 6.500-6s6.500 2.400 6.500 6M15.500 4.900a3.500 3.500 0 0 1 0 6.200M18 14c2.100.8 3.500 2.800 3.500 5.500"/></symbol>

@@ -1,7 +1,8 @@
 // Var sin mobil: skapa rum, gå med, lobbyn och dela länken.
 import { taOver } from './enhet.js';
 import * as Notis from './notis.js';
-import { $, NIVA, el, minne } from './bas.js';
+import { $, DATORN, NIVA, el, minne } from './bas.js';
+import { platsRad, visaKod } from './delar.js';
 import { notis, oppnaArk, visa } from './skal.js';
 import { borja, deltagare, p, ritaAllt, utforDrag } from './spelplan.js';
 import { antalText, datorNamn, snabbt } from './lokal.js';
@@ -74,7 +75,7 @@ async function oppnaRum(k, data) { // data: rummet om det redan är läst, då v
   if (rum) foljNotiser(n);
 }
 // Partiet ligger kvar i listan på startsidan.
-function stangRum() { slutaLyssna?.(); slutaLyssna = null; kod = rum = null; history.replaceState(null, '', location.pathname + location.search); }
+function stangRum() { slutaLyssna?.(); slutaLyssna = null; kod = rum = notisRum = null; history.replaceState(null, '', location.pathname + location.search); }
 $('lamnaLobby').onclick = () => { stangRum(); visa('start'); };
 
 function nyttLage(r) { // körs varje gång något i rummet ändras
@@ -93,29 +94,39 @@ function nyttLage(r) { // körs varje gång något i rummet ändras
   try { drag.slice(p.drag.length).forEach(utforDrag); } catch { notis('Ett ogiltigt drag stoppades'); }
   ritaAllt();
 }
+// Raderna ritas bara om när något har ändrats, och bara den som kom in sedan sist rör sig: inget får flytta sig när rummet laddas.
+let ritad = '', inne = { kod: null, vilka: [] };
+function fyllLobby(platser) { // svarar med de nya platsernas nummer
+  const nu = JSON.stringify([kod, platser]), vilka = platser.flatMap((q) => q.nyckel || []); if (nu === ritad) return [];
+  const nya = inne.kod === kod ? platser.filter((q) => q.nyckel && !inne.vilka.includes(q.nyckel)).map((q) => q.plats) : []; ritad = nu; inne = { kod, vilka };
+  $('lobbyLista').replaceChildren(...platser.map((q) => platsRad(q, nya.includes(q.plats)))); return nya;
+}
+// Notisraden finns på startsidan. Här visas den bara för den som väntar på svar på en utmaning och inte har notiser på.
+// Det bestäms en gång när rummet öppnas, så att raden inte försvinner när man slår på den.
+let notisRum = null;
+function ritaNotisrad(vantar) {
+  if (notisRum === kod) return; notisRum = kod;
+  const rad = $('lobby').querySelector('.notisval'); rad.hidden = true;
+  if (vantar && ['av', 'installera'].includes(Notis.lage())) Notis.ritaVal(rad);
+}
 function ritaLobby() {
   if ($('lobby').hidden) visa('lobby');
-  $('visaKod').textContent = kod;
+  visaKod($('visaKod'), kod); $('lobbyTyp').hidden = !rum.spel?.snabbt;
   const utm = rum.spel?.utmaning;
   $('lobbyRubrik').textContent = utm ? 'Utmaning' : 'Rummet';
+  ritaNotisrad(utm && !utm.avbruten);
   if (utm) return ritaUtmaning(utm);
-  $('delaKod').hidden = false; $('skickaUtm').hidden = true; $('startaNat').textContent = 'Starta'; $('startaNat').classList.add('ljus');
+  $('delaKod').hidden = false; $('utmBild').hidden = $('skickaUtm').hidden = true; $('startaNat').textContent = 'Starta'; $('startaNat').classList.add('ljus');
   const vard = rum.vard === uid, bottar = Object.values(rum.bottar || {});
   const folk = Object.entries(rum.spelare || {}).sort((a, b) => a[1].tid - b[1].tid).slice(0, 4), n = folk.length + bottar.length;
   const satt = async (b) => (await anslut()).skriv(kod, { bottar: b.length ? b : null });
-  const rader = folk.map(([id, s]) => { const r = el('div', 'plats'); r.append(el('span', 'n', s.namn + (id === uid ? ' (du)' : ''))); return r; });
-  bottar.forEach((b, i) => {
-    const r = el('div', 'plats'); r.append(el('span', 'n', NIVA[b]));
-    if (vard) { const k = el('button', 'typ', 'Byt'); k.onclick = () => { const nasta = { latt: 'medel', medel: 'svar' }[b]; satt(nasta ? bottar.with(i, nasta) : bottar.toSpliced(i, 1)); }; r.append(k); }
-    rader.push(r);
-  });
-  for (let i = n; i < 4; i++) {
-    const r = el('div', 'plats tom'); r.append(el('span', 'n', 'Ledig plats'));
-    if (vard) { const k = el('button', 'typ', 'Lägg till dator'); k.onclick = () => satt([...bottar, 'latt']); r.append(k); }
-    rader.push(r);
-  }
-  $('lobbyLista').replaceChildren(...rader);
-  $('lobbyInfo').textContent = (rum.spel?.snabbt ? 'Snabbt spel. ' : '') + (vard ? antalText(Math.min(4, n)) : 'Väntar på att den som skapade rummet startar.');
+  const tva = n === 2, byt = { latt: 'medel', medel: 'svar' };
+  fyllLobby([
+    ...folk.map(([id, s], i) => ({ nyckel: id, plats: i, tva, namn: s.namn, under: id === uid ? 'Du' : id === rum.vard ? 'Skapade rummet' : 'Är med' })),
+    ...bottar.map((b, i) => ({ nyckel: 'dator' + i, plats: folk.length + i, tva, namn: NIVA[b], under: DATORN[b], ...(vard ? { knapp: 'Byt', tryck: () => satt(byt[b] ? bottar.with(i, byt[b]) : bottar.toSpliced(i, 1)) } : {}) })),
+    ...Array.from({ length: Math.max(0, 4 - n) }, (_, i) => ({ plats: n + i, tom: true, namn: 'Ledig plats', ...(vard ? { knapp: 'Lägg till dator', tryck: () => satt([...bottar, 'latt']) } : {}) })),
+  ]);
+  $('lobbyInfo').textContent = vard ? (n < 2 ? 'Bjud in någon, eller lägg till en dator.' : antalText(Math.min(4, n))) : 'Väntar på att den som skapade rummet startar.';
   $('startaNat').hidden = !vard; $('startaNat').disabled = n < 2 || n > 4;
   $('startaNat').onclick = () => startaNat(folk, bottar);
 }
@@ -136,4 +147,4 @@ function bjudIn(sjalv) {
 }
 $('delaKod').onclick = $('skickaUtm').onclick = () => bjudIn();
 
-export { harNotis, kod, nyttLage, oppnaChattSen, oppnaRum, ritaKanda, rum, stangRum, startaNat, uid, vack };
+export { fyllLobby, harNotis, kod, nyttLage, oppnaChattSen, oppnaRum, ritaKanda, rum, stangRum, startaNat, uid, vack };

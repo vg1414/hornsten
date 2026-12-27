@@ -1,17 +1,17 @@
 // Själva partiet: brädet, hyllan, dra och lägga bitar, menyn och resultatet.
 import * as R from './regler.js';
-import * as Notis from './notis.js';
 import { $, el, lampa, minne, prick } from './bas.js';
 import { klang, ljudPa, vaxlaLjud, notis, oppnaArk, stangArk, visa } from './skal.js';
 import { harNotis, rum, stangRum, uid, vack } from './rum.js';
 import { tipsaOmNotiser } from './utmaning.js';
 import { chattOppen } from './chatt.js';
 import { andraRum, lasRummen, sparaLokalt } from './partilista.js';
-import { ritaHjalte } from './bilder.js';
 import { SYNK, anslut } from './nat.js';
 import { nyaDrag, paminnNar, radNyckel, rumsRad } from './partier.js';
 import { valjDrag } from './dator.js';
-import { FARG, duk, ritaBit, ritaSkimmer } from './glas.js';
+import { FARG, bitBild as bild, duk, ritaBit, ritaSkimmer } from './glas.js';
+import { farg as fargen, krona } from './delar.js';
+import { ritaHjalte, ritaMenybilder } from './bilder.js';
 import { segerregn, splitter, stilla } from './effekter.js';
 import { GULD, avbrytFest, banderoll, frost, guldglans, iKo, ras, visaTur } from './fest.js';
 
@@ -169,12 +169,7 @@ function ritaLappar() {
 }
 const STORST_FORST = [...R.BITAR.keys()].sort((a, b) => R.BITAR[b].antal - R.BITAR[a].antal || b - a);
 const liggande = (bit) => R.BITAR[bit].unika.find((l) => Math.max(...R.BITAR[bit].lagen[l].map((c) => c[1])) <= 2); // så att raderna blir låga
-function bitBild(bit, f, r, lage = liggande(bit)) {
-  const form = R.BITAR[bit].lagen[lage], b = Math.max(...form.map((c) => c[0])) + 1, h = Math.max(...form.map((c) => c[1])) + 1, c = el('canvas');
-  c.style.width = b * r + 8 + 'px'; c.style.height = h * r + 8 + 'px';
-  const x = duk(c, b * r + 8, h * r + 8); x.translate(4, 4); ritaBit(x, form, r, f);
-  return c;
-}
+const bitBild = (bit, f, r, lage = liggande(bit)) => bild(R.BITAR[bit].lagen[lage], r, f);
 let hyllLage = {}, hyllRuta = 0, hyllFack = 0; // hyllLage: bitar som har vridits i hyllan, per färg och bit
 function hyllBild(bit, f) { // en bit som står på högkant ritas lite mindre om den inte får plats i facket
   const lage = hyllLage[f + '/' + bit] ?? liggande(bit), hojd = Math.max(...R.BITAR[bit].lagen[lage].map((c) => c[1])) + 1, r = Math.min(hyllRuta, hyllFack * 0.95 / hojd);
@@ -529,30 +524,38 @@ function avsluta() { // finalen spelas en gång per parti och mobil, sedan visas
     return banderoll(rubrik, liten, `var(--f${farger[0]})`, 'final', 2700);
   }, () => { klart(); return 0; }), 700);
 }
+// Bitarna som blev kvar ramlar in en i taget medan poängen räknas ned, och bonusen läggs på sist.
+function resultatRad(r, namn, ms) {
+  const rad = el('div', 'res' + (r.plats === 1 ? ' vann' : '')), huvud = el('div', 'huvud'), s = el('span', 's'), kvar = el('div', 'kvarna'), rutor = r.delar.reduce((t, q) => t + q.rutor, 0);
+  const antal = r.delar.reduce((t, q) => t + p.spel.kvar[q.farg].size, 0), takt = Math.min(170, 2200 / Math.max(1, antal)); let summa = 0;
+  const in_ = (e, andring, till = kvar) => { e.style.setProperty('--v', ms + 'ms'); till.append(e); summa += andring; const nu = summa; if (!stilla) setTimeout(() => { s.textContent = tal(nu); }, ms + 150); ms += takt; };
+  for (const q of r.delar) for (const b of STORST_FORST) if (p.spel.kvar[q.farg].has(b)) in_(bitBild(b, q.farg, antal > 14 ? 9 : 11), -R.BITAR[b].antal);
+  const bonusar = el('div', 'bonusar'), bonus = (q, text, n) => { const e = el('span', 'bonus', text); if (r.delar.length > 1) e.prepend(prick(q.farg)); e.append(el('b', '', '+' + n)); ms += 120; in_(e, n, bonusar); }; // med två färger visar pricken vilken
+  for (const q of r.delar) if (!q.rutor) { bonus(q, 'Alla lagda', 15); if (q.liten) bonus(q, 'Minsta sist', 5); }
+  if (bonusar.children.length) kvar.append(bonusar);
+  s.textContent = tal(stilla ? r.summa : 0); rad.style.setProperty('--c', fargen(r.delar[0].farg));
+  const vem = el('div', 't'); vem.append(el('span', 'n', namn), el('small', '', rutor ? `${rutor} ${rutor === 1 ? 'ruta' : 'rutor'} kvar` : 'Inget kvar'));
+  huvud.append(r.plats === 1 ? krona() : el('span', 'p', r.plats), vem, s);
+  rad.append(huvud, kvar); return rad;
+}
 function visaSlut(efterFinal) {
   if (!efterFinal) { avbrytFest(); if (gomda) { gomda = null; ritaBotten(); } }
-  const ut = el('div'), res = R.resultat(p.spel), vinnare = res.filter((r) => r.plats === 1).map((r) => p.deltagare[r.deltagare].namn);
-  ut.append(el('h3', '', vinnare.length > 1 ? `Delad seger: ${vinnare.join(' och ')}` : `${vinnare[0]} vann`));
-  for (const r of res) {
-    const rad = el('div', 'res' + (r.plats === 1 ? ' vann' : '')), d = el('div', 'd');
-    for (const q of r.delar) {
-      const x = el('div'); x.append(prick(q.farg), el('span', '', q.rutor ? `${q.rutor} ${q.rutor === 1 ? 'ruta' : 'rutor'} kvar` : 'Alla lagda')); if (!q.rutor) x.append(el('b', 'bonus', '+15')); if (q.liten) x.append(el('span', '', 'Minsta sist'), el('b', 'bonus', '+5')); d.append(x);
-    }
-    const s = el('span', 's', tal(r.summa)), t0 = performance.now();
-    rad.append(el('span', 'p', r.plats), el('span', 'n', p.deltagare[r.deltagare].namn), s, d);
-    if (!stilla) requestAnimationFrame(function rakna(nu) { const t = Math.min(1, Math.max(0, nu - t0) / 900); s.textContent = tal(Math.round(r.summa * (1 - (1 - t) ** 3))); if (t < 1) requestAnimationFrame(rakna); });
-    ut.append(rad);
-  }
+  const ut = el('div', 'resultat'), res = R.resultat(p.spel), forst = res.filter((r) => r.plats === 1), namnet = (r) => p.deltagare[r.deltagare].namn, skillnad = forst.length < res.length ? res[0].summa - res[forst.length].summa : 0;
+  ut.append(el('h3', '', forst.length > 1 ? `Delad seger: ${forst.map(namnet).join(' och ')}` : `${namnet(res[0])} vann med ${skillnad} poäng`));
+  res.forEach((r, i) => ut.append(resultatRad(r, namnet(r), 300 + i * 220)));
   const k = el('button', 'knapp ljus bred', 'Spela igen');
   // Den som började flyttas sist, så att alla får börja.
   const nasta = [...p.deltagare.slice(1), p.deltagare[0]];
-  if (p.kod && rum.vard !== uid) { k.disabled = true; k.textContent = 'Väntar på att värden startar igen'; }
   k.onclick = async () => {
     if (!p.kod) return borja(nasta, [], { omgang: p.omgang + 1, id: Date.now(), snabbt: p.snabbt });
     (await anslut()).skriv(p.kod, { spel: { omgang: p.omgang + 1, deltagare: nasta, ...(p.snabbt ? { snabbt: true } : {}) } }).then(vack).catch(() => notis('Kunde inte starta. Försök igen.'));
   };
   const hem = el('button', 'knapp bred', 'Till startsidan'); hem.onclick = tillStart;
-  ut.append(k, hem); oppnaArk(ut);
+  if (p.kod && rum.vard !== uid) { // bara den som skapade rummet kan starta igen
+    const vantar = el('div', 'vantar'), hopp = el('i'); hopp.append(...[0, 1, 2, 3].map((f) => { const q = prick(f); q.style.setProperty('--i', f); return q; }));
+    vantar.append(hopp, `${rum.spelare?.[rum.vard]?.namn || 'Den som skapade rummet'} kan starta en ny omgång`); ut.append(vantar, hem);
+  } else ut.append(k, hem);
+  oppnaArk(ut);
 }
 function tillStart() {
   avbrytFest(); gomda = null;
@@ -562,12 +565,21 @@ function tillStart() {
   }
   clearTimeout(datorTid); slappAllt(); p = null; visa('start'); }
 $('tillLobby').onclick = tillStart;
+// Så långt har var och en kommit: en stapel per spelare med rutorna som ligger på brädet.
+function ritaStallning(ruta) {
+  const alla = p.spel.bitar.reduce((t, b) => t + R.BITAR[b].antal, 0), tva = p.spel.antalDeltagare === 2;
+  ruta.replaceChildren(...p.deltagare.map((d, i) => {
+    const rad = el('div', 'stapelrad'), stapel = el('div', 'stapel'), lagda = (tva ? [i, i + 2] : [i]).map((f) => [f, alla - R.fargpoang(p.spel, f).rutor]);
+    stapel.append(...lagda.filter(([, n]) => n).map(([f, n]) => { const s = el('i'); s.style.setProperty('--c', fargen(f)); s.style.width = 100 * n / (alla * lagda.length) + '%'; return s; }));
+    rad.append(el('span', 'n', d.namn), stapel, el('span', 'antal', lagda.reduce((t, q) => t + q[1], 0))); return rad;
+  }));
+}
 function fyllMeny() {
+  ritaStallning($('stallning')); ritaMenybilder();
   $('menyRubrik').textContent = p.kod ? `Rum ${p.kod}` : 'Meny';
   const l = $('ljud'); l.setAttribute('aria-pressed', ljudPa); l.querySelector('use').setAttribute('href', ljudPa ? '#i-ljud' : '#i-tyst');
   l.onclick = () => { vaxlaLjud(); fyllMeny(); klang([659]); };
   $('visaResultat').hidden = !p.spel.klar; $('visaResultat').onclick = () => visaSlut();
-  if (p.kod) Notis.ritaVal($('arkInnehall').querySelector('.notisval'));
   $('lamna').onclick = tillStart;
 }
 

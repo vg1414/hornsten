@@ -9,7 +9,8 @@ import { oppnaChatt } from './chatt.js';
 import { foljPartier, ritaPartier, slutaFolja } from './partilista.js';
 import { ritaEnhet } from './enhet.js';
 import { ritaKontakt } from './kontakt.js';
-import { ritaHjalte, ritaRegelbild } from './bilder.js';
+import { ritaHjalte } from './bilder.js';
+import { startaRegelbilder } from './regelbild.js';
 import { SYNK } from './nat.js';
 
 function visa(vy) {
@@ -18,12 +19,11 @@ function visa(vy) {
   document.querySelectorAll('.vy').forEach((v) => { v.hidden = v.id !== vy; });
   stangArk();
   slutaFolja();
-  if (vy === 'start') { ritaPartier(); foljPartier(); ritaHjalte(); uppdateraOmDetGar(); }
+  if (vy === 'start') { ritaPartier(); foljPartier(); ritaHjalte(); uppdateraOmDetGar(); Notis.ritaVal($('start').querySelector('.notisval')); }
   if (vy === 'enhet') ritaEnhet();
   if (vy === 'kontakt') ritaKontakt();
   if (vy === 'nat') ritaKanda();
   if (vy === 'lokal') ritaPlatser();
-  if (!['spel', 'lokal', 'enhet', 'utmanad', 'kontakt'].includes(vy)) Notis.ritaVal($(vy).querySelector('.notisval'));
   if (vy !== 'spel') document.title = 'Hörnsten';
   if (vy === 'spel') { matt(); ritaAllt(); }
 }
@@ -42,7 +42,7 @@ function oppnaArk(mall) {
   stoppaFilm?.(); stoppaFilm = null;
   $('arkInnehall').replaceChildren(typeof mall === 'string' ? $('t-' + mall).content.cloneNode(true) : mall);
   $('ark').style.transform = ''; $('ark').hidden = $('skugga').hidden = false; $('ark').scrollTop = 0;
-  if (mall === 'regler') { ritaRegelbild(); $('filmKnapp').onclick = visaFilm; }
+  if (mall === 'regler') { startaRegelbilder($('arkInnehall')); $('filmKnapp').onclick = visaFilm; }
   if (mall === 'meny') fyllMeny();
   if (mall === 'chatt') oppnaChatt();
   if (mall === 'hem') fyllInstallera();

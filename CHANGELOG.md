@@ -78,3 +78,9 @@
 - Skriv till David ser ut som ett brev med frimärke, som flyger iväg när man skickar.
 - Bitarna vrids som i Passbit: tryck på biten för att rotera, håll inne för att vända, eller vrid med två fingrar. Fungerar i hyllan, på brädet och medan man drar, och biten följer fingrarna mjukt.
 - Rättat: ett tryck på Rotera eller Lägg strax efter att man dragit en bit kunde försvinna.
+- Rummet, utmaningen och Samma mobil har fått liv: varje spelare får en egen glasbit i sin färg, koden visas som brickor, och den som kommer in glider på plats.
+- Utmaningen visas som en kedja av bitar, hörn mot hörn. Den som antar ser sin bit landa.
+- Resultatet: bitarna som blev kvar ramlar in medan poängen räknas, och vinnaren får en krona. Bonusarna står under varandra. Den som väntar på nästa omgång ser vem som kan starta den.
+- Menyn i partiet visar hur många rutor var och en har på brädet, och knapparna har fått bilder.
+- Reglerna är sex korta kort med rörliga bilder i stället för lång text.
+- Raden om notiser finns nu bara på startsidan, och för den som väntar på svar på en utmaning och inte har slagit på notiser.

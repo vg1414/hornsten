@@ -83,6 +83,15 @@ export function ritaBit(ctx, celler, r, farg, { lage = 'lagd', ljus = 0 } = {}) 
   ctx.restore();
 }
 
+// En bit som egen bild, med fyra bildpunkters marginal för skuggan.
+export function bitBild(celler, r, farg, opt, kant = 4) { // kant: luften runt biten, så att skenet får plats
+  const x0 = Math.min(...celler.map((c) => c[0])), y0 = Math.min(...celler.map((c) => c[1])), form = celler.map(([x, y]) => [x - x0, y - y0]);
+  const b = (Math.max(...form.map((c) => c[0])) + 1) * r + 2 * kant, h = (Math.max(...form.map((c) => c[1])) + 1) * r + 2 * kant, c = document.createElement('canvas');
+  c.style.width = b + 'px'; c.style.height = h + 'px';
+  const x = duk(c, b, h); x.translate(kant, kant); ritaBit(x, form, r, farg, opt);
+  return c;
+}
+
 export function duk(canvas, b, h) {
   const s = Math.min(3, window.devicePixelRatio || 1);
   canvas.width = Math.round(b * s); canvas.height = Math.round(h * s);

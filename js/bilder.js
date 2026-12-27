@@ -1,4 +1,4 @@
-// Bilderna på startsidan och i reglerna.
+// Bilderna på startsidan och i menyn.
 import { $ } from './bas.js';
 import { duk, ritaBit, ritaMotiv } from './glas.js';
 import { stilla } from './effekter.js';
@@ -27,15 +27,11 @@ function ritaHjalte(fran = 0) { // bitarna faller på plats, sedan sveper ljus g
   };
   requestAnimationFrame(steg);
 }
-function ritaRegelbild() {
-  const c = $('regelbild'), b = c.clientWidth, x = duk(c, b, 130), r = 20;
-  const bild = (mx, celler, lage, text) => {
-    x.save(); x.translate(mx - 2 * r, 8);
-    ritaBit(x, [[0, 0], [0, 1], [1, 1]], r, 3); ritaBit(x, celler, r, 3, { lage }); x.restore();
-    x.fillStyle = '#a3a19c'; x.font = '13px system-ui'; x.textAlign = 'center'; x.fillText(text, mx, 122);
-  };
-  bild(b * 0.27, [[2, 2], [3, 2], [3, 3]], 'lagd', 'Hörn mot hörn: ja');
-  bild(b * 0.75, [[2, 1], [2, 2], [3, 2]], 'nej', 'Kant mot kant: nej');
+// Menyns knappar: små bräden med spelets egna bitar.
+function ritaMenybilder() {
+  const bild = (id, rita) => { const c = $(id), b = c.clientWidth, h = c.clientHeight; if (b) rita(duk(c, b, h), b, h); };
+  bild('menyRegler', (x, b, h) => { const r = h / 5; x.translate((b - 4 * r) / 2, r / 2); ritaBit(x, [[0, 0], [0, 1], [1, 1]], r, 3); ritaBit(x, [[2, 2], [2, 3], [3, 2]], r, 3); });
+  bild('menyStart', (x, b, h) => { x.translate(0, 4); ritaMotiv(x, b, h - 8); });
 }
 
-export { ritaHjalte, ritaRegelbild };
+export { ritaHjalte, ritaMenybilder };

@@ -13,7 +13,7 @@ export default async function () {
     vakna() {}, async meddela(dag, m) { const k = 'brev' + uid + dag; if (localStorage.getItem(k)) throw new Error('PERMISSION_DENIED'); localStorage.setItem(k, JSON.stringify({ ...m, tid: Date.now() })); },
     lyssnaNotis(id, cb) { const f = () => { const v = localStorage.getItem('harnotis' + id); cb(v === null ? undefined : v === 'true'); }; lyssnare.add(f); setTimeout(f); return () => lyssnare.delete(f); },
     async lagg(kod, vag, text) { return this.skriv(kod, { [vag]: text, senast: Date.now() }); },
-    signal() {}, async paminn(kod) { localStorage.setItem('paminnd', (localStorage.getItem('paminnd') || '') + kod + ' '); }, async senast(kod) { return this.skriv(kod, { senast: Date.now() }); }, async sparaPush() {},
+    signal() {}, async sparaPush() {}, async taBortPush() {}, async paminn(kod) { localStorage.setItem('paminnd', (localStorage.getItem('paminnd') || '') + kod + ' '); }, async senast(kod) { return this.skriv(kod, { senast: Date.now() }); }, async sparaPush() {},
     async mina(kod, tid) { const m = las('mina' + uid) || {}; if (tid) m[kod] = tid; else delete m[kod]; localStorage.setItem('rummina' + uid, JSON.stringify(m)); kanal.postMessage(1); setTimeout(meddela); },
     lyssnaMina(cb) { const f = () => cb(las('mina' + uid) || {}); lyssnare.add(f); setTimeout(f); return () => lyssnare.delete(f); },
     lyssnaChatt(kod, antal, cb) { const f = () => cb((las('chatt' + kod) || []).slice(-antal)); lyssnare.add(f); setTimeout(f); return () => lyssnare.delete(f); },

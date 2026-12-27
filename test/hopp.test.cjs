@@ -14,5 +14,5 @@ const assert = require('assert/strict'), { chromium } = require(require('os').ho
   const e = await ny('#' + (await a.locator('#visaKod').textContent())); await e.fill('#namn', '§Bosse'); await mat(e); await e.tap('#gaMed'); await e.waitForTimeout(3000); const m1 = await visa(e, 'gå med:');
   await a.locator('#lobbyLista .plats:has-text("Bosse")').waitFor(); await mat(e); await a.tap('#startaNat'); await e.waitForTimeout(3000); const m2 = await visa(e, 'start:');
   await b.close();
-  assert.ok(Object.entries(m1.omstarter).filter(([k]) => /lobbyLista/.test(k)).length === 0, 'listan animeras om'); for (const m of [m1, m2]) for (const [q, l] of Object.entries(m.lagen)) assert.equal(l.length, 1, q + ' flyttar sig: ' + l); console.log('Inget hopp');
+  assert.ok(Object.entries(m1.omstarter).filter(([k]) => /lobbyLista:(?!andas)/.test(k)).length === 0, 'listan animeras om'); for (const m of [m1, m2]) for (const [q, l] of Object.entries(m.lagen)) assert.equal(l.length, 1, q + ' flyttar sig: ' + l); console.log('Inget hopp');
 })().catch((e) => { console.error(String(e).slice(0, 300)); process.exit(1); });
