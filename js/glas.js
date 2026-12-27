@@ -50,7 +50,8 @@ export function ritaBit(ctx, celler, r, farg, { lage = 'lagd', ljus = 0 } = {}) 
   if (lage === 'nej') ctx.globalAlpha *= 0.72;
 
   ctx.save(); // skugga med lite färg, som ljus genom glas
-  ctx.shadowColor = rgba(f.mork, 0.55); ctx.shadowBlur = r * 0.35 * ctx.getTransform().a; ctx.shadowOffsetY = r * 0.1 * ctx.getTransform().a;
+  const { c: sx, d: sy } = ctx.getTransform(), skala = Math.hypot(sx, sy); // rätt även när biten är vriden
+  ctx.shadowColor = rgba(f.mork, 0.55); ctx.shadowBlur = r * 0.35 * skala; ctx.shadowOffsetY = r * 0.1 * skala;
   ctx.fillStyle = rgba(f.mork, 1); ctx.fill(yttre); ctx.restore();
 
   let g = ctx.createLinearGradient(x0, y0, x1, y1);

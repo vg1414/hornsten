@@ -31,6 +31,7 @@ function minFarg() { // färgen vars bitar visas i hyllan: min nästa färg som 
 
 function borja(deltagare, drag = [], extra = {}) {
   clearTimeout(datorTid); datorNyckel = '';
+  slappAllt(); hyllLage = {};
   p = { deltagare, spel: R.nyttSpel(deltagare.length, !!extra.snabbt), drag: [], farger: [], vem: [], ...extra };
   avbrytFest(); gomda = null; vald = dra = null; visatSlut = false; lovligaNyckel = ''; // annars kan hyllan visa förra partiets bitar
   $('spel').classList.toggle('snabbt', !!p.snabbt);
@@ -114,10 +115,11 @@ function ritaLager() {
     }
   }
   if (aktiv) {
-    const c = R.cellerFor(aktiv), fel = R.hinder(p.spel, aktiv.farg, c);
-    lctx.globalAlpha = dra?.mal ? 0.55 : 1;
-    ritaBit(lctx, c, ruta, aktiv.farg, { lage: fel ? 'nej' : 'lyft' });
-    lctx.globalAlpha = 1;
+    const c = R.cellerFor(aktiv), lage = R.hinder(p.spel, aktiv.farg, c) ? 'nej' : 'lyft';
+    if (dra) { lctx.globalAlpha = 0.55; ritaBit(lctx, c, ruta, aktiv.farg, { lage }); lctx.globalAlpha = 1; return; }
+    if (vrid && syn?.bit === null) { lctx.globalAlpha = 0.3; ritaBit(lctx, c, ruta, aktiv.farg); lctx.globalAlpha = 1; } // där biten hamnar när man släpper
+    const [mx, my] = mitt(R.BITAR[aktiv.bit].lagen[aktiv.lage]), o = syn?.bit === null ? syn : { x: 0, y: 0 };
+    lctx.save(); lctx.translate((aktiv.x + mx + o.x) * ruta, (aktiv.y + my + o.y) * ruta); ritaVriden(lctx, aktiv, lage); lctx.restore();
   }
 }
 function animera(d, farg) { // biten landar med en liten studs och en ljusglimt
@@ -166,12 +168,17 @@ function ritaLappar() {
   forraRutor = [0, 1, 2, 3].map((f) => R.fargpoang(p.spel, f).rutor);
 }
 const STORST_FORST = [...R.BITAR.keys()].sort((a, b) => R.BITAR[b].antal - R.BITAR[a].antal || b - a);
-function bitBild(bit, f, r) { // den liggande varianten, så att raderna blir låga
-  const lage = R.BITAR[bit].unika.find((l) => Math.max(...R.BITAR[bit].lagen[l].map((c) => c[1])) <= 2);
+const liggande = (bit) => R.BITAR[bit].unika.find((l) => Math.max(...R.BITAR[bit].lagen[l].map((c) => c[1])) <= 2); // så att raderna blir låga
+function bitBild(bit, f, r, lage = liggande(bit)) {
   const form = R.BITAR[bit].lagen[lage], b = Math.max(...form.map((c) => c[0])) + 1, h = Math.max(...form.map((c) => c[1])) + 1, c = el('canvas');
   c.style.width = b * r + 8 + 'px'; c.style.height = h * r + 8 + 'px';
   const x = duk(c, b * r + 8, h * r + 8); x.translate(4, 4); ritaBit(x, form, r, f);
-  return [c, lage];
+  return c;
+}
+let hyllLage = {}, hyllRuta = 0, hyllFack = 0; // hyllLage: bitar som har vridits i hyllan, per färg och bit
+function hyllBild(bit, f) { // en bit som står på högkant ritas lite mindre om den inte får plats i facket
+  const lage = hyllLage[f + '/' + bit] ?? liggande(bit), hojd = Math.max(...R.BITAR[bit].lagen[lage].map((c) => c[1])) + 1, r = Math.min(hyllRuta, hyllFack * 0.95 / hojd);
+  const c = bitBild(bit, f, r, lage); c.dataset.r = r; return [c, lage];
 }
 // Tryck på ett namn: alla bitar den spelaren har kvar, i båda färgerna om ni är två.
 let kvarFarg = null;
@@ -184,7 +191,7 @@ function ritaKvar() { // ritas om när någon lägger medan rutan är öppen
     rad.append(prick(f), el('span', '', bitar.length ? `${bitar.length} bitar kvar, ${R.fargpoang(p.spel, f).rutor} rutor${p.spel.fast[f] ? ' · kan inte lägga mer' : ''}` : 'Alla bitar är lagda'));
     for (const [namn, storlekar] of [['5', [5]], ['4', [4]], ['1–3', [3, 2, 1]]]) { // en rad per storlek, störst först
       const har = bitar.filter((b) => storlekar.includes(R.BITAR[b].antal)); if (!har.length) continue;
-      const grupp = el('div', 'storlek'); grupp.append(...har.map((b) => bitBild(b, f, r)[0])); ruta.append(el('span', 'antal', namn), grupp);
+      const grupp = el('div', 'storlek'); grupp.append(...har.map((b) => bitBild(b, f, r))); ruta.append(el('span', 'antal', namn), grupp);
     }
     return [rad, ruta];
   }));
@@ -195,10 +202,12 @@ function ritaHylla() {
     lovligaNyckel = nyckel;
     lovliga = new Set([...p.spel.kvar[f]].filter((b) => R.allaDrag(p.spel, f, { bitar: [b], forsta: true }).length));
     // Alla bitar syns samtidigt och behåller sin plats. En lagd bit lämnar en lucka. Snabbt spel har plats för större.
-    const bred = innerWidth >= 900, w = $('hylla').clientWidth - 16, r = p.snabbt ? Math.min(bred ? 19 : 16, w / (bred ? 4 : 6) / 4.7) : Math.min(17, w / (bred ? 5 : 7) / 5.5);
+    const bred = innerWidth >= 900, w = $('hylla').clientWidth - 16;
+    hyllFack = ($('hylla').clientHeight - (bred ? 28 : 8)) / (p.snabbt ? (bred ? 3 : 2) : bred ? 5 : 3);
+    hyllRuta = p.snabbt ? Math.min(bred ? 19 : 16, w / (bred ? 4 : 6) / 4.7) : Math.min(17, w / (bred ? 5 : 7) / 5.5);
     $('hylla').replaceChildren(...STORST_FORST.filter((bit) => p.spel.bitar.includes(bit)).map((bit) => {
       if (!p.spel.kvar[f].has(bit)) return el('i');
-      const k = el('button'), [c, lage] = bitBild(bit, f, r);
+      const k = el('button'), [c, lage] = hyllBild(bit, f);
       k.dataset.bit = bit; k.dataset.lage = lage; k.setAttribute('aria-label', `Bit med ${R.BITAR[bit].antal} rutor`);
       k.classList.toggle('nej', !lovliga.has(bit));
       k.append(c); return k;
@@ -282,89 +291,199 @@ function pulsera() { // prickarna andas på din tur och senaste biten skimrar (3
 }
 const ritaVal = () => { ritaLager(); ritaStyr(); ritaHylla(); };
 
-// ---------- Flytta bitar ----------
+// ---------- Flytta och vrida bitar ----------
 const mitt = (form) => [(Math.max(...form.map((c) => c[0])) + 1) / 2, (Math.max(...form.map((c) => c[1])) + 1) / 2];
 function klampa(v) {
   const [mx, my] = mitt(R.BITAR[v.bit].lagen[v.lage]);
   v.x = Math.max(0, Math.min(p.spel.storlek - mx * 2, v.x)); v.y = Math.max(0, Math.min(p.spel.storlek - my * 2, v.y));
   return v;
 }
-function byt(nyttLage) { // rotera/vänd runt bitens mitt
-  if (!vald) return;
-  const [ax, ay] = mitt(R.BITAR[vald.bit].lagen[vald.lage]), [bx, by] = mitt(R.BITAR[vald.bit].lagen[nyttLage]);
-  // Avrunda åt olika håll varannan gång så att biten inte vandrar när man snurrar.
-  const rund = nyttLage % 2 ? Math.floor : Math.ceil;
-  vald = klampa({ ...vald, lage: nyttLage, x: vald.x + rund(ax - bx), y: vald.y + rund(ay - by) });
-  klang([880], 0.02); ritaVal();
-}
-const rotera = () => vald && byt((vald.lage & 4) | ((vald.lage + 1) & 3));
-const vand = () => vald && byt((vald.lage ^ 4) & 4 | ((4 - (vald.lage & 3)) & 3)); // spegla i sidled oavsett varv
+const medsols = (l) => (l & 4) | ((l + 1) & 3), motsols = (l) => (l & 4) | ((l + 3) & 3);
+const spegla = (l) => ((l ^ 4) & 4) | ((4 - (l & 3)) & 3); // i sidled oavsett varv
 
-function tryckBit(bit, lage) { // tryck i hyllan: ställ biten på en plats där den får ligga
-  const farg = minFarg(), alla = R.allaDrag(p.spel, farg, { bitar: [bit] });
+// Läget byts direkt, men ögat får följa med: syn är hur långt bilden har kvar till sitt läge (vinkel, spegling, sidled, storlek).
+// syn.bit: en bit i hyllan, eller null för den på brädet eller under fingret.
+let syn = null, synIgang = false, synTid = 0;
+const hyllKnapp = (bit) => $('hylla').querySelector(`button[data-bit="${bit}"]`);
+function synFor(bit) {
+  if (syn?.bit !== bit) { slutaSyn(); syn = { bit, vink: 0, speg: 1, x: 0, y: 0, s: 1 }; }
+  return syn;
+}
+function slutaSyn() { const s = syn; syn = null; if (s && s.bit !== null) { const k = hyllKnapp(s.bit); if (k) k.firstChild.style.transform = ''; } }
+function animeraSyn() { if (!synIgang) { synIgang = true; synTid = performance.now(); requestAnimationFrame(synSteg); } }
+function synSteg(nu) {
+  synIgang = false; if (!syn) return;
+  if (!p || $('spel').hidden) return slutaSyn();
+  const k = stilla ? 1 : 1 - Math.exp(-Math.min(0.05, Math.max(0, (nu - synTid) / 1000)) * 20); let ror = false; synTid = nu;
+  for (const [f, till] of [['vink', vrid?.rest ?? 0], ['speg', 1], ['x', 0], ['y', 0], ['s', 1]]) {
+    const d = till - syn[f]; if (Math.abs(d) < 0.004) syn[f] = till; else { syn[f] += d * (vrid ? Math.min(1, k * 1.8) : k); ror = true; }
+  }
+  const { bit } = syn;
+  if (!ror && !vrid) slutaSyn();
+  else if (bit !== null) { const c = hyllKnapp(bit)?.firstChild; if (c) c.style.transform = `scaleX(${syn.speg}) rotate(${syn.vink}rad) scale(${syn.s})`; }
+  if (bit === null) { if (dra) ritaFlyt(); else if (!anim) ritaLager(); }
+  if (ror) { synIgang = true; requestAnimationFrame(synSteg); }
+}
+function ritaVriden(ctx, v, lage) { // ritar runt bitens mitt, så vriden som ögat ska se den just nu
+  const form = R.BITAR[v.bit].lagen[v.lage], [mx, my] = mitt(form);
+  ctx.save();
+  if (syn?.bit === null) { ctx.scale(Math.abs(syn.speg) < 0.03 ? 0.03 : syn.speg, 1); ctx.rotate(syn.vink); }
+  ctx.translate(-mx * ruta, -my * ruta); ritaBit(ctx, form, ruta, v.farg, { lage }); ctx.restore();
+}
+function andraLage(bit, satt) { // satt: medsols, motsols eller spegla
+  if (bit !== null) {
+    const k = hyllKnapp(bit), f = minFarg(); if (!k) return;
+    const s = synFor(bit), fore = k.firstChild.dataset.r; k.dataset.lage = hyllLage[f + '/' + bit] = satt(+k.dataset.lage);
+    const [c] = hyllBild(bit, f); s.s *= fore / c.dataset.r; k.replaceChildren(c);
+  } else if (dra) {
+    synFor(null); dra.lage = satt(dra.lage); flyttaDra(dra.px, dra.py);
+  } else if (vald) {
+    const s = synFor(null), nytt = satt(vald.lage), [ax, ay] = mitt(R.BITAR[vald.bit].lagen[vald.lage]), [bx, by] = mitt(R.BITAR[vald.bit].lagen[nytt]);
+    // Avrunda åt olika håll varannan gång så att biten inte vandrar när man snurrar.
+    const rund = nytt % 2 ? Math.floor : Math.ceil, fore = vald;
+    vald = klampa({ ...vald, lage: nytt, x: vald.x + rund(ax - bx), y: vald.y + rund(ay - by) });
+    s.x += fore.x + ax - vald.x - bx; s.y += fore.y + ay - vald.y - by;
+  } else return;
+  if (satt === spegla) { syn.speg = -syn.speg; syn.vink = -syn.vink; } else syn.vink += satt === medsols ? -Math.PI / 2 : Math.PI / 2;
+  klang([880], 0.02); animeraSyn(); ritaVal();
+}
+const rotera = () => andraLage(null, medsols), vand = () => andraLage(null, spegla);
+
+function tryckBit(bit, lage) { // tryck i hyllan: ställ biten på en plats där den får ligga, helst så som den är vriden
+  const farg = minFarg(), alla = R.allaDrag(p.spel, farg, { bitar: [bit] }), { lagen } = R.BITAR[bit], form = String(lagen[lage]);
   if (!alla.length) return notis('Biten får inte plats just nu');
-  const langt = (d) => Math.hypot(d.x - p.spel.storlek / 2 + 1, d.y - p.spel.storlek / 2 + 1) + (d.lage === lage ? 0 : 40);
+  const langt = (d) => Math.hypot(d.x - p.spel.storlek / 2 + 1, d.y - p.spel.storlek / 2 + 1) + (String(lagen[d.lage]) === form ? 0 : 40);
   vald = { ...alla.reduce((a, b) => (langt(b) < langt(a) ? b : a)), farg };
-  klang([740], 0.025); ritaVal();
+  slutaSyn(); klang([740], 0.025); ritaVal();
 }
 
-function borjaDra(e, bit, lage, farg, grepp) {
-  const form = R.BITAR[bit].lagen[lage], [mx, my] = mitt(form);
-  dra = { bit, lage, farg, id: e.pointerId, mx, my, grepp, mal: null };
-  vald = null;
-  const b = mx * 2 * ruta + 12, h = my * 2 * ruta + 12, c = $('flyt');
-  c.style.width = b + 'px'; c.style.height = h + 'px';
-  const x = duk(c, b, h); x.translate(6, 6); ritaBit(x, form, ruta, farg);
-  c.hidden = false; klang([740], 0.025); flyttaDra(e);
+function borjaDra(x, y, bit, lage, farg, grepp) {
+  if (syn?.bit === null) syn.x = syn.y = 0; else slutaSyn();
+  dra = { bit, lage, farg, grepp, mal: null, px: x, py: y };
+  vald = null; $('flyt').hidden = false; klang([740], 0.025); flyttaDra(x, y);
 }
-function flyttaDra(e) {
+function ritaFlyt() { // rutan rymmer biten i alla vinklar
+  const [mx, my] = mitt(R.BITAR[dra.bit].lagen[dra.lage]), d = Math.hypot(mx, my) * 2 * ruta + 12, c = $('flyt');
+  c.style.width = c.style.height = d + 'px'; const x = duk(c, d, d); x.translate(d / 2, d / 2); ritaVriden(x, dra, 'lagd');
+  c.style.transform = `translate(${dra.px + dra.grepp[0] - d / 2}px,${dra.py + dra.grepp[1] - d / 2}px)`;
+}
+function flyttaDra(px, py) {
   // Bitens mitt. Från hyllan svävar biten ovanför fingret så att den syns.
-  const cx = e.clientX + dra.grepp[0], cy = e.clientY + dra.grepp[1], b = $('lager').getBoundingClientRect();
-  $('flyt').style.transform = `translate(${cx - dra.mx * ruta - 6}px,${cy - dra.my * ruta - 6}px)`;
-  const x = Math.round((cx - b.left - 4) / ruta - dra.mx), y = Math.round((cy - b.top - 4) / ruta - dra.my);
+  dra.px = px; dra.py = py;
+  const cx = px + dra.grepp[0], cy = py + dra.grepp[1], b = $('lager').getBoundingClientRect(), [mx, my] = mitt(R.BITAR[dra.bit].lagen[dra.lage]);
+  ritaFlyt();
+  const x = Math.round((cx - b.left - 4) / ruta - mx), y = Math.round((cy - b.top - 4) / ruta - my);
   const inne = cx > b.left - ruta && cx < b.right + ruta && cy > b.top - ruta && cy < b.bottom + ruta;
   const mal = inne ? klampa({ bit: dra.bit, lage: dra.lage, farg: dra.farg, x, y }) : null;
-  if (mal?.x !== dra.mal?.x || mal?.y !== dra.mal?.y || !mal !== !dra.mal) { dra.mal = mal; ritaVal(); }
+  if (mal?.x !== dra.mal?.x || mal?.y !== dra.mal?.y || mal?.lage !== dra.mal?.lage) { dra.mal = mal; ritaVal(); }
 }
 function slappDra() { if (dra?.mal) vald = dra.mal; dra = null; $('flyt').hidden = true; ritaVal(); }
 
-{
-  let tryck = null;
-  $('hylla').addEventListener('pointerdown', (e) => {
-    const k = e.target.closest('button'); if (!k || p.spel.klar) return;
-    tryck = { id: e.pointerId, x: e.clientX, y: e.clientY, bit: +k.dataset.bit, lage: +k.dataset.lage, mus: e.pointerType === 'mouse' };
-  });
-  $('hylla').addEventListener('click', (e) => { // tryck och tangentbord
-    const k = e.target.closest('button'); if (k && !p.spel.klar && !dra) tryckBit(+k.dataset.bit, +k.dataset.lage);
-  });
-  addEventListener('pointermove', (e) => {
-    if (dra?.id === e.pointerId) return flyttaDra(e);
-    if (tryck?.id !== e.pointerId) return;
-    const dx = e.clientX - tryck.x, dy = e.clientY - tryck.y;
-    if (Math.hypot(dx, dy) > 8) {
-      if (!lovliga.has(tryck.bit)) { notis('Biten får inte plats just nu'); tryck = null; return; }
-      borjaDra(e, tryck.bit, tryck.lage, minFarg(), [0, tryck.mus ? 0 : -76]); tryck = null;
-    }
-  });
-  addEventListener('pointerup', (e) => { tryck = null; if (dra?.id === e.pointerId) slappDra(); });
-  addEventListener('pointercancel', (e) => { tryck = null; if (dra?.id === e.pointerId) slappDra(); });
-  $('lager').addEventListener('pointerdown', (e) => { // flytta biten på brädet: fingret kan ligga var som helst
-    if (!vald || dra) return;
-    const b = $('lager').getBoundingClientRect(), [mx, my] = mitt(R.BITAR[vald.bit].lagen[vald.lage]), v = vald;
-    borjaDra(e, v.bit, v.lage, v.farg, [b.left + 4 + (v.x + mx) * ruta - e.clientX, b.top + 4 + (v.y + my) * ruta - e.clientY]);
-  });
+// Samma grepp som i Passbit: tryck på biten roterar, håll inne vänder och två fingrar vrider, i hyllan, på brädet och medan man drar.
+// tryck = fingret som håller biten, vrid = det andra fingret, los = ett finger som landade bredvid alla bitar.
+// tryck.bit: en bit i hyllan, null för den på brädet. sparrad: klick strax efter ett sådant grepp hör till greppet, inte till en knapp.
+const HALLTID = 380;
+let tryck = null, vrid = null, los = null, sparrad = 0;
+function slappAllt() { tryck = vrid = los = dra = null; slutaSyn(); $('flyt').hidden = true; }
+const vinkel = () => Math.atan2(vrid.ny - tryck.ny, vrid.nx - tryck.nx);
+const vridsNu = () => (dra ? null : tryck.bit);
+function nara(x, y) { // på biten, med lite marginal för fingret
+  const b = $('lager').getBoundingClientRect(), g = 0.5 + Math.max(0.5, 14 / ruta);
+  return R.cellerFor(vald).some(([cx, cy]) => Math.abs((x - b.left - 4) / ruta - cx - 0.5) < g && Math.abs((y - b.top - 4) / ruta - cy - 0.5) < g);
 }
+function borjaVrid(q) {
+  if (!dra && tryck.bit !== null) { // i hyllan gäller biten mellan fingrarna
+    const k = document.elementFromPoint((q.nx + tryck.nx) / 2, (q.ny + tryck.ny) / 2)?.closest('#hylla button');
+    if (k) tryck.bit = vald?.bit === +k.dataset.bit ? null : +k.dataset.bit;
+  }
+  if (!dra && (tryck.bit === undefined || (tryck.bit === null && !vald))) { tryck = null; return; }
+  vrid = q; vrid.rest = vrid.varv = vrid.mest = 0; vrid.forra = vinkel(); tryck.vridit = true; synFor(vridsNu()); animeraSyn();
+}
+function kvart(at) { // at: 1 medsols, -1 motsols
+  andraLage(vridsNu(), at > 0 ? medsols : motsols); vrid.rest -= at * Math.PI / 2; navigator.vibrate?.(8);
+}
+function vridVidare() { // biten följer fingrarna och byter läge för varje kvarts varv
+  if (!dra && tryck.bit === null && !vald) { vrid = tryck = null; return; } // någon annans drag tog platsen
+  const nu = vinkel(); let d = nu - vrid.forra; vrid.forra = nu;
+  if (d > Math.PI) d -= 2 * Math.PI; else if (d < -Math.PI) d += 2 * Math.PI;
+  vrid.varv += d; vrid.mest = Math.max(vrid.mest, Math.abs(vrid.varv));
+  vrid.rest += d; while (Math.abs(vrid.rest) > 0.9) kvart(Math.sign(vrid.rest));
+  animeraSyn();
+}
+function slutaVrida() { // en påbörjad vridning räcker, man behöver inte vrida hela kvarten
+  if (Math.abs(vrid.rest) > 0.4) kvart(Math.sign(vrid.rest));
+  if (vrid.mest < 0.15 && !tryck.vande) tryck.vridit = false; else sparrad = performance.now() + 250; // vred man inte alls var det bara ett tryck
+  tryck.nara = false; vrid = null; tryck.x = tryck.nx; tryck.y = tryck.ny; animeraSyn(); ritaLager();
+}
+function hallInne(t) { // börjar man dra eller vrida innan tiden har gått händer inget, och efteråt kan man dra direkt
+  const parti = p;
+  setTimeout(() => {
+    if (tryck !== t || dra || vrid || p !== parti || p.spel.klar || (t.bit === null && !vald)) return;
+    t.vridit = t.vande = true; andraLage(t.bit, spegla); navigator.vibrate?.(12);
+  }, HALLTID);
+}
+// Hackar mobilen kan tiden gå ut innan den hinner märka att fingret redan har rört sig eller släppt. Då ångras vändningen.
+function angraVand(e) {
+  if (!tryck.vande) return; tryck.vande = false; if (e.timeStamp - tryck.tid >= HALLTID) return;
+  andraLage(tryck.bit, spegla); tryck.vridit = false;
+}
+$('spel').addEventListener('pointerdown', (e) => {
+  if (!p || p.spel.klar || e.button > 0 || vrid || e.target.closest('.topp')) return;
+  const finger = e.pointerType !== 'mouse', q = { id: e.pointerId, x: e.clientX, y: e.clientY, nx: e.clientX, ny: e.clientY, finger, tid: e.timeStamp };
+  if (tryck) { if (finger && tryck.finger) borjaVrid(q); return; }
+  const k = e.target.closest('#hylla button'), bit = k && +k.dataset.bit;
+  if (k && bit !== vald?.bit) q.bit = bit; else if (vald && (k || e.target.id === 'lager')) q.bit = null;
+  if (q.bit === undefined) { if (!finger) return; if (!los) { los = q; return; } }
+  tryck = q; q.nara = q.bit === null && !k && nara(q.x, q.y);
+  if (los) { const l = los; los = null; borjaVrid(l); } else if (q.bit !== null || q.nara) hallInne(q);
+});
+addEventListener('pointermove', (e) => {
+  const q = [los, vrid, tryck].find((f) => f?.id === e.pointerId); if (!q || !p) return;
+  q.nx = e.clientX; q.ny = e.clientY;
+  if (q === los) return;
+  if (vrid) vridVidare();
+  if (q !== tryck) return;
+  if (dra) return flyttaDra(q.nx, q.ny);
+  if (vrid || Math.hypot(q.nx - q.x, q.ny - q.y) < 7) return;
+  angraVand(e);
+  if (q.bit === null) { // flytta biten på brädet: fingret kan ligga var som helst
+    if (!vald) { tryck = null; return; }
+    const b = $('lager').getBoundingClientRect(), v = vald, [mx, my] = mitt(R.BITAR[v.bit].lagen[v.lage]);
+    borjaDra(q.nx, q.ny, v.bit, v.lage, v.farg, [b.left + 4 + (v.x + mx) * ruta - q.x, b.top + 4 + (v.y + my) * ruta - q.y]);
+  } else {
+    const k = hyllKnapp(q.bit);
+    if (!k || !lovliga.has(q.bit)) { if (k) notis('Biten får inte plats just nu'); tryck = null; return; }
+    borjaDra(q.nx, q.ny, q.bit, +k.dataset.lage, minFarg(), [0, q.finger ? -76 : 0]);
+  }
+});
+function slapp(e, avbruten) {
+  if (los?.id === e.pointerId) los = null;
+  if (vrid && p && (vrid.id === e.pointerId || tryck?.id === e.pointerId)) slutaVrida();
+  if (!p || tryck?.id !== e.pointerId) return;
+  if (!dra) angraVand(e);
+  const t = tryck; tryck = null;
+  if (dra || t.vridit) { sparrad = performance.now() + 250; if (dra) slappDra(); return; }
+  if (!avbruten && t.nara && vald) rotera(); // tryck på biten
+}
+addEventListener('pointerup', (e) => slapp(e, false)); addEventListener('pointercancel', (e) => slapp(e, true));
+$('spel').addEventListener('click', (e) => { if (performance.now() < sparrad) { e.stopPropagation(); e.preventDefault(); } }, true);
+$('spel').addEventListener('contextmenu', (e) => e.preventDefault());
+// Utan detta tror webbläsaren att ett drag är en skrollning och kan svälja nästa tryck på en knapp.
+$('spel').addEventListener('touchmove', (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
+$('hylla').addEventListener('click', (e) => { // tryck och tangentbord
+  const k = e.target.closest('button'); if (k && !p.spel.klar && !dra) tryckBit(+k.dataset.bit, +k.dataset.lage);
+});
 $('rotera').onclick = rotera; $('vand').onclick = vand;
-$('avbryt').onclick = () => { vald = null; ritaVal(); };
+$('avbryt').onclick = () => { vald = null; slutaSyn(); ritaVal(); };
 $('lagg').onclick = () => {
   if (p.spel.klar) return visaSlut();
   if (vald && minTur() && !R.hinder(p.spel, vald.farg, R.cellerFor(vald))) lagg(vald);
 };
 addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && !$('ark').hidden) return stangArk();
-  if ($('spel').hidden || !vald || !$('ark').hidden) return;
+  if ($('spel').hidden || !(vald || dra) || !$('ark').hidden) return;
   const pil = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
-  if (pil) { vald = klampa({ ...vald, x: vald.x + pil[0], y: vald.y + pil[1] }); ritaVal(); e.preventDefault(); }
+  if (pil) { if (vald) vald = klampa({ ...vald, x: vald.x + pil[0], y: vald.y + pil[1] }); ritaVal(); e.preventDefault(); }
   else if (e.key === 'r') rotera(); else if (e.key === 'f') vand();
   else if (e.key === 'Escape') $('avbryt').click();
   else if (e.key === 'Enter') { e.preventDefault(); $('lagg').click(); }
@@ -441,7 +560,7 @@ function tillStart() {
     if (rum?.spel?.deltagare) andraRum(p.kod, { rad: rumsRad(rum, uid, p.kod), nyckel: radNyckel(rum) });
     stangRum();
   }
-  clearTimeout(datorTid); p = null; visa('start'); }
+  clearTimeout(datorTid); slappAllt(); p = null; visa('start'); }
 $('tillLobby').onclick = tillStart;
 function fyllMeny() {
   $('menyRubrik').textContent = p.kod ? `Rum ${p.kod}` : 'Meny';
@@ -452,4 +571,4 @@ function fyllMeny() {
   $('lamna').onclick = tillStart;
 }
 
-export { borja, deltagare, dra, fyllMeny, matt, p, ritaAllt, ritaStyr, ruta, utforDrag, vald };
+export { borja, deltagare, dra, fyllMeny, matt, p, ritaAllt, ritaStyr, ruta, syn, utforDrag, vald };

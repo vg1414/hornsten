@@ -76,3 +76,5 @@
 - Den grå klockan är påslagen: regeln för vilka som har notiser ligger i Firebase och tjänsten på Oracle är uppdaterad.
 - Räknare för hur många som spelar (utan namn) och Skriv till David på startsidan, högst fem meddelanden per dag. Siffrorna och meddelandena visas i Spelkollen.
 - Skriv till David ser ut som ett brev med frimärke, som flyger iväg när man skickar.
+- Bitarna vrids som i Passbit: tryck på biten för att rotera, håll inne för att vända, eller vrid med två fingrar. Fungerar i hyllan, på brädet och medan man drar, och biten följer fingrarna mjukt.
+- Rättat: ett tryck på Rotera eller Lägg strax efter att man dragit en bit kunde försvinna.
