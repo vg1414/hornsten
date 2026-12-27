@@ -11,6 +11,7 @@ import './partilista.js';
 import './enhet.js';
 import './bilder.js';
 import './uppdatera.js';
+import './besok.js';
 
 const viaChatt = /^#[A-Z]{5}-chatt$/i.test(location.hash); // tryck på en chattnotis
 if (/^#[A-Z]{5}-utmaning$/i.test(location.hash)) visaUtmanad(location.hash.slice(1, 6).toUpperCase());

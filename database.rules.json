@@ -159,6 +159,63 @@
         ".write": "auth != null && (auth.uid === 'g8hLm8bcH6gJSDufstfb1ByDVwA2' || root.child('rum').child($kod).child('spelare').child(auth.uid).exists())",
         ".validate": "newData.isNumber()"
       }
+    },
+    "meddelanden": {
+      ".read": "auth != null && root.child('admin').child(auth.uid).val() === true",
+      "$uid": {
+        "$dag": {
+          ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.exists()",
+          ".validate": "newData.hasChildren(['text', 'dag', 'tid'])",
+          "text": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 500"
+          },
+          "namn": {
+            ".validate": "newData.isString() && newData.val().length <= 14"
+          },
+          "dag": {
+            ".validate": "newData.isNumber() && newData.val() + '' === $dag && now >= newData.val() * 86400000 - 7200000 && now <= newData.val() * 86400000 + 172800000"
+          },
+          "tid": {
+            ".validate": "newData.val() === now"
+          },
+          "$annat": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "besok": {
+      ".read": "auth != null && root.child('admin').child(auth.uid).val() === true",
+      "$uid": {
+        "forst": {
+          ".write": "auth != null && auth.uid === $uid && !data.exists()",
+          ".validate": "newData.val() === now"
+        },
+        "senast": {
+          ".write": "auth != null && auth.uid === $uid && newData.exists()",
+          ".validate": "newData.val() === now"
+        },
+        "app": {
+          ".write": "auth != null && auth.uid === $uid && newData.exists()",
+          ".validate": "newData.isBoolean()"
+        },
+        "notis": {
+          ".write": "auth != null && auth.uid === $uid && newData.exists()",
+          ".validate": "newData.isBoolean()"
+        },
+        "$annat": {
+          ".validate": false
+        }
+      }
+    },
+    "dagar": {
+      "$dag": {
+        ".read": "auth != null && root.child('admin').child(auth.uid).val() === true",
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid && newData.val() === true && $dag.matches(/^[0-9]{5}$/)",
+          ".validate": "newData.val() === true"
+        }
+      }
     }
   }
 }

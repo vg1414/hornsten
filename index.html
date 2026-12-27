@@ -31,6 +31,18 @@
     <div class="par"><button class="knapp" data-ark="regler">Regler</button><button id="installera" class="knapp" data-ark="hem">Installera</button></div>
     <div class="notisval" hidden></div>
   </div>
+  <footer><button id="tillKontakt" data-till="kontakt" hidden>Skriv till David</button>Made by: David Hefner</footer>
+</main>
+
+<main id="kontakt" class="vy" hidden>
+  <header><button class="ikon" data-till="start" aria-label="Tillbaka"><svg><use href="#i-bak"/></svg></button><h2>Skriv till David</h2></header>
+  <p class="info">Hittat ett fel, eller har du en idé? Bara David kan läsa det du skriver. Vill du ha svar, skriv hur du kan nås.</p>
+  <div id="kontaktForm" class="knappar">
+    <label class="falt">Meddelande<textarea id="kontaktText" maxlength="500" rows="6"></textarea></label>
+    <label class="falt">Ditt namn (valfritt)<input id="kontaktNamn" maxlength="14" autocomplete="off"></label>
+    <button id="kontaktSkicka" class="knapp ljus">Skicka</button>
+  </div>
+  <p id="kontaktInfo" class="info" role="status"></p>
   <footer>Made by: David Hefner</footer>
 </main>
 

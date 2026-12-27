@@ -8,6 +8,7 @@ import { ritaPlatser } from './lokal.js';
 import { oppnaChatt } from './chatt.js';
 import { foljPartier, ritaPartier, slutaFolja } from './partilista.js';
 import { ritaEnhet } from './enhet.js';
+import { ritaKontakt } from './kontakt.js';
 import { ritaHjalte, ritaRegelbild } from './bilder.js';
 import { SYNK } from './nat.js';
 
@@ -19,9 +20,10 @@ function visa(vy) {
   slutaFolja();
   if (vy === 'start') { ritaPartier(); foljPartier(); ritaHjalte(); uppdateraOmDetGar(); }
   if (vy === 'enhet') ritaEnhet();
+  if (vy === 'kontakt') ritaKontakt();
   if (vy === 'nat') ritaKanda();
   if (vy === 'lokal') ritaPlatser();
-  if (!['spel', 'lokal', 'enhet', 'utmanad'].includes(vy)) Notis.ritaVal($(vy).querySelector('.notisval'));
+  if (!['spel', 'lokal', 'enhet', 'utmanad', 'kontakt'].includes(vy)) Notis.ritaVal($(vy).querySelector('.notisval'));
   if (vy !== 'spel') document.title = 'Hörnsten';
   if (vy === 'spel') { matt(); ritaAllt(); }
 }

@@ -74,3 +74,4 @@
 
 ## 2026-12-27
 - Den grå klockan är påslagen: regeln för vilka som har notiser ligger i Firebase och tjänsten på Oracle är uppdaterad.
+- Förberett men avstängt: räknare för hur många som spelar (utan namn) och Skriv till David på startsidan. Siffrorna och meddelandena visas i Spelkollen.

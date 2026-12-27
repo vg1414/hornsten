@@ -35,6 +35,7 @@ Vanlig HTML, CSS och JavaScript utan byggsteg.
 - Firebase Realtime Database sparar bara deltagare och listan med drag. Varje mobil räknar själv fram brädet.
 - `database.rules.json` klistras in i Firebase, `js/firebase-config.js` fylls i med projektets värden.
 - `admin.html` med `js/admin.js`: fristående översikt över partierna. Bara enheter vars id finns under `admin/` i databasen får läsa.
+- `js/besok.js` räknar spelarna en gång per dag och enhet, utan namn, och `js/kontakt.js` är Skriv till David. Båda läses i den gemensamma adminsidan (repot spelkollen), som också importerar `js/regler.js`, `js/partier.js` och `js/firebase-config.js` härifrån.
 - `test/ikoner.cjs` ritar ikonerna.
 - `tjanst/`: notiser när det är ens tur. Körs på Oracle-servern i `/opt/hornsten` som systemd-tjänsten `hornsten`, avskild från Bokis och kc-notify (minnestak 120 MB, lägst prioritet). Lyssnar på Firebase, inget är öppet utåt. Lägger också datorspelarnas drag när alla mobiler är stängda. Städar var sjätte timme: färdiga partier och aldrig startade rum raderas efter ett dygn utan aktivitet, övergivna partier efter 14 dygn. Logg: `journalctl -u hornsten`. Pi:n når servern med nyckeln `~/.ssh/oracle-bokis` (David har valt att behålla den där). Sedan 2026-12-26 startar `tjanst/start.js` även Passbits notiser (`/opt/passbit`, repot passbit) i samma program. Ta bort: `sudo systemctl disable --now hornsten`. Det stänger av notiserna i båda spelen.
 

@@ -10,7 +10,7 @@ export default async function () {
   addEventListener('storage', meddela); // lagringen kan komma fram efter meddelandet
   return {
     uid,
-    vakna() {},
+    vakna() {}, async meddela(dag, m) { const k = 'brev' + uid + dag; if (localStorage.getItem(k)) throw new Error('PERMISSION_DENIED'); localStorage.setItem(k, JSON.stringify({ ...m, tid: Date.now() })); },
     lyssnaNotis(id, cb) { const f = () => { const v = localStorage.getItem('harnotis' + id); cb(v === null ? undefined : v === 'true'); }; lyssnare.add(f); setTimeout(f); return () => lyssnare.delete(f); },
     async lagg(kod, vag, text) { return this.skriv(kod, { [vag]: text, senast: Date.now() }); },
     signal() {}, async paminn(kod) { localStorage.setItem('paminnd', (localStorage.getItem('paminnd') || '') + kod + ' '); }, async senast(kod) { return this.skriv(kod, { senast: Date.now() }); }, async sparaPush() {},

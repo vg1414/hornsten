@@ -276,3 +276,5 @@ details > .info { padding-bottom: 16px; }
 #notis { position: fixed; z-index: 20; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 215px); transform: translate(-50%, 12px); max-width: 88vw; padding: 10px 16px; border-radius: 13px; background: #f1efea; color: #1b1c1f; font-size: 14px; opacity: 0; pointer-events: none; transition: .25s var(--ut); }
 #notis.syns { opacity: 1; transform: translate(-50%, 0); }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+.falt textarea { width: 100%; min-height: 150px; padding: 13px 16px; border: 0; border-radius: 15px; background: var(--yta); color: var(--text); font: inherit; font-size: 17px; line-height: 1.4; resize: none; box-shadow: inset 0 0 0 1px var(--linje); user-select: text; -webkit-user-select: text; }
+#start footer button { display: block; margin: 0 auto; min-height: 36px; padding: 0 14px; font-size: 13px; color: var(--svag); text-decoration: underline; text-underline-offset: 3px; }

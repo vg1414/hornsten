@@ -24,6 +24,12 @@ async function firebase() {
     lyssna: (kod, cb) => D.onValue(rum(kod), (s) => cb(s.val())),
     // Efter att mobilen sovit kan uppkopplingen vara död utan att det märks. Då börjar vi om direkt.
     vakna: () => { D.goOffline(db); D.goOnline(db); },
+    async rakna(dag, uppgifter, forsta) { // räknar spelaren till adminsidan, med ett vanligt anrop i stället för en öppen anslutning
+      const nu = { '.sv': 'timestamp' }, svar = await fetch(`${config.databaseURL}/.json?auth=${await auth.currentUser.getIdToken()}`, { method: 'PATCH', body: JSON.stringify({
+        ...(forsta ? { [`besok/${uid}/forst`]: nu } : {}), [`besok/${uid}/senast`]: nu, ...Object.fromEntries(Object.entries(uppgifter).map(([k, v]) => [`besok/${uid}/${k}`, v])), [`dagar/${dag}/${uid}`]: true }) });
+      return svar.ok;
+    },
+    meddela: (dag, m) => D.set(D.ref(db, `meddelanden/${uid}/${dag}`), { ...m, tid: D.serverTimestamp() }),
     // Väcker tjänsten som skickar notiser. Spelet fungerar även om den inte svarar.
     signal: (kod) => NOTISER && D.set(D.ref(db, 'signal/' + kod), Date.now()).catch(() => {}),
     // Har spelaren notiser på? Tjänsten håller listan. Svarar inte databasen (äldre regler) vet vi inte: undefined.
