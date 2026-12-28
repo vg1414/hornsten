@@ -21,7 +21,7 @@ const [, , port, ut] = process.argv;
   await s.tap('#tillLokal'); await s.tap('#startaLokal'); await s.waitForTimeout(1500); assert.equal(await vy(), 'spel');
   const br = await s.locator('#lager').boundingBox(), by = br.y + br.height / 2;
   await svep(10, by, 250, by, { mitt: async () => { assert.match(await stil('spel'), /translateX\(240px\)/, 'följer fingret'); assert.deepEqual(await s.evaluate(() => [innerWidth, visualViewport.width, visualViewport.scale, scrollX]), [375, 375, 1, 0], 'sidan zoomas eller flyttas inte'); await s.screenshot({ path: `${ut}/svep-mitt.png` }); } });
-  assert.equal(await vy(), 'start', 'från partiet'); await s.locator('#partier button', { hasText: /mobil|Bo|Spelare|dator/i }).last().waitFor();
+  assert.equal(await vy(), 'start', 'från partiet'); await s.locator('#partier button', { hasText: /Rum|mobil|Bo|Spelare|dator/i }).last().waitFor();
   await s.screenshot({ path: `${ut}/svep-klar.png` });
 
   await s.tap('#tillLokal'); await s.tap('#startaLokal'); await s.waitForTimeout(1500);

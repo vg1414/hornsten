@@ -1,6 +1,6 @@
 // Bilderna på startsidan och i menyn.
 import { $ } from './bas.js';
-import { duk, ritaBit, ritaMotiv } from './glas.js';
+import { bitBild, duk, ritaBit, ritaMotiv } from './glas.js';
 import { stilla } from './effekter.js';
 
 let hjalteNr = 0;
@@ -26,6 +26,12 @@ function ritaHjalte(fran = 0) { // bitarna faller på plats, sedan sveper ljus g
     requestAnimationFrame(steg);
   };
   requestAnimationFrame(steg);
+}
+// Regler visar grundregeln, hörn mot hörn. Installera visar en bit på väg ner.
+for (const [id, bitar] of [['tillRegler', [[[0, 0], [0, 1], [1, 1]], [[2, 2], [3, 2], [3, 3]]]], ['installera', [[[0, 0], [1, 0], [2, 0], [1, 1], [1, 2]]]]]) {
+  const r = id === 'tillRegler' ? 9 : 11, ruta = document.createElement('span'); ruta.className = 'kbild'; ruta.setAttribute('aria-hidden', 'true');
+  for (const b of bitar) { const c = bitBild(b, r, id === 'tillRegler' ? 2 : 0); c.style.left = b[0][0] * r + 'px'; c.style.top = b[0][1] * r + 'px'; ruta.append(c); }
+  $(id).append(ruta);
 }
 // Menyns knappar: små bräden med spelets egna bitar.
 function ritaMenybilder() {

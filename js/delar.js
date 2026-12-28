@@ -6,11 +6,13 @@ const farg = (f) => `var(--f${f})`;
 // Varje plats har sin egen bit, så att man känns igen på både form och färg. Tillsammans bildar de en kedja hörn mot hörn.
 const FIGUR = [[[0, 1], [1, 1], [1, 2], [2, 2]], [[3, 1], [4, 1], [5, 1], [4, 0]], [[6, 2], [7, 2], [8, 2], [6, 3]], [[9, 1], [10, 1], [10, 0], [11, 0]]];
 
+const figurBit = (plats, r, tom) => bitBild(FIGUR[plats], r, plats, { lage: tom ? 'nej' : 'lagd' });
+
 // En plats: q = { plats: 0–3, namn, under, tom, tva (två spelare har två färger var), knapp, tryck }. ny: den kom in nu.
 function platsRad(q, ny) {
   const rad = el('div', 'plats' + (q.tom ? ' tom' : '') + (ny ? ' ny' : '')), figur = el('div', 'figur' + (q.tva ? ' tva' : '')), text = el('div', 't');
   rad.style.setProperty('--c', farg(q.plats)); rad.style.setProperty('--i', q.plats); if (q.tva) rad.style.setProperty('--c2', farg(q.plats + 2));
-  figur.setAttribute('aria-hidden', 'true'); figur.append(...(q.tva ? [q.plats, q.plats + 2] : [q.plats]).map((f) => bitBild(FIGUR[f], q.tva ? 10 : 15, f, { lage: q.tom ? 'nej' : 'lagd' })));
+  figur.setAttribute('aria-hidden', 'true'); figur.append(...(q.tva ? [q.plats, q.plats + 2] : [q.plats]).map((f) => figurBit(f, q.tva ? 10 : 15, q.tom)));
   text.append(q.falt || el('span', 'n', q.namn)); if (q.under) text.append(el('small', '', q.under));
   rad.append(figur, text);
   if (q.knapp) { const k = el('button', 'typ', q.knapp); k.onclick = q.tryck; rad.append(k); }
@@ -38,4 +40,4 @@ function kedja(antal, med, { bredd = 320, din = -1, nya = [] } = {}) { // din: p
   return rutan;
 }
 
-export { farg, kedja, krona, platsRad, visaKod };
+export { farg, figurBit, kedja, krona, platsRad, visaKod };

@@ -15,13 +15,13 @@ const [, , port, ut] = process.argv, bas = `http://localhost:${port}/`;
 
   const a = await ny(), k = await ny(), e = await ny();
   const r1 = await skapa(a, 'Anna'); await a.tap('#lamnaLobby'); await a.waitForTimeout(350);
-  assert.deepEqual(await rader(a), [[`Rum ${r1}`, 'Väntar på spelare', 'nyss', false]]);
+  assert.deepEqual(await rader(a), [[`Rum ${r1}`, 'Väntar', 'nyss', false]]);
   await med(k, 'Kim', r1); await a.bringToFront(); await a.waitForTimeout(350);
   assert.deepEqual(await rader(a), [['Kim', 'Redo att starta', 'nyss', false]], 'listan följer med live');
   await a.tap('.oppna'); await a.tap('#startaNat'); await a.locator('#hylla button').first().waitFor(); await lagg(a); await hem(a);
-  let r = await rader(a); console.log(r); assert.equal(r[0][1], 'Kims tur'); assert.equal(r[0][2], 'nyss');
+  let r = await rader(a); console.log(r); assert.equal(r[0][1], 'Väntar'); assert.equal(r[0][2], 'nyss');
   await lagg(k); await a.bringToFront(); await a.waitForTimeout(350); r = await rader(a); console.log(r); assert.equal(r[0][1], 'Din tur'); assert.ok(r[0][3]);
-  await hem(k); r = await rader(k); assert.equal(r[0][0], 'Anna'); assert.equal(r[0][1], 'Annas tur');
+  await hem(k); r = await rader(k); assert.equal(r[0][0], 'Anna'); assert.equal(r[0][1], 'Väntar');
   { // Chatt: prick i listan och i spelet, läst-markering, skydd mot html, tangenter styr inte brädet
     const prick = (s) => s.$$eval('.parti.nytt', (x) => x.length), skriv = async (s, t) => { await s.fill('#chattText', t); await s.tap('#chattSkicka'); await s.waitForTimeout(300); };
     await a.bringToFront(); await a.tap('.oppna'); await a.tap('#chattKnapp'); await skriv(a, 'Hej <b>Kim</b>!'); await a.fill('#chattText', '   '); await a.press('#chattText', 'Enter'); assert.equal(await a.locator('.bubbla').count(), 1);
@@ -54,9 +54,9 @@ const [, , port, ut] = process.argv, bas = `http://localhost:${port}/`;
   }
   { // En gammal sparad rad får aldrig påstå att det är min tur: den gäller först när servern har svarat
     const fuska = () => a.evaluate((x) => { const l = JSON.parse(localStorage.getItem('hs-rumlista')); l[x].rad = { ...l[x].rad, min: true, lage: 'Din tur' }; l[x].nyckel = 'gammal'; localStorage.setItem('hs-rumlista', JSON.stringify(l)); }, r1);
-    await a.tap('.oppna'); if (/^Din tur/.test(await a.locator('#status').textContent())) await lagg(a); await fuska(); await hem(a); assert.equal((await rader(a))[0][1], 'Kims tur', 'läget följer med från partiet');
+    await a.tap('.oppna'); if (/^Din tur/.test(await a.locator('#status').textContent())) await lagg(a); await fuska(); await hem(a); assert.equal((await rader(a))[0][1], 'Väntar', 'läget följer med från partiet');
     await fuska(); await a.evaluate(() => { sessionStorage.seg = 1500; }); await a.reload(); await a.locator('.parti').waitFor(); assert.deepEqual((await rader(a))[0].slice(1, 4).filter((_, i) => i !== 1), ['Hämtar …', false]);
-    await a.locator('.lage:has-text("Kims tur")').waitFor({ timeout: 5000 }); await a.evaluate(() => { delete sessionStorage.seg; });
+    await a.locator('.lage:has-text("Väntar")').waitFor({ timeout: 5000 }); await a.evaluate(() => { delete sessionStorage.seg; });
     await k.bringToFront(); await k.tap('.oppna'); await lagg(k); await hem(k); await a.bringToFront(); await a.waitForTimeout(350); assert.equal((await rader(a))[0][1], 'Din tur');
   }
   // Andra partiet samtidigt, fyra spelare med långa namn
@@ -68,11 +68,11 @@ const [, , port, ut] = process.argv, bas = `http://localhost:${port}/`;
   await a.tap('.parti:nth-child(1) .oppna'); assert.doesNotMatch(await a.locator('#lappar').textContent(), /Alexander/); assert.equal(await a.locator('#hylla button').count() > 0, true); await hem(a);
   // Två partier på samma mobil sparas var för sig
   for (let i = 0; i < 2; i++) { await a.tap('#tillLokal'); if (i) await a.locator('.typ').nth(1).tap(); await a.tap('#startaLokal'); await lagg(a); if (!i) await lagg(a); else await a.waitForTimeout(1200); await hem(a); }
-  r = await rader(a); console.log(r); assert.equal(r.length, 4); assert.equal(r.filter((x) => /^Samma mobil/.test(x[0])).length, 2);
+  r = await rader(a); console.log(r); assert.equal(r.length, 4); assert.equal(await a.locator('.typen:has-text("Samma mobil")').count(), 2);
   await a.evaluate(() => { for (const [i, k] of Object.keys(localStorage).filter((k) => /^rum[A-Z]{5}$/.test(k)).entries()) { const r = JSON.parse(localStorage.getItem(k)); r.senast = Date.now() - [7, 200][i] * 60000; localStorage.setItem(k, JSON.stringify(r)); } }); await a.reload(); await a.waitForTimeout(400); assert.deepEqual((await rader(a)).map((x) => x[2]).sort(), ['3 tim sedan', '7 min sedan', 'nyss', 'nyss']);
   for (const [w, h] of [[390, 844], [375, 667], [360, 640], [1280, 800]]) {
     await a.setViewportSize({ width: w, height: h }); await a.waitForTimeout(1700); await a.screenshot({ path: `${ut}/partier-${w}.png`, fullPage: true });
-    const m = await a.evaluate(() => [document.documentElement.scrollWidth - innerWidth, ...[...document.querySelectorAll('.parti')].map((p) => p.querySelector('.tid').getBoundingClientRect().right - p.querySelector('.ikon').getBoundingClientRect().left)]);
+    const m = await a.evaluate(() => [document.documentElement.scrollWidth - innerWidth, ...[...document.querySelectorAll('.parti')].map((p) => Math.max(p.querySelector('.kant').getBoundingClientRect().right - p.querySelector('.pil').getBoundingClientRect().left, p.querySelector('.vem').getBoundingClientRect().right - p.querySelector('.kant').getBoundingClientRect().left))]);
     assert.ok(m.every((x) => x <= 0.5), w + ' spill ' + m);
   }
   await a.setViewportSize({ width: 390, height: 844 });
@@ -83,7 +83,7 @@ const [, , port, ut] = process.argv, bas = `http://localhost:${port}/`;
   assert.equal(await a.locator('.grupp').count(), 0, 'inga rubriker när alla pågår');
   // Rummet raderas av städningen: raden försvinner
   const r3 = await skapa(a, 'Anna'); await a.tap('#lamnaLobby'); await a.waitForTimeout(350); assert.equal((await rader(a)).length, 3);
-  assert.deepEqual(await a.locator('.grupp').allTextContents(), ['Pågår', 'Väntar på spelare']); assert.equal((await rader(a))[2][1], 'Väntar på spelare'); await a.waitForTimeout(400); await a.screenshot({ path: `${ut}/grupper.png`, fullPage: true });
+  assert.deepEqual(await a.locator('.grupp').allTextContents(), ['Pågår', 'Väntar på spelare']); assert.equal((await rader(a))[2][1], 'Väntar'); await a.waitForTimeout(400); await a.screenshot({ path: `${ut}/grupper.png`, fullPage: true });
   await a.evaluate((x) => localStorage.removeItem('rum' + x), r3); await a.reload(); await a.waitForTimeout(500); assert.equal((await rader(a)).length, 2);
   // Annan enhet blir samma spelare
   await a.tap('#tillNat'); await a.tap('#tillEnhet'); await a.tap('#nyFlytt'); await a.locator('#flyttRuta').waitFor(); const kod = await a.locator('#flyttVisad').textContent(); await a.waitForTimeout(400); await a.screenshot({ path: `${ut}/enhet.png` });

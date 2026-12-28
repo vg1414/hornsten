@@ -14,7 +14,7 @@ const [, , port, ut] = process.argv, bas = `http://localhost:${port}/`;
   let drag = 0; while ((await s.locator('#lagg').textContent()) === 'Lägg') { await lagg(s); if (++drag === 9) { await s.locator('#hylla button:not(.nej)').first().tap(); await bild(s, 'snabbt-390'); await s.tap('#avbryt'); await s.setViewportSize({ width: 360, height: 640 }); await bild(s, 'snabbt-360'); await s.setViewportSize({ width: 1280, height: 800 }); await bild(s, 'snabbt-1280'); await s.setViewportSize({ width: 390, height: 844 }); } assert.ok(drag < 60); }
   console.log('drag', drag); await s.locator('#ark h3').waitFor(); await s.tap('#ark .knapp.ljus'); assert.equal(await bitar(s), 11);
   // Sparas och läses in igen som snabbt, även bredvid ett vanligt med lika många drag
-  await lagg(s); await lagg(s); await s.tap('#tillLobby'); assert.match(await s.locator('.parti .tid').textContent(), /^Snabbt · nyss/); await s.tap('#tillLokal'); await valj(s, 'lokal', 'Vanligt'); await s.tap('#startaLokal'); assert.equal(await bitar(s), 21); await lagg(s); await lagg(s); await s.tap('#tillLobby');
+  await lagg(s); await lagg(s); await s.tap('#tillLobby'); assert.equal(await s.locator('.parti .typen').textContent(), 'Samma mobil, snabbt'); await s.tap('#tillLokal'); await valj(s, 'lokal', 'Vanligt'); await s.tap('#startaLokal'); assert.equal(await bitar(s), 21); await lagg(s); await lagg(s); await s.tap('#tillLobby');
   await s.tap('.parti:has-text("Snabbt") .oppna'); assert.equal(await bitar(s), 11); await s.tap('#tillLobby'); await s.tap('.parti:not(:has-text("Snabbt")) .oppna'); assert.equal(await bitar(s), 21, 'hyllan byter parti'); await s.reload(); await s.tap('.parti:has-text("Snabbt") .oppna'); assert.equal(await bitar(s), 11);
 
   // Utmaning
