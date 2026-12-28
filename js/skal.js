@@ -3,7 +3,7 @@ import { ritaKanda } from './rum.js';
 import { uppdateraOmDetGar } from './uppdatera.js';
 import * as Notis from './notis.js';
 import { $, el, minne } from './bas.js';
-import { fyllMeny, matt, ritaAllt } from './spelplan.js';
+import { fyllMeny, matt, ritaAllt, vald } from './spelplan.js';
 import { ritaPlatser } from './lokal.js';
 import { oppnaChatt } from './chatt.js';
 import { foljPartier, ritaPartier, slutaFolja } from './partilista.js';
@@ -13,7 +13,9 @@ import { ritaHjalte } from './bilder.js';
 import { startaRegelbilder } from './regelbild.js';
 import { SYNK } from './nat.js';
 
+let bakat = false; // sant medan ett svep byter vy, då glider nästa vy in från vänster
 function visa(vy) {
+  document.documentElement.classList.toggle('bakat', bakat);
   // Fäll ihop tangentbordet innan vyn byts, annars skjuter iPhone runt sidan när fältet försvinner.
   document.activeElement?.blur?.(); scrollTo(0, 0);
   document.querySelectorAll('.vy').forEach((v) => { v.hidden = v.id !== vy; });
@@ -64,6 +66,42 @@ function stangArk() { stoppaFilm?.(); stoppaFilm = null; document.activeElement?
   ark.addEventListener('touchend', slut); ark.addEventListener('touchcancel', slut);
   $('skugga').addEventListener('click', stangArk);
   $('skugga').addEventListener('touchmove', (e) => { e.preventDefault(); stangArk(); }, { passive: false });
+}
+{ // Svep åt höger från vänsterkanten för att backa: vyn följer fingret och gör sedan samma sak som tillbakapilen.
+  const KANT = 44; let s = null;
+  const flytta = (vy, x, ms) => { vy.style.transition = ms ? `transform ${ms}ms var(--ut), opacity ${ms}ms` : 'none'; vy.style.transform = x ? `translateX(${x}px)` : ''; vy.style.opacity = x ? 1 - 0.6 * x / innerWidth : ''; };
+  const stada = (vy) => { vy.style.transition = vy.style.transform = vy.style.opacity = ''; document.documentElement.classList.remove('sveper'); };
+  const slut = (e) => {
+    if (!s) return;
+    const { vy, pil, dx, tid, drar } = s; s = null;
+    if (!drar) return;
+    const ja = e?.type === 'touchend' && (dx > innerWidth * 0.3 || (dx > 40 && dx / (e.timeStamp - tid) > 0.5));
+    flytta(vy, ja ? innerWidth : 0, 200);
+    setTimeout(() => {
+      if (s?.vy === vy) return; // ett nytt svep hann börja
+      stada(vy);
+      if (ja && !vy.hidden) { bakat = true; try { pil.click(); } finally { bakat = false; } }
+    }, 200);
+  };
+  document.addEventListener('touchstart', (e) => {
+    if (s || e.touches.length > 1) return slut(); // två fingrar vrider en bit
+    const f = e.touches[0], vy = e.target.closest?.('.vy'), pil = vy?.querySelector('header .ikon, #tillLobby');
+    // I hyllan och på brädet med en vald bit flyttar fingret biten i stället.
+    if (!pil || vy.style.transform || f.clientX > KANT || e.target.closest('#hylla') || (vald && e.target.id === 'lager')) return;
+    s = { vy, pil, x: f.clientX, y: f.clientY, dx: 0, tid: e.timeStamp, drar: false };
+  }, { passive: true });
+  document.addEventListener('touchmove', (e) => {
+    if (!s) return;
+    const dx = e.touches[0].clientX - s.x, dy = e.touches[0].clientY - s.y;
+    if (!s.drar) {
+      if (Math.hypot(dx, dy) < 8) return;
+      if (dx < Math.abs(dy) * 1.3 || !e.cancelable) { s = null; return; } // skrollning
+      s.drar = true; document.documentElement.classList.add('sveper');
+    }
+    if (e.cancelable) e.preventDefault();
+    s.dx = Math.max(0, dx); flytta(s.vy, s.dx);
+  }, { passive: false });
+  document.addEventListener('touchend', slut); document.addEventListener('touchcancel', slut);
 }
 document.addEventListener('click', (e) => {
   const k = e.target.closest('[data-ark],[data-till]');

@@ -84,3 +84,6 @@
 - Menyn i partiet visar hur många rutor var och en har på brädet, och knapparna har fått bilder.
 - Reglerna är sex korta kort med rörliga bilder i stället för lång text.
 - Raden om notiser finns nu bara på startsidan, och för den som väntar på svar på en utmaning och inte har slagit på notiser.
+
+## 2026-12-28
+- Svep åt höger från skärmens vänstra kant för att backa, till exempel från ett parti till startsidan. Vyn följer fingret och fjädrar tillbaka om man ångrar sig. Tillbakapilen finns kvar.

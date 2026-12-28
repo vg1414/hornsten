@@ -23,6 +23,7 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width:
 }
 @keyframes in { from { opacity: 0; transform: translateY(8px); } }
 #lobby, #spel { animation-name: tona; } /* bara toning: inget får flytta sig när rummet laddas */
+.bakat .vy { animation-name: glid; } .sveper { overflow-x: hidden; } .sveper body { overflow-x: clip; } /* svep från vänsterkanten */
 footer { margin-top: auto; text-align: center; font-size: 11px; color: #7d7b77; padding-top: 8px; }
 header { display: flex; align-items: center; gap: 8px; margin-left: -10px; }
 h1 { font-size: 46px; font-weight: 650; letter-spacing: -.035em; line-height: 1; }
