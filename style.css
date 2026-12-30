@@ -252,8 +252,16 @@ details > .info { padding-bottom: 16px; }
 .bradyta { flex: 1; min-height: 0; display: grid; place-items: center; container-type: size; }
 #brade { position: relative; width: min(100cqw - 8px, 100cqh); aspect-ratio: 1; border-radius: 12px; background: #101114; box-shadow: 0 0 0 1px color-mix(in srgb, var(--sken) 50%, transparent), 0 0 34px color-mix(in srgb, var(--sken) 26%, transparent), 0 18px 40px rgba(0,0,0,.4); }
 #brade canvas { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; touch-action: none; }
+/* Med två färger var: rutor kvar i båda färgerna tillsammans, en spelare på var sida om läget. */
+.lage { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; padding: 0 12px; }
+.lage #status { grid-column: 2; }
+.totalt { display: flex; align-items: center; gap: 5px; font-size: 13px; color: var(--svag); white-space: nowrap; }
+.totalt[hidden] { display: none; }
+.totalt b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.totalt i { width: 8px; height: 8px; border-radius: 3px; background: var(--c); }
+.totalt i + i { margin-left: -2px; }
 .styr { width: 100%; max-width: 620px; margin: 0 auto; }
-#status { text-align: center; font-size: 14px; min-height: 21px; color: var(--svag); padding: 0 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#status { text-align: center; font-size: 14px; min-height: 21px; color: var(--svag); padding: 0 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* Klockan: påminn den man väntar på. Nedtonad tills det går igen. */
 .verktyg #paminn { color: var(--c); background: color-mix(in srgb, var(--c) 17%, var(--yta)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 48%, transparent); transition: color .3s, background .3s, box-shadow .3s; }
 .verktyg #paminn.vantar { color: #77757a; background: none; box-shadow: inset 0 0 0 1px var(--linje); }

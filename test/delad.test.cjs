@@ -3,7 +3,7 @@ const assert = require('assert/strict'), { chromium } = require(require('os').ho
 (async () => {
   const b = await chromium.launch({ executablePath: '/usr/bin/chromium' }), s = await (await b.newContext({ reducedMotion: 'reduce', viewport: { width: 360, height: 640 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true })).newPage(), fel = [];
   s.on('pageerror', (e) => fel.push(e.stack)); await s.goto(`http://localhost:${process.argv[2]}/`); await s.tap('#tillLokal'); await s.locator('.typ').nth(2).tap(); await s.tap('#startaLokal');
-  const lagg = async () => { await s.locator('#hylla button:not(.nej)').first().tap(); await s.tap('#lagg'); await s.waitForTimeout(120); }, status = () => s.locator('#status').textContent();
+  const lagg = async () => { await s.locator('#hylla button:not(.nej)').first().dispatchEvent('click'); await s.tap('#lagg'); await s.waitForTimeout(120); }, status = () => s.locator('#status').textContent();
   for (let varv = 0; varv < 2; varv++) {
     for (let i = 0; i < 3; i++) { assert.doesNotMatch(await status(), /delad/); assert.equal(await s.locator('#spel.delar').count(), 0); await lagg(); }
     assert.match(await status(), /delad färg, räknas inte/); assert.equal(await s.locator('#lagg').textContent(), 'Lägg delad'); assert.match(await s.locator('#banderoll').textContent(), /ger inga poäng/); await s.waitForTimeout(200); await s.screenshot({ path: `${process.argv[3]}/delad-${varv}.png` });

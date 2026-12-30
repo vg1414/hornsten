@@ -9,7 +9,7 @@ const [, , port, ut] = process.argv, bas = `http://localhost:${port}/`;
   const ny = async (u = '?testnat') => { const s = await c.newPage(); s.on('pageerror', (e) => fel.push(e.stack)); await s.goto(bas + u); return s; };
   const skapa = async (s, namn) => { await s.bringToFront(); await s.tap('#tillNat'); await s.fill('#namn', namn); await s.tap('#skapaRum'); await s.locator('#lobbyLista .plats').first().waitFor(); return s.locator('#visaKod').textContent(); };
   const med = async (s, namn, kod) => { await s.bringToFront(); await s.tap('#tillNat'); await s.fill('#namn', namn); await s.fill('#kod', kod); await s.tap('#gaMed'); await s.locator('#lobby').waitFor(); };
-  const lagg = async (s) => { await s.bringToFront(); await s.locator('#hylla button:not(.nej)').first().tap(); await s.locator('#lagg').tap(); await s.waitForTimeout(350); };
+  const lagg = async (s) => { await s.bringToFront(); await s.locator('#hylla button:not(.nej)').first().dispatchEvent('click'); await s.locator('#lagg').tap(); await s.waitForTimeout(350); };
   const hem = async (s) => { await s.bringToFront(); await s.tap('[data-ark=meny]'); await s.tap('#lamna'); await s.waitForTimeout(350); };
   const rader = (s) => s.$$eval('.parti', (r) => r.map((e) => [e.querySelector('.n').textContent, e.querySelector('.lage').textContent, e.querySelector('.tid').textContent, e.classList.contains('min')]));
 

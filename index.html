@@ -119,7 +119,7 @@
   <div class="topp"><button class="ikon" id="tillLobby" aria-label="Till startsidan"><svg><use href="#i-bak"/></svg></button><div id="lappar"></div><button class="ikon" id="regelKnapp" data-ark="regler" aria-label="Regler"><svg><use href="#i-fraga"/></svg></button><button class="ikon" id="chattKnapp" data-ark="chatt" aria-label="Chatt" hidden><svg><use href="#i-chatt"/></svg></button><button class="ikon" data-ark="meny" aria-label="Meny"><svg><use href="#i-meny"/></svg></button></div>
   <div class="bradyta"><div id="brade"><canvas id="botten"></canvas><canvas id="lager" aria-label="Spelbrädet"></canvas><div id="banderoll" aria-hidden="true"></div></div></div>
   <div class="styr">
-    <p id="status" role="status"></p>
+    <div class="lage"><span class="totalt"></span><p id="status" role="status"></p><span class="totalt"></span></div>
     <div class="verktyg">
       <button id="avbryt" class="ikon" aria-label="Lägg tillbaka biten"><svg><use href="#i-kryss"/></svg></button>
       <button id="rotera" class="ikon" aria-label="Rotera"><svg><use href="#i-rotera"/></svg></button>
@@ -145,7 +145,7 @@
     <li><canvas data-scen="start"></canvas><p><b>Börja i hörnet</b>Din första bit ska täcka färgens eget hörn på brädet.</p></li>
     <li><canvas data-scen="horn"></canvas><p><b>Bygg hörn mot hörn</b>Varje ny bit måste snudda en egen bit med ett hörn.</p></li>
     <li><canvas data-scen="kant"></canvas><p><b>Aldrig kant mot kant</b>Det gäller dina egna bitar. Andras får du ligga hur du vill mot.</p></li>
-    <li><canvas data-scen="vrid"></canvas><p><b>Vrid och vänd</b>Tryck på biten för att rotera, eller vrid den med två fingrar. Håll inne för att vända.</p></li>
+    <li><canvas data-scen="vrid"></canvas><p><b>Vrid, vänd och dra</b>Tryck på biten för att rotera och håll inne för att vända. Dra den sedan till brädet.</p></li>
     <li><canvas data-scen="tur"></canvas><p><b>Lägg om du kan</b>Kan du lägga måste du göra det, annars står du över. Lagda bitar ligger kvar.</p></li>
     <li><canvas data-scen="poang"></canvas><p><b>Räkna rutorna</b>−1 för varje ruta du har kvar. +15 om du blev av med allt, och +5 till om den minsta biten lades sist. Högst poäng vinner.</p></li>
   </ol>

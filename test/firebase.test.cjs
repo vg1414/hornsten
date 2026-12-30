@@ -22,7 +22,7 @@ const [, , port, ut] = process.argv;
     let spelade = false;
     for (const s of sidor) if (/^Din tur/.test(await s.locator('#status').textContent())) {
       const annan = sidor.find((q) => q !== s), fore = await kvar(annan);
-      await s.locator('#hylla button:not(.nej)').first().tap(); await s.locator('#lagg').tap(); const t = Date.now();
+      await s.locator('#hylla button:not(.nej)').first().dispatchEvent('click'); await s.locator('#lagg').tap(); const t = Date.now();
       while ((await kvar(annan)) === fore) { assert.ok(Date.now() - t < 10000, 'draget kom inte fram'); await s.waitForTimeout(10); }
       tider.push(Date.now() - t); drag++; spelade = true; break;
     }

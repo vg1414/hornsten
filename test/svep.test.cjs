@@ -33,7 +33,7 @@ const [, , port, ut] = process.argv;
   await skicka('touchStart', [10, by]); await skicka('touchMove', [120, by]); await skicka('touchStart', [120, by], [200, by + 60]); await skicka('touchEnd'); await s.waitForTimeout(450); await kvar('två fingrar');
   const hy = await s.locator('#hylla button').first().boundingBox(); await svep(20, hy.y + hy.height / 2, 260); await kvar('i hyllan');
   if (await s.locator('#avbryt').isEnabled()) await s.locator('#avbryt').evaluate((k) => k.click());
-  await s.locator('#hylla button:not(.nej)').last().tap(); await s.waitForTimeout(400);
+  await s.locator('#hylla button:not(.nej)').last().dispatchEvent('click'); await s.waitForTimeout(400);
   assert.ok(await s.evaluate(() => import('/js/spelplan.js').then((m) => !!m.vald)), 'en bit är vald'); await svep(10, by, 200); await kvar('vald bit på brädet');
   await s.tap('#spel [data-ark=meny]'); await s.waitForTimeout(300); await svep(10, 600, 300); assert.ok(await s.locator('#ark').isVisible(), 'menyn är öppen'); await kvar('med menyn öppen');
   await s.touchscreen.tap(180, 30); await s.waitForTimeout(400); await svep(10, 30, 300); assert.equal(await vy(), 'start', 'med vald bit, från översta raden');

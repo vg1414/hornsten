@@ -14,11 +14,11 @@ const assert = require('assert/strict'), { chromium } = require(require('os').ho
       const a = await ny(); await a.s.waitForTimeout(3600); await vakna(a.s); assert.equal(a.antal(), 1); a.publicera(); await vakna(a.s); await tva(a); await a.s.waitForTimeout(3600); await vakna(a.s); assert.equal(a.antal(), 2, 'fastnar inte');
     })(),
     (async () => { // samma mobil: stör inte partiet, uppdaterar när man går till startsidan och partiet är kvar
-      const a = await ny(); await a.s.tap('#tillLokal'); await a.s.tap('#startaLokal'); await a.s.locator('#hylla button:not(.nej)').first().tap(); await a.s.tap('#lagg'); a.publicera(); await vakna(a.s); assert.equal(a.antal(), 1); await a.s.tap('#tillLobby'); await a.s.waitForTimeout(900); await tva(a); assert.equal(await a.s.locator('.parti').count(), 1);
+      const a = await ny(); await a.s.tap('#tillLokal'); await a.s.tap('#startaLokal'); await a.s.locator('#hylla button:not(.nej)').first().dispatchEvent('click'); await a.s.tap('#lagg'); a.publicera(); await vakna(a.s); assert.equal(a.antal(), 1); await a.s.tap('#tillLobby'); await a.s.waitForTimeout(900); await tva(a); assert.equal(await a.s.locator('.parti').count(), 1);
     })(),
     (async () => { // var sin mobil: inte medan man placerar en bit eller har en ruta öppen, annars direkt vid uppvaknandet och tillbaka i partiet
       const a = await ny('?testnat'); await a.s.evaluate(() => localStorage.setItem('hs-notistips', 'true')); await a.s.tap('#tillNat'); await a.s.fill('#namn', 'Anna'); await a.s.tap('#skapaRum'); await a.s.locator('text=Lägg till dator').first().tap(); await a.s.locator('#startaNat:enabled').tap(); await a.s.locator('#hylla button').first().waitFor(); a.publicera();
-      await a.s.locator('#hylla button:not(.nej)').first().tap(); await vakna(a.s); assert.equal(a.antal(), 1); await a.s.tap('#avbryt'); await a.s.tap('#spel [data-ark=meny]'); await vakna(a.s); assert.equal(a.antal(), 1); await a.s.touchscreen.tap(195, 5); await vakna(a.s); await tva(a); await a.s.locator('#hylla button').first().waitFor({ timeout: 8000 });
+      await a.s.locator('#hylla button:not(.nej)').first().dispatchEvent('click'); await vakna(a.s); assert.equal(a.antal(), 1); await a.s.tap('#avbryt'); await a.s.tap('#spel [data-ark=meny]'); await vakna(a.s); assert.equal(a.antal(), 1); await a.s.touchscreen.tap(195, 5); await vakna(a.s); await tva(a); await a.s.locator('#hylla button').first().waitFor({ timeout: 8000 });
     })(),
   ]);
   assert.deepEqual(fel, []); await b.close(); console.log('Uppdateringen fungerar');

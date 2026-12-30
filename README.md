@@ -23,7 +23,8 @@ Ett brädspel för 2–4 spelare i mobilen. Man bygger ut sin färg hörn mot h�
 - **Bitar kvar:** tryck på ett namn i partiet för att se vad den spelaren har kvar.
 - **Samma mobil:** skicka runt mobilen. Partierna sparas var för sig och fungerar utan internet.
 - **Datorspelare** i tre nivåer på valfria platser.
-- Dra biten till brädet eller tryck på den. Tryck på biten för att rotera, håll inne för att vända eller vrid med två fingrar, i hyllan, på brädet och medan man drar (samma grepp som i Passbit). På dator: R och F. Otillåtna lägen förklaras direkt.
+- **Rutor kvar totalt:** är ni två står summan av båda färgerna på var sida om "Din tur", din egen till vänster på var sin mobil.
+- Dra biten till brädet. Tryck på biten för att rotera, håll inne för att vända eller vrid med två fingrar, i hyllan, på brädet och medan man drar (samma grepp som i Passbit). På dator: R och F, och Enter på en bit i hyllan ställer ut den. Otillåtna lägen förklaras direkt.
 
 ## Regler
 - 21 bitar per färg (alla former med 1–5 rutor), bräde 20 × 20, medsols turordning.

@@ -167,6 +167,16 @@ function ritaLappar() {
   }));
   forraRutor = [0, 1, 2, 3].map((f) => R.fargpoang(p.spel, f).rutor);
 }
+// Två spelare har två färger var: summan av båda står på var sida om läget, min egen till vänster.
+function ritaTotalt(dolj) { // ett fel om bitens plats får hela raden
+  const jag = p.kod ? Math.max(0, p.deltagare.findIndex((d) => d.uid === uid)) : 0;
+  document.querySelectorAll('.totalt').forEach((ut, i) => {
+    ut.hidden = dolj || p.spel.antalDeltagare !== 2; if (ut.hidden) return;
+    const d = (jag + i) % 2, farger = [d, d + 2], summa = farger.reduce((t, f) => t + R.fargpoang(p.spel, f).rutor, 0);
+    ut.replaceChildren(...farger.map((f) => { const q = el('i'); q.style.setProperty('--c', `var(--f${f})`); return q; }), el('b', '', summa), 'kvar');
+    ut.title = `${p.deltagare[d].namn}: ${summa} rutor kvar totalt`;
+  });
+}
 const STORST_FORST = [...R.BITAR.keys()].sort((a, b) => R.BITAR[b].antal - R.BITAR[a].antal || b - a);
 const liggande = (bit) => R.BITAR[bit].unika.find((l) => Math.max(...R.BITAR[bit].lagen[l].map((c) => c[1])) <= 2); // så att raderna blir låga
 const bitBild = (bit, f, r, lage = liggande(bit)) => bild(R.BITAR[bit].lagen[lage], r, f);
@@ -236,15 +246,17 @@ $('paminn').onclick = async () => {
 };
 function ritaStyr() {
   const f = minFarg(), aktiv = dra?.mal || vald, fel = aktiv && R.hinder(p.spel, aktiv.farg, R.cellerFor(aktiv)), min = minTur();
+  const tva = p.spel.antalDeltagare === 2; // då står summorna bredvid, och färgen syns ändå på kortet och i hyllan
   let text;
   if (p.spel.klar) text = 'Partiet är slut';
   else if (aktiv && fel) text = ORSAK[fel];
   else if (min) {
     const flera = p.deltagare.filter((d) => !d.dator).length > 1 && !p.kod;
-    text = `${flera ? 'Tur: ' + deltagare().namn : 'Din tur'} · ${arDelad(f) ? 'delad färg, räknas inte' : FARG[f].namn}`;
-  } else text = arDelad(p.spel.tur) ? `${deltagare().namn} lägger den delade färgen` : `${deltagare().namn} spelar ${FARG[p.spel.tur].namn.toLowerCase()}`;
+    text = `${flera ? 'Tur: ' + deltagare().namn : 'Din tur'}${tva ? '' : ` · ${arDelad(f) ? 'delad färg, räknas inte' : FARG[f].namn}`}`;
+  } else text = arDelad(p.spel.tur) ? `${deltagare().namn} lägger den delade färgen` : `${deltagare().namn} spelar${tva ? '' : ' ' + FARG[p.spel.tur].namn.toLowerCase()}`;
   $('spel').classList.toggle('delar', arDelad(f) && !p.spel.klar);
   $('status').textContent = text; $('status').classList.toggle('min', min || !!aktiv);
+  ritaTotalt(!!aktiv && !!fel);
   const vantas = paminnVem();
   $('paminn').hidden = !vantas;
   if (vantas) {
@@ -344,7 +356,7 @@ function andraLage(bit, satt) { // satt: medsols, motsols eller spegla
 }
 const rotera = () => andraLage(null, medsols), vand = () => andraLage(null, spegla);
 
-function tryckBit(bit, lage) { // tryck i hyllan: ställ biten på en plats där den får ligga, helst så som den är vriden
+function stallUt(bit, lage) { // tangentbordet kan inte dra: ställ biten på en plats där den får ligga, helst så som den är vriden
   const farg = minFarg(), alla = R.allaDrag(p.spel, farg, { bitar: [bit] }), { lagen } = R.BITAR[bit], form = String(lagen[lage]);
   if (!alla.length) return notis('Biten får inte plats just nu');
   const langt = (d) => Math.hypot(d.x - p.spel.storlek / 2 + 1, d.y - p.spel.storlek / 2 + 1) + (String(lagen[d.lage]) === form ? 0 : 40);
@@ -465,8 +477,14 @@ $('spel').addEventListener('click', (e) => { if (performance.now() < sparrad) { 
 $('spel').addEventListener('contextmenu', (e) => e.preventDefault());
 // Utan detta tror webbläsaren att ett drag är en skrollning och kan svälja nästa tryck på en knapp.
 $('spel').addEventListener('touchmove', (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
-$('hylla').addEventListener('click', (e) => { // tryck och tangentbord
-  const k = e.target.closest('button'); if (k && !p.spel.klar && !dra) tryckBit(+k.dataset.bit, +k.dataset.lage);
+$('hylla').addEventListener('click', (e) => { // ett tryck roterar biten där den ligger, man drar den till brädet
+  const k = e.target.closest('button'); if (!k || p.spel.klar || dra) return;
+  const bit = +k.dataset.bit;
+  if (!e.detail) return stallUt(bit, +k.dataset.lage); // Enter eller mellanslag på tangentbordet
+  if (bit === vald?.bit) return rotera(); // den ligger redan på brädet
+  if (!lovliga.has(bit)) return notis('Biten får inte plats just nu');
+  andraLage(bit, medsols);
+  if (!minne.las('dratips')) { minne.spara('dratips', true); notis('Dra biten till brädet för att lägga den'); }
 });
 $('rotera').onclick = rotera; $('vand').onclick = vand;
 $('avbryt').onclick = () => { vald = null; slutaSyn(); ritaVal(); };

@@ -27,7 +27,7 @@ const [, , port, ut] = process.argv, bas = `http://localhost:${port}/?testnat`;
   const k2 = await ny(l1.url); await k2.locator('#utmanadRubrik:has-text("tagna")').waitFor(); await k2.close();
 
   // Notistipset kommer en gång efter första draget
-  await d.bringToFront(); await d.locator('#hylla button:not(.nej)').first().tap(); await d.tap('#lagg'); await d.locator('#ark h3:has-text("Få veta när")').waitFor({ timeout: 5000 }); await d.waitForTimeout(500); await bild(d, 'utm-tips'); await d.tap('#ark .knapp:has-text("Klar")'); assert.ok(await d.locator('#ark').isHidden());
+  await d.bringToFront(); await d.locator('#hylla button:not(.nej)').first().dispatchEvent('click'); await d.tap('#lagg'); await d.locator('#ark h3:has-text("Få veta när")').waitFor({ timeout: 5000 }); await d.waitForTimeout(500); await bild(d, 'utm-tips'); await d.tap('#ark .knapp:has-text("Klar")'); assert.ok(await d.locator('#ark').isHidden());
   // Fyra spelare med rummet öppet: startar av sig själv, utmanaren först
   const e = await ny(), l2 = await utmana(e, 'Eva', 4); const f = []; for (const n of ['Fia', 'Gun']) f.push(await anta(l2.url, n));
   assert.match(await f[1].locator('#lobbyInfo').textContent(), /Väntar på 1 till/); await e.bringToFront(); await vanta(e); assert.ok(await e.locator('#startaNat').isVisible());

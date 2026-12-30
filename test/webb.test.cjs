@@ -9,7 +9,7 @@ const [, , port, ut, del] = process.argv, bas = `http://localhost:${port}/`;
   const bild = (s, n) => s.screenshot({ path: `${ut}/${n}.png` });
   const passar = async (s, n) => { const o = await s.evaluate(() => [document.documentElement.scrollWidth - innerWidth, document.documentElement.scrollHeight - innerHeight]); assert.ok(o[0] <= 0, n + ' sidled ' + o); return o; };
   const lagg = async (s) => { // tryck på första möjliga biten och lägg den
-    await s.locator('#hylla button:not(.nej)').first().tap(); await s.locator('#lagg').tap();
+    await s.locator('#hylla button:not(.nej)').first().dispatchEvent('click'); await s.locator('#lagg').tap();
   };
   const antal = (s) => s.evaluate(() => JSON.parse(localStorage['hs-partier'] || '[]')[0]?.drag.length ?? 0);
 
@@ -32,7 +32,7 @@ const [, , port, ut, del] = process.argv, bas = `http://localhost:${port}/`;
     await s.tap('#rotera'); await s.tap('#vand'); await s.tap('#avbryt');
     for (let i = 0; i < 26; i++) { await lagg(s); await s.waitForTimeout(30); }
     assert.equal(await antal(s), 26); await s.waitForTimeout(600);
-    await s.locator('#hylla button:not(.nej)').first().tap(); await bild(s, `spel-${w}`);
+    await s.locator('#hylla button:not(.nej)').first().dispatchEvent('click'); await bild(s, `spel-${w}`);
     if (w === 390) { // ladda om och fortsätt, spela klart
       await s.reload(); await s.tap('#partiLista .oppna'); assert.equal(await antal(s), 26);
       for (let i = 0; i < 80 && (await s.locator('#lagg').textContent()) === 'Lägg'; i++) { await lagg(s); await s.waitForTimeout(20); }
@@ -76,7 +76,7 @@ const [, , port, ut, del] = process.argv, bas = `http://localhost:${port}/`;
   }
   if (!del || del === 'dator') { const ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2 }), s = await ny(ctx); await s.click('#tillLokal');
     await s.locator('.typ').nth(1).click(); await s.click('#startaLokal');
-    for (let i = 0; i < 7; i++) { await s.locator('#status:has-text("Din tur")').waitFor(); await s.locator('#hylla button:not(.nej)').first().click(); await s.keyboard.press('Enter'); await s.waitForTimeout(200); }
+    for (let i = 0; i < 7; i++) { await s.locator('#status:has-text("Din tur")').waitFor(); await s.locator('#hylla button:not(.nej)').first().dispatchEvent('click'); await s.keyboard.press('Enter'); await s.waitForTimeout(200); }
     await s.locator('#status:has-text("Din tur")').waitFor(); await s.waitForTimeout(500); await passar(s, 'dator'); await bild(s, 'dator'); }
   await b.close();
   const riktiga = fel.filter((f) => !/404/.test(f)); console.log('fel:', riktiga); assert.equal(riktiga.length, 0); console.log('Allt klart');

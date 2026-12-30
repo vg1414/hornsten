@@ -40,9 +40,11 @@ const [, , port, ut] = process.argv, bas = `http://localhost:${port}/`;
     const hall = async (x, y, ms = 520) => { await skicka('touchStart', [[x, y]]); await s.waitForTimeout(ms); await skicka('touchEnd', []); await vila(); return lugn(); };
     { const q = t.hylla[BIT]; t = await hall(q.x, q.y); assert.equal(form(BIT, t.hylla[BIT].lage), form(BIT, vand(q.lage)), hit('håll inne vänder')); assert.equal(t.vald, null); }
     if (ut) await s.screenshot({ path: `${ut}/vrid-hylla-${width}.png` });
-    // Tryck i hyllan ställer biten på brädet, vriden som i hyllan
+    // Tryck i hyllan roterar biten där den ligger, fyra tryck ger samma läge
+    for (let i = 0; i < 4; i++) { const q = t.hylla[BIT]; await s.touchscreen.tap(q.x, q.y); t = await lugn(); assert.equal(form(BIT, t.hylla[BIT].lage), form(BIT, varv(q.lage, 1)), hit('tryck i hyllan roterar')); assert.equal(t.vald, null, hit('trycket ställer inte ut biten')); }
+    // Tangentbordet ställer biten på brädet, vriden som i hyllan
     for (let i = 0; !R.BITAR[BIT].lagen[t.hylla[BIT].lage].some((q) => q[0] + q[1] === 0); i++) { assert.ok(i < 3); const q = t.hylla[BIT]; t = await vrid(q.x, q.y, 22, 0, 90); } // den första biten måste täcka hörnet
-    { const q = t.hylla[BIT]; await s.touchscreen.tap(q.x, q.y); t = await lugn(); assert.equal(t.vald.bit, BIT); assert.equal(form(BIT, t.vald.lage), form(BIT, q.lage), hit('samma läge på brädet')); }
+    { const q = t.hylla[BIT]; await s.locator(`#hylla button[data-bit="${BIT}"]`).dispatchEvent('click'); t = await lugn(); assert.equal(t.vald.bit, BIT); assert.equal(form(BIT, t.vald.lage), form(BIT, q.lage), hit('samma läge på brädet')); }
 
     // Flytta biten till mitten, så att den har plats runt om
     const flytta = async (x, y) => { t = await lage(); const m = mitten(t), p0 = paBiten(t), dx = x - m[0], dy = y - m[1]; await skicka('touchStart', [p0]); for (const k of [0.1, 0.5, 1]) await skicka('touchMove', [[p0[0] + dx * k, p0[1] + dy * k]]); await skicka('touchEnd', []); await vila(); return lugn(); };
@@ -73,7 +75,8 @@ const [, , port, ut] = process.argv, bas = `http://localhost:${port}/`;
     // Ett finger som vilar bredvid stoppar inte ett tryck i hyllan
     await s.tap('#avbryt'); { const q = (await lage()).hylla[BIT], vilar = [centrum[0], centrum[1]]; await skicka('touchStart', [vilar]); await skicka('touchStart', [vilar, [q.x, q.y]]); await skicka('touchEnd', []); await vila(); t = await lugn(); assert.equal(t.hylla[BIT].lage, q.lage, hit('vilande finger')); }
     // Spela vidare som vanligt
-    await s.locator('#hylla button:not(.nej)').first().tap(); await s.tap('#lagg'); await s.waitForTimeout(900); assert.equal((await lage()).drag, 1, hit('lägga efteråt'));
+    await s.locator('#hylla button:not(.nej)').first().dispatchEvent('click'); await s.tap('#lagg'); await s.waitForTimeout(900); assert.equal((await lage()).drag, 1, hit('lägga efteråt'));
+    { const tal = (v) => s.locator(v).allTextContents().then((l) => l.map(Number)), k = await tal('.lapp b'); assert.deepEqual(await tal('.totalt b'), [k[0] + k[2], k[1] + k[3]], hit('summan av båda färgerna')); assert.ok(k[0] < k[1]); }
     await c.close();
   }
   // På dator: mus, håll inne, R och F, även medan man drar

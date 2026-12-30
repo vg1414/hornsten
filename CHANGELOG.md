@@ -89,3 +89,7 @@
 - Tydligare knappar: det man trycker på är ljusare och upphöjt, skrivfält och val är nedsänkta. Regler och Installera har fått färg och bild.
 - "Dina partier" är omgjord: motspelarens bit och färg till vänster, läget och en pil till höger (grönt din tur, guld vinst, grått väntan). Mot en enda motspelare står det "Väntar" i stället för namnet en gång till.
 - Svep åt höger från skärmens vänstra kant för att backa, till exempel från ett parti till startsidan. Vyn följer fingret och fjädrar tillbaka om man ångrar sig. Tillbakapilen finns kvar.
+
+## 2026-12-30
+- Är ni två visas hur många rutor var och en har kvar totalt, båda färgerna ihop, på var sida om "Din tur".
+- Ett tryck på en bit i hyllan roterar den i stället för att ställa ut den på brädet. Man drar den dit man vill ha den, och första gången visas ett tips om det.
