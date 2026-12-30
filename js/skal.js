@@ -30,8 +30,10 @@ function visa(vy) {
   if (vy === 'spel') { matt(); ritaAllt(); }
 }
 let notisTid;
-function notis(text) {
-  $('notis').textContent = text; $('notis').classList.add('syns');
+function notis(text) { // i partiet mitt på brädet, annars en bit ovanför skärmens nederkant
+  const ruta = $('notis'), b = $('spel').hidden || !$('ark').hidden ? null : $('brade').getBoundingClientRect();
+  ruta.classList.toggle('mitt', !!b); ruta.style.left = b ? b.left + b.width / 2 + 'px' : ''; ruta.style.top = b ? b.top + b.height / 2 + 'px' : '';
+  ruta.textContent = text; ruta.classList.add('syns');
   clearTimeout(notisTid); notisTid = setTimeout(() => $('notis').classList.remove('syns'), 2600);
 }
 let stoppaFilm = null; // filmen ska inte rulla vidare när rutan är stängd

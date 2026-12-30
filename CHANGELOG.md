@@ -93,3 +93,4 @@
 ## 2026-12-30
 - Är ni två visas hur många rutor var och en har kvar totalt, båda färgerna ihop, på var sida om "Din tur".
 - Ett tryck på en bit i hyllan roterar den i stället för att ställa ut den på brädet. Man drar den dit man vill ha den, och första gången visas ett tips om det.
+- Meddelanden under partiet visas mitt på brädet, så att de inte täcker knapparna och summorna.
